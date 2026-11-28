@@ -52123,12 +52123,15 @@ window.PA.RVSHOTS = {"v2-overview":1,"v2-controls":1,"v2-control":0,"v2-evidence
   // Every write is numbered; a write that ends clears or replaces the queued change for its id only if no later write
   // of that id has queued one since, so a slow older write never wipes a newer choice.
   let seq = Date.now(); // above any number a queued change kept from an earlier visit holds
-  const newer = (id, n) => !pending[id] || (pending[id].n || 0) <= n;
+  // The latest write issued for each id this visit: an older write that ends after it never queues or clears anything.
+  const issued = {};
+  const issue = (id) => (issued[id] = ++seq);
+  const newer = (id, n) => n >= (issued[id] || 0) && (!pending[id] || (pending[id].n || 0) <= n);
   const settle = (id, n) => { if (newer(id, n)) delete pending[id]; saveLocal(); };
   const queue = (id, n, q) => { if (newer(id, n)) pending[id] = { ...q, n }; failed++; saveLocal(); changed(); };
   function sync() {
     Object.entries(pending).forEach(([k, p]) => {
-      const n = (p.n = ++seq);
+      const n = (p.n = issue(k));
       const done = () => settle(k, n);
       const fail = (_k, v) => { if (newer(k, n) && v) items.set(k, v); queue(k, n, p); };
       const srv = items.get(k);
@@ -52175,20 +52178,20 @@ window.PA.RVSHOTS = {"v2-overview":1,"v2-controls":1,"v2-control":0,"v2-evidence
     items.set(id, doc); changed();
     if (mode === "db" && col) {
       // Queued before the write, so a reload while it is in flight retries it.
-      const n = ++seq; pending[id] = { op: "put", at: doc.at || "", v: doc, n }; saveLocal();
+      const n = issue(id); pending[id] = { op: "put", at: doc.at || "", v: doc, n }; saveLocal();
       try { await col.doc(id).set(doc); settle(id, n); }
       catch (e) { queue(id, n, { op: "put", at: doc.at || "", v: doc }); toast("Could not save to the artifact; kept on this device"); }
-    } else { pending[id] = { op: "put", at: doc.at || "", v: doc, n: ++seq }; saveLocal(); }
+    } else { pending[id] = { op: "put", at: doc.at || "", v: doc, n: issue(id) }; saveLocal(); }
   }
   async function drop(id) {
     id = safeId(id);
     items.delete(id); changed();
     if (mode === "db" && col) {
       const at = new Date().toISOString(); // when the delete was asked for: a server value newer than that stays
-      const n = ++seq; pending[id] = { op: "del", at, n }; saveLocal();
+      const n = issue(id); pending[id] = { op: "del", at, n }; saveLocal();
       try { await col.doc(id).delete(); settle(id, n); }
       catch (e) { queue(id, n, { op: "del", at }); toast("Could not delete from the artifact; will retry next time"); }
-    } else { pending[id] = { op: "del", at: new Date().toISOString(), n: ++seq }; saveLocal(); }
+    } else { pending[id] = { op: "del", at: new Date().toISOString(), n: issue(id) }; saveLocal(); }
   }
   const all = () => [...items.entries()].map(([id, v]) => ({ id, ...v }));
   const votes = (screen) => all().filter((x) => x.kind === "vote" && x.screen === screen);
