@@ -350,7 +350,9 @@
     if (!el) { el = document.createElement("div"); el.id = "rv-sheet"; el.className = "rv-sheet-back"; el.hidden = true; document.body.appendChild(el); }
     return el;
   }
+  let composerOpener = null;
   function openComposer(d) {
+    if (!draft) { const a = document.activeElement; composerOpener = a && a !== document.body && !(a.closest && a.closest("#rv-sheet")) ? a : null; }
     draft = d;
     const el = sheet();
     const where = d.x != null || d.px != null ? `📍 Pinned${d.el ? `: ${esc(d.el)}` : " to a spot"}` : "The whole screen";
@@ -370,7 +372,17 @@
     setTimeout(() => { const t = document.getElementById("rv-text"); if (t) t.focus(); }, 30);
   }
   const noteListOf = (ns) => `<ul class="rv-nl">${ns.map((n) => `<li><span class="rv-pn">${n.x != null || n.px != null ? "📍" : "💬"}</span>${n.tag ? `<span class="rv-tag">${esc(n.tag)}</span>` : ""}<span class="rv-nt">${esc(n.text || "")}</span><button type="button" class="rv-x" data-rv-del="${esc(n.id)}" aria-label="Delete note">✕</button></li>`).join("")}</ul>`;
-  function closeComposer() { const el = sheet(); const was = !el.hidden; el.hidden = true; el.innerHTML = ""; draft = null; if (was && view) drawViewer(); }
+  function closeComposer() {
+    const el = sheet(); const was = !el.hidden; el.hidden = true; el.innerHTML = ""; draft = null;
+    if (!was) return;
+    // Focus goes back to what opened the note: the viewer, the card's control (or its card if it was redrawn), or the Feedback button.
+    if (view) { drawViewer(); return; }
+    const o = composerOpener; composerOpener = null;
+    const fab = document.getElementById("rv-fab");
+    if (o && o.isConnected && o.focus) o.focus({ preventScroll: true });
+    else if (o && o.dataset && o.dataset.rvAdd) { const c = document.getElementById("rv-" + safeId(o.dataset.rvAdd.split("|")[0])); const h = c && c.querySelector("h3"); if (h) h.focus({ preventScroll: true }); }
+    else if (fab && !fab.hidden) fab.focus({ preventScroll: true });
+  }
   function saveDraft() {
     if (!draft) return;
     const t = document.getElementById("rv-text");
