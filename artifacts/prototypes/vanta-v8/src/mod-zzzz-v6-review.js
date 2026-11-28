@@ -511,7 +511,9 @@
       const mid = innerHeight / 2;
       const sec = [...document.querySelectorAll('#main [id^="ckba-"]')].find((el) => { const b = el.getBoundingClientRect(); return b.top <= mid && b.bottom >= mid && ss.some((x) => x.ck && "ckba-" + x.ck === el.id); });
       const m = sec && ss.find((x) => x.ck && "ckba-" + x.ck === sec.id);
-      return m ? { screen: m.key, ver: "ck", title: m.title, route: r } : { screen: "page:" + r, ver: "ck", title: "Canvas Kit tab", route: r };
+      // A block switched to Today shows the V3 screenshot, so its notes belong to V3.
+      const today = sec && sec.querySelector('[data-ckba-view$=":now"][aria-pressed="true"]');
+      return m ? { screen: m.key, ver: today ? "v3" : "ck", title: m.title, route: r } : { screen: "page:" + r, ver: "ck", title: "Canvas Kit tab", route: r };
     }
     const isDr = r.startsWith("dr-");
     const v3 = !!(PA.v3 && PA.v3.on());
