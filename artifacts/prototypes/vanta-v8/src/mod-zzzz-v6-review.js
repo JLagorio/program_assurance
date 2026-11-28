@@ -114,9 +114,10 @@
     id = safeId(id);
     items.delete(id); changed();
     if (mode === "db" && col) {
-      const n = ++seq; pending[id] = { op: "del", at: new Date().toISOString(), n }; saveLocal();
+      const at = new Date().toISOString(); // when the delete was asked for: a server value newer than that stays
+      const n = ++seq; pending[id] = { op: "del", at, n }; saveLocal();
       try { await col.doc(id).delete(); settle(id, n); }
-      catch (e) { queue(id, n, { op: "del", at: new Date().toISOString() }); toast("Could not delete from the artifact; will retry next time"); }
+      catch (e) { queue(id, n, { op: "del", at }); toast("Could not delete from the artifact; will retry next time"); }
     } else { pending[id] = { op: "del", at: new Date().toISOString(), n: ++seq }; saveLocal(); }
   }
   const all = () => [...items.entries()].map(([id, v]) => ({ id, ...v }));
@@ -276,7 +277,7 @@
         <div class="rv-bar">
           <div class="ba-switch" role="group" aria-label="Show">${[["all", "All"], ["todo", "Not reviewed"], ["notes", "With notes"]].map(([k, l]) => `<button type="button" data-rv-filter="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}</div>
           <div class="ba-switch" role="group" aria-label="Layout">${[["swipe", "Swipe"], ["grid", "Side by side"]].map(([k, l]) => `<button type="button" data-rv-layout="${k}" aria-pressed="${lay() === k}">${l}</button>`).join("")}</div>
-          <label class="rv-jump"><span>Go to</span><select data-rv-jump><option value="">Screen…</option>${groups.map((g) => `<optgroup label="${esc(g)}">${ss.filter((s) => s.group === g).map((s) => `<option value="rv-${safeId(s.key)}">${esc(s.title)}${reviewed(s) ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("")}</select></label>
+          <label class="rv-jump"><span>Go to</span><select data-rv-jump><option value="">Screen…</option>${groups.filter((g) => shown.some((s) => s.group === g)).map((g) => `<optgroup label="${esc(g)}">${shown.filter((s) => s.group === g).map((s) => `<option value="rv-${safeId(s.key)}">${esc(s.title)}${reviewed(s) ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("")}</select></label>
         </div>
         <div class="rv-bar"><span data-rv-store>${storeLine()}</span><button type="button" class="btn sm" data-rv-export>Copy all feedback</button><button type="button" class="btn sm" data-rv-showjson>Show as text</button></div>
         <div class="rv-json" hidden><textarea readonly rows="8" aria-label="All feedback as JSON"></textarea></div>
@@ -677,6 +678,12 @@
         k: () => setKeep(s.key, view.ver, { title: s.title }), f: () => { view.actual = !view.actual; drawViewer(); },
       }[key] || (/^[1-4]$/.test(key) ? () => { const av = VERS.filter(([v]) => has(s, v)); if (av[Number(key) - 1]) verViewer(av[Number(key) - 1][0]); } : null);
       if (act) { e.preventDefault(); act(); return; }
+    }
+    if (e.key === "Tab" && sheetOpen) {
+      // Keep Tab inside the note sheet while it is open.
+      const fs = [...document.querySelectorAll("#rv-sheet button:not([disabled]), #rv-sheet textarea, #rv-sheet input")].filter((x) => x.offsetParent !== null);
+      if (fs.length) { const i = fs.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); } else if (!e.shiftKey && (i === fs.length - 1 || i < 0)) { e.preventDefault(); fs[0].focus(); } }
+      return;
     }
     if (e.key === "Tab" && view && z && !z.hidden && !sheetOpen) {
       // Keep Tab inside the viewer.
