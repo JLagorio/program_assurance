@@ -41,7 +41,7 @@ async function shoot(route, v3, file) {
   }, [route, v3]);
   await page.waitForTimeout(1200);
   await page.mouse.move(5, 895);
-  const stub = await page.evaluate(() => !!document.querySelector("#main .v3-off"));
+  const stub = await page.evaluate(() => !!(document.querySelector("#main .v3-off") || [...document.querySelectorAll("#main h1, #main h2")].some((h) => /^Part of V3$/.test(h.textContent.trim()))));
   const buf = await page.screenshot({ type: "jpeg", quality: 60 });
   const v2r = await page.evaluate((r) => (PA.v3.wasOf && PA.v3.wasOf(r)) || r, route);
   if (!v3 && (stub || (v2r !== "home" && homeMd5 && md5(buf) === homeMd5))) {

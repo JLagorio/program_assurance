@@ -687,8 +687,9 @@
     }
     if (e.key === "Tab" && view && z && !z.hidden && !sheetOpen) {
       // Keep Tab inside the viewer.
-      const fs = [...z.querySelectorAll("button:not([disabled]), [tabindex='-1'].rv-zs")].filter((x) => x.offsetParent !== null || x.classList.contains("rv-zs"));
-      if (fs.length) { const i = fs.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); } else if (!e.shiftKey && i === fs.length - 1) { e.preventDefault(); fs[0].focus(); } }
+      // Only what Tab reaches counts; from the picture (focused, not tabbable) Tab starts at either end.
+      const fs = [...z.querySelectorAll("button:not([disabled])")].filter((x) => x.offsetParent !== null);
+      if (fs.length) { const i = fs.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); } else if (!e.shiftKey && (i === fs.length - 1 || i < 0)) { e.preventDefault(); fs[0].focus(); } }
       return;
     }
     if (e.key !== "Escape") return;
