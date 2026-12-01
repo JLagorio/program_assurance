@@ -57907,11 +57907,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 // ——— module mod-zzzz-v9-zver.js ———
 // The version bar: one row of buttons in the top bar that shows the screen you are on as each version of the study, live.
 //   v1    the v1 app (v1.html, prototype-v1.html with its storage kept apart) in a frame over this one, on the same route
-//   v2    this app with V3 off
+//   v2 · Vanta  this app with V3 off: the Vanta round's screens became v2's (mod-zzz-canon.js), so v2 is the Vanta app
 //   V3    this app (the default)
 //   Drata this app's Drata screens (the dr-… routes the Drata round built, PA.DRBA): a page that has one opens it, and every
 //         click inside them is live; a page with none stays V3 under a note that lists the Drata screens
-//   Vanta this app with V3 off: the Vanta round's screens became v2's (mod-zzz-canon.js), so v2 is the Vanta app
 //   Canvas Kit  the Canvas Kit mockup of the screen (PA.ckba), the one version that is drawn rather than live
 //   New   the v10 copy built to Joe's Board picks (new.html, artifacts/prototypes/vanta-v10/prototype.html) in a frame
 // A frame opens on the route you are on and stays alive while you switch away; leaving it brings this app to where you went.
@@ -57920,13 +57919,14 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const PA = window.PA; if (!PA || !PA.v3 || !PA.h) return;
   const esc = PA.h.esc;
   const KEY = "pa-ver", W = 1440;
-  const VERS = [["v1", "v1"], ["v2", "v2"], ["v3", "V3"], ["drata", "Drata"], ["vanta", "Vanta"], ["ck", "Canvas Kit"], ["new", "New"]];
+  const VERS = [["v1", "v1"], ["v2", "v2 · Vanta"], ["v3", "V3"], ["drata", "Drata"], ["ck", "Canvas Kit"], ["new", "New"]];
   const NAME = Object.fromEntries(VERS);
   const FRAMES = { v1: "v1.html", new: "new.html" };
-  const OFF = { v2: 1, vanta: 1 }; // the versions that are this app with V3 off
-  const TIP = { v1: "The v1 app", v2: "This app with V3 off", v3: "This app", drata: "The Drata round's screens, live", vanta: "The Vanta round's screens became v2: this is the v2 app", ck: "Canvas Kit mockups (drawn, not live)", new: "The new version, built to your Board picks" };
+  const OFF = { v2: 1 }; // the version that is this app with V3 off
+  const TIP = { v1: "The v1 app", v2: "The v2 app: the Vanta round's screens, V3 off", v3: "This app", drata: "The Drata round's screens, live", ck: "Canvas Kit mockups (drawn, not live)", new: "The new version, built to your Board picks" };
   let ver = "v3";
   try { ver = sessionStorage.getItem(KEY) || "v3"; } catch (e) { /* private mode: V3 */ }
+  if (ver === "vanta") ver = "v2"; // Vanta and v2 were two buttons for one app
   if (!NAME[ver]) ver = "v3";
   let pick = 0; // which of several Canvas Kit mockups of one screen is shown
   const raw = () => (location.hash || "#home").slice(1);
@@ -58079,7 +58079,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   window.addEventListener("v3change", (e) => { const on = !!(e.detail && e.detail.on); if (!on && !OFF[ver]) ver = "v2"; else if (on && OFF[ver]) ver = "v3"; draw(); });
   window.addEventListener("resize", () => { fit(); place(); });
   const start = () => {
-    // the visit opens where it was left: v2 and Vanta switch the live app off, every other version keeps V3 on
+    // the visit opens where it was left: v2 switches the live app off, every other version keeps V3 on
     if (OFF[ver] && PA.v3.on()) PA.v3.set(false, { redraw: false });
     draw();
   };
