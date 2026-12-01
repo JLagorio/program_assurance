@@ -53999,7 +53999,12 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
   const NOTES = {};
 
   DRAW.activity = (s) => { s.tb = { ph: "Find activity", filters: ["Kind", "Who"] }; s.main[0].plainFirst = true; s.main[0].w0 = "130px"; return page(s); };
-  DRAW.gate = (s) => { s.nextAct = "Open 14 controls"; s.statusLabel = "Status"; s.nextKind = "cau"; return page(s); };
+  DRAW.gate = (s) => {
+    s.nextAct = "Open 14 controls"; s.statusLabel = "Status"; s.nextKind = "cau";
+    s.banners = (s.banners || []).concat([["", "Example: WS-X90 records no gate criteria. The four criteria's statuses and evidence links are invented. The deliverables and what holds them back are WS-X90's.", ""]]);
+    const t = s.main.find((b) => b.k === "table" && b.cols && b.cols[0] === "Criterion"); if (t) t.cols = t.cols.map((c) => (c === "Status" ? "Status (example)" : c));
+    return page(s);
+  };
   DRAW.itcsc = (s) => {
     s.status = "Approved and signed"; s.banners = [["", "Example: version 3, its approval and review dates, its signatures, the information types and their levels, and the AODR, user representative, requirements lead and organizations are invented. The name, categorization, roles and the baseline layers with their counts are WS-X90's.", ""], ["cau", "2 external interfaces added since version 3: re-approval needed. SIPRNet reachback carries SECRET, so 6E and 7F change.", "View interconnections"]];
     const [layers, types, people] = s.main.filter((b) => b.k === "table");
@@ -54053,7 +54058,9 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     s.seg = [["All"], ["Control assessments", 3], ["Cyber tests", 4], ["Monitoring checks", 12]]; s.segOn = "Monitoring checks";
     s.tb = { ph: "Find assessments", filters: ["Status", "Needs"], primary: "Plan an assessment" };
     s.main = [{ k: "html", html: `<div class="ck-grid ck-grid-2">${card("Under way", `<div class="ck-big"><b>62%</b><span>Objectives judged · 56 objectives</span></div>${bar(62)}<p class="ck-muted ck-p">2 active control assessments</p>`)}${card("Needs attention", `<div class="ck-tiles ck-tiles-3">${[["Results waiting to be published", 1], ["Monitoring checks overdue", 3], ["Windows ending within two weeks", 1]].map(([k, v]) => `<div class="ck-tile${k.includes("overdue") ? " ck-tile-late" : ""}"><b>${v}</b><span>${k}</span></div>`).join("")}</div>`)}</div>` }, Object.assign(s.main[2], { noun: "assessments" })];
-    return page(s);
+    s.banners = (s.banners || []).concat([["", "Example: the ACAS and STIG findings are invented. No ACAS or STIG data is loaded. The checks, their cadence and owners come from the plan's scheduled tasks.", ""]]);
+    s.main.forEach((b) => { if (b.k === "table" && b.cols) { const i = b.cols.indexOf("Findings"); if (i >= 0) b.rows = b.rows.map((r) => (/^(ACAS|STIG)/.test(r[0]) && typeof r[i] === "string" ? r.map((c, k) => (k === i ? `${c} __extag` : c)) : r)); } });
+    return page(s).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
   };
   DRAW.sar = (s) => { s.nextKind = "cau"; s.next = "A draft decides nothing: the controls keep their status until the lead assessor publishes it."; s.status = "Active"; return page(s); };
   DRAW.finding = (s) => { s.h1 = "Payload arm and release commands signed under a rotated key cannot be verified at all (AU-10)"; s.sub = ""; s.crumbs = PROGC.concat(["Findings", "Operational issues", "Payload arm and release commands…"]); s.statusLabel = "Severity"; s.nextKind = "cau"; s.nextAct = null; s.side[0].rows = s.side[0].rows.map(([k, v]) => (k === "Owner" ? [k, { html: `${avatar("")}${btn("Assign", "tertiary", null, "sm")}` }] : [k, v])); return page(s); };
@@ -55848,7 +55855,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
   function risks() {
     const main = `${ph("Risks")}
-      ${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}
+      ${tabs([["Risks", 40], ["POA&M", 41]], "Risks")}
       ${bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity", "Response", "Owner"], "Create risk")}
       ${riskTable(9)}`;
     return frame("Risks", main);
@@ -55908,7 +55915,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       </div></div>`;
     return frame("Risks", risksMain() + modal);
   }
-  const risksMain = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}${bar("Find risks", [["Open", 40]], "Open", ["Severity"], "Create risk")}${riskTable(6)}`;
+  const risksMain = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 41]], "Risks")}${bar("Find risks", [["Open", 40]], "Open", ["Severity"], "Create risk")}${riskTable(6)}`;
 
   // ——— 10. Phone ———
   function phone() {
@@ -56142,7 +56149,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     if (chosen) h = h.replace("<th style=\"width:44px\"></th>", `<th style="width:44px">${head}</th>`);
     return h;
   }
-  const riskHead = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}`;
+  const riskHead = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 41]], "Risks")}`;
   const riskBar = () => bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity", "Response", "Owner"], "Create risk");
 
   function rowMenu() {

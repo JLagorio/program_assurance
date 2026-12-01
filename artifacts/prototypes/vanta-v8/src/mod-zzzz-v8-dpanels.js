@@ -113,7 +113,7 @@
     if (chosen) h = h.replace("<th style=\"width:44px\"></th>", `<th style="width:44px">${head}</th>`);
     return h;
   }
-  const riskHead = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}`;
+  const riskHead = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 41]], "Risks")}`;
   const riskBar = () => bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity", "Response", "Owner"], "Create risk");
 
   function rowMenu() {

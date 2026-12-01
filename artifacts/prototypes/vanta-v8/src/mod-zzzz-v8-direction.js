@@ -238,7 +238,7 @@
   }
   function risks() {
     const main = `${ph("Risks")}
-      ${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}
+      ${tabs([["Risks", 40], ["POA&M", 41]], "Risks")}
       ${bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity", "Response", "Owner"], "Create risk")}
       ${riskTable(9)}`;
     return frame("Risks", main);
@@ -298,7 +298,7 @@
       </div></div>`;
     return frame("Risks", risksMain() + modal);
   }
-  const risksMain = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}${bar("Find risks", [["Open", 40]], "Open", ["Severity"], "Create risk")}${riskTable(6)}`;
+  const risksMain = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 41]], "Risks")}${bar("Find risks", [["Open", 40]], "Open", ["Severity"], "Create risk")}${riskTable(6)}`;
 
   // ——— 10. Phone ———
   function phone() {
