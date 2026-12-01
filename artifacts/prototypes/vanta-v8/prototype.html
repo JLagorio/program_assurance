@@ -56597,7 +56597,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const xs = pols().slice(0, n || 99), st = (p) => chip(...POLST[p[5]]);
     if (v === "cards") return `<div class="zf-polcards">${xs.map((p) => `<div class="zf-polcard">${ic("doc")}<b>${esc(p[1])} policy</b><span class="ck-muted">${esc(p[0])}${p[6] ? ` · ${esc(p[6])}` : ""}</span><div class="ck-row">${st(p)}<span class="ck-sp"></span><span class="ck-muted">Review ${esc(dd(p[8]))}</span></div></div>`).join("")}</div>`;
     if (v === "list") return `<div class="zf-pollist">${xs.map((p) => `<div>${ic("doc")}<span class="zf-t"><b>${esc(p[1])}</b> <span class="ck-muted">${esc(p[0])}</span></span>${st(p)}</div>`).join("")}</div>`;
-    return table([{ t: "Policy" }, { t: "Control", w: "90px" }, { t: "State", w: "130px" }, { t: "Version", w: "130px" }, { t: "Approved", w: "110px" }, { t: "Next review", w: "120px" }],
+    return table([{ t: "Policy" }, { t: "Control", w: "90px" }, { t: "State", w: "130px" }, { t: "Version", w: "130px" }, { t: "Collected", w: "110px" }, { t: "Next review", w: "120px" }],
       xs.map((p) => [link(p[1]), code(p[0]), st(p), p[6] ? esc(p[6]) : muted("Not recorded"), esc(dd(p[7])), esc(dy(p[8]))]));
   }
   // Getting started: the recorded checklist.
@@ -56638,7 +56638,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       const months = {}; xs.forEach((p) => { const m = iso(p[8]).slice(0, 7); (months[m] = months[m] || []).push(p); });
       return `<div class="zf-cal">${Object.keys(months).sort().map((m) => `<div><b>${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}</b>${months[m].map((p) => `<span class="zf-calit"><span class="zf-cald">${new Date(p[8] + "T12:00:00Z").getUTCDate()}</span>${esc(p[1])}</span>`).join("")}</div>`).join("")}</div>`;
     }
-    return table([{ t: "Policy" }, { t: "Control", w: "90px" }, { t: "Approved", w: "120px" }, { t: "Next review", w: v === "bar" ? "220px" : "230px" }], xs.map((p) => [link(p[1]), code(p[0]), esc(dd(p[7])), renewDate(v, p[8])]));
+    return table([{ t: "Policy" }, { t: "Control", w: "90px" }, { t: "Collected", w: "120px" }, { t: "Next review", w: v === "bar" ? "220px" : "230px" }], xs.map((p) => [link(p[1]), code(p[0]), esc(dd(p[7])), renewDate(v, p[8])]));
   }
   // A risk's rating: the recorded assessment, and the residual nobody has assessed.
   const L3 = ["low", "moderate", "high"], LW = { low: "Low", moderate: "Moderate", high: "High" };
