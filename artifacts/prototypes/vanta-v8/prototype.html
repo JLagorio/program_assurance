@@ -53694,7 +53694,13 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       const db = await c.use("db"); if (!db) { mode = "local"; return; }
       col = db.collection("feedback");
       col.onSnapshot((snap) => {
-        snap.docs.forEach((d) => { const v = d.data(); if (v && v.kind === "pick" && v.row && !pending[v.row]) picks[v.row] = v.pick; });
+        // A saved pick newer than the one waiting here wins: the waiting one is dropped, never written over it.
+        snap.docs.forEach((d) => {
+          const v = d.data(); if (!v || v.kind !== "pick" || !v.row) return;
+          const p = pending[v.row];
+          if (p && v.at && p.at && v.at > p.at) delete pending[v.row];
+          if (!pending[v.row]) picks[v.row] = v.pick;
+        });
         mode = "db"; saveLocal(); redraw();
         if (!replayed) { replayed = true; Object.keys(pending).forEach(write); }
       }, () => { col = null; mode = "local"; redraw(); });
@@ -53936,16 +53942,17 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return "";
   };
   // Comments and activity: a section of the record, an Activity tab, or a long conversation.
-  const talk = (ph0, events) => {
+  const talk = (ph0, events, n) => {
     const c = pk("comments", "section");
     if (c === "tab") return "";
+    if (c === "console" && n != null) return card("Conversation", `<ol class="dir-tl dir-tl-c">${events}</ol>${composer(ph0)}`, count(n));
     if (c === "console") return card("Conversation", `<ol class="dir-tl dir-tl-c">
         <li class="dir-cm dir-cm-x"><span class="ck-av">MR</span><div><div class="dir-cm-h"><b>Marcus Ryde</b>${pill("Gate reviewer")}<span class="ck-muted">commented Nov 17</span></div><p>Is AC-17(4) going to be published before PDR? It is one of the gate's controls.</p><span class="bd-react">👍 2</span></div></li>
         <li class="dir-cm dir-cm-x"><span class="ck-av">DO</span><div><div class="dir-cm-h"><b>D. Okafor</b><span class="ck-muted">replied Nov 17</span></div><p>Results go out with the interim set on Nov 21.</p></div></li>
         ${events}</ol>${composer(ph0)}`, count(6));
-    return card("Comments and activity", `${composer(ph0)}<ol class="dir-tl">${events}</ol>`, count(4));
+    return card("Comments and activity", `${composer(ph0)}<ol class="dir-tl">${events}</ol>`, count(n == null ? 4 : n));
   };
-  const withTalkTab = (xs) => (pk("comments", "section") === "tab" ? [...xs, ["Activity", 4]] : xs);
+  const withTalkTab = (xs, n) => (pk("comments", "section") === "tab" ? [...xs, ["Activity", n == null ? 4 : n]] : xs);
 
   // ——— 1. Program overview ———
   function overview() {
@@ -54029,18 +54036,19 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return frame("Requirements", main);
   }
 
-  // ——— 5b. Requirement record ———
+  // ——— 5b. Requirement record: REQ-470 as recorded (one control, no component, no statement, one piece of evidence) ———
   function requirement() {
-    const evs = `${ev("clip", "Priya Raghavan", `linked ${link("Remote privileged command admission test report")}`, "Nov 13")}${ev("edit", "Joel Barrantes", "edited the statement", "Nov 2")}`;
+    const evs = ev("clip", "Remote privileged command admission test report", "was collected", "Nov 10");
     const main = `${crumbs(["Programs", "WS-X90", "Requirements", "REQ-470"])}
-      ${ph("Privileged commands are admitted only through the Maintenance Access Gateway", `${iconBtn("more", "Actions")}${btn("Edit requirement", "primary")}`)}
-      ${recTop("Supported", "Priya Raghavan · Engineering · 2 controls", "Two controls map it; one piece of evidence supports it.")}
-      ${tabs(withTalkTab([["Overview"], ["Controls", 2], ["Evidence", 1], ["Allocation", 1], ["History"]]), "Overview")}
+      ${ph("Remote privileged maintenance commands pass three admission checks", `${iconBtn("more", "Actions")}${btn("Edit requirement", "primary")}`)}
+      ${recTop("To revise", "Unassigned · Engineering requirement · 1 control", "It is allocated to no component: nobody builds it until a component takes it.")}
+      ${tabs(withTalkTab([["Overview"], ["Controls", 1], ["Evidence", 1], ["Allocation", 0], ["History", 3]], 1), "Overview")}
       ${cols(`<div class="ck-stack">
-          ${card("Statement", `<p class="dir-prose">The system shall admit a remote privileged command only through the Maintenance Access Gateway, from an attested Maintenance Laptop, for a command on the approved list and inside a scheduled maintenance window.</p>`)}
-          ${card("Controls", table([{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Coverage", w: "180px" }], [[code("AC-17(4)"), link("Privileged Commands and Access"), "Whole control"], [code("AC-17(1)"), link("Monitoring and Control"), "AC-17(01)[01]"]]), count(2))}
-          ${talk("Comment on REQ-470", evs)}
-        </div>`, "Requirement details", [["Status", status("Supported")], ["Owner", who("Priya Raghavan")], ["Type", "Engineering"], ["Allocated to", link("Maintenance Access Gateway")], ["Source", "CUSA-SSRD 3.2.4"], ["Verification", blank("No verification method")]])}`;
+          ${card("Statement", `<div class="dir-empty"><b>No statement written</b>${btn("Write statement", "secondary", null, "sm")}</div>`)}
+          ${card("Controls", table([{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Status", w: "180px" }], [[code("AC-17(4)"), link("Privileged Commands and Access"), status("Not assessed")]]), count(1))}
+          ${card("Evidence", table([{ t: "Artifact" }, { t: "Review", w: "150px" }], [[link("Remote privileged command admission test report, approved list, attestation and window checks"), status("To revise")]]), count(1))}
+          ${talk("Comment on REQ-470", evs, 1)}
+        </div>`, "Requirement details", [["Status", status("To revise")], ["Owner", who("")], ["Source", "Engineering requirement"], ["Allocated to", blank("No component")], ["Revision", "3 · Nov 10"]])}`;
     return frame("Requirements", main);
   }
 

@@ -98,7 +98,13 @@
       const db = await c.use("db"); if (!db) { mode = "local"; return; }
       col = db.collection("feedback");
       col.onSnapshot((snap) => {
-        snap.docs.forEach((d) => { const v = d.data(); if (v && v.kind === "pick" && v.row && !pending[v.row]) picks[v.row] = v.pick; });
+        // A saved pick newer than the one waiting here wins: the waiting one is dropped, never written over it.
+        snap.docs.forEach((d) => {
+          const v = d.data(); if (!v || v.kind !== "pick" || !v.row) return;
+          const p = pending[v.row];
+          if (p && v.at && p.at && v.at > p.at) delete pending[v.row];
+          if (!pending[v.row]) picks[v.row] = v.pick;
+        });
         mode = "db"; saveLocal(); redraw();
         if (!replayed) { replayed = true; Object.keys(pending).forEach(write); }
       }, () => { col = null; mode = "local"; redraw(); });
