@@ -307,7 +307,7 @@
   ROUTE_NAV[ROUTE] = "before-after";
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   if (PA.BA2 && Array.isArray(PA.BA2.groups) && !PA.BA2.groups.some((x) => x.key === "board")) PA.BA2.groups.unshift({ key: "board", short: "Board", label: "Board", intro: "" });
-  PA.board = { count: () => ROWS.length, picks: () => mix(), refresh: () => { refreshLive(); const all = document.getElementById("bd-all"); if (all) { all.innerHTML = allHtml(); fit(); } } };
+  PA.board = { addRows: (rs, first) => { const add = rs.filter((r) => !ROWS.some((x) => x.id === r.id)); add.forEach((r) => { r.snip = r.snip || SNIP[r.id] || part(r.id); }); if (first) ROWS.unshift(...add); else ROWS.push(...add); }, count: () => ROWS.length, picks: () => mix(), refresh: () => { refreshLive(); const all = document.getElementById("bd-all"); if (all) { all.innerHTML = allHtml(); fit(); } } };
   // The typefaces some options draw in: loaded once, by the Board only.
   if (!document.getElementById("bd-fonts")) { const l = document.createElement("link"); l.id = "bd-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Manrope:wght@400;500;700&family=Source+Serif+4:wght@600&display=swap"; document.head.appendChild(l); }
   init();
