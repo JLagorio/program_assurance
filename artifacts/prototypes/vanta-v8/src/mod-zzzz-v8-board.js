@@ -158,19 +158,25 @@
   let live = "control", trying = null, eye = null;
 
   // ——— The board ———
+  // A row: its title, its options as one compact list, and the drawn previews of every option behind a disclosure.
+  const openRows = new Set(), shutGroups = new Set();
   function row(r) {
-    const on = chosen(r);
-    return `<section class="bd-r" id="bd-${r.id}"><div class="bd-r-h"><h4>${esc(r.t)}</h4><button type="button" class="btn sm bd-one" data-bd-eye-start="${r.id}">1 or 2</button></div>
-      <div class="bd-opts" role="radiogroup" aria-label="${esc(r.t)}">${r.o.map(([k, name]) => `<button type="button" class="bd-opt${k === on ? " on" : ""}" role="radio" aria-checked="${k === on}" data-bd="${r.id}:${k}">
-        <span class="bd-opt-h"><span class="bd-dot" aria-hidden="true"></span><span>${esc(name)}</span>${k === r.rec ? `<span class="bd-rec">Recommended</span>` : ""}</span>
-        <span class="bd-opt-b">${thumb(r, k)}</span></button>`).join("")}</div></section>`;
+    const on = chosen(r), nameOf = (k) => (r.o.find((x) => x[0] === k) || [, k])[1];
+    return `<section class="bd-r" id="bd-${r.id}"><div class="bd-r-h"><h4>${esc(r.t)}</h4><span class="bd-r-on">${esc(nameOf(on))}</span></div>
+      <div class="bd-optl" role="radiogroup" aria-label="${esc(r.t)}">${r.o.map(([k, name]) => `<button type="button" class="bd-opt bd-optc${k === on ? " on" : ""}" role="radio" aria-checked="${k === on}" data-bd="${r.id}:${k}"><span class="bd-dot" aria-hidden="true"></span><span class="bd-optc-n">${esc(name)}</span>${k === r.rec ? `<span class="bd-rec" title="Recommended">Rec</span>` : ""}</button>`).join("")}</div>
+      <div class="bd-r-f"><details class="bd-pv" data-bd-pv="${r.id}"${openRows.has(r.id) ? " open" : ""}><summary>Show the ${r.o.length} drawn</summary>
+        <div class="bd-opts">${r.o.map(([k, name]) => `<div class="bd-opt bd-optt${k === on ? " on" : ""}" data-bd="${r.id}:${k}"><span class="bd-opt-h"><span class="bd-dot" aria-hidden="true"></span><span>${esc(name)}</span></span><span class="bd-opt-b">${thumb(r, k)}</span></div>`).join("")}</div></details>
+        <button type="button" class="bd-link" data-bd-eye-start="${r.id}">1 or 2</button></div></section>`;
   }
   const kept = () => ROWS.filter((r) => chosen(r) === r.rec).length;
   const store = () => (mode === "db" ? "Saved to the artifact" : mode === "local" ? "Saved on this device" : "");
   const liveHtml = () => {
     const p = trying ? mix({ [trying[0]]: trying[1] }) : mix();
-    const gs = [...new Set(screens().map((x) => x[2]))];
-    return `<div class="bd-chips" role="group" aria-label="Screen">${gs.map((g) => `<span class="bd-chg">${esc(g)}</span>${screens().filter((x) => x[2] === g).map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}`).join("")}</div>
+    const list = screens(), gs = [...new Set(list.map((x) => x[2]))], at = Math.max(0, list.findIndex((x) => x[0] === live));
+    return `<div class="bd-lh"><button type="button" class="btn sm" data-bd-scr-step="-1" aria-label="Previous screen">‹</button>
+        <label class="bd-lsel"><span>Screen</span><select data-bd-scr-pick aria-label="Screen">${gs.map((g) => `<optgroup label="${esc(g)}">${list.filter((x) => x[2] === g).map(([id, t]) => `<option value="${esc(id)}"${id === live ? " selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+        <button type="button" class="btn sm" data-bd-scr-step="1" aria-label="Next screen">›</button><span class="bd-lh-n num">${at + 1} of ${list.length}</span>
+        <details class="bd-lall"><summary>All screens</summary><div class="bd-chips" role="group" aria-label="Screen">${gs.map((g) => `<span class="bd-chg">${esc(g)}</span>${list.filter((x) => x[2] === g).map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}`).join("")}</div></details></div>
       <div class="ckba-fit bd-live-fit" data-bd-fit>${screenOf(live, p)}</div>`;
   };
   function boardHtml(tabsHtml) {
@@ -178,7 +184,7 @@
     return `<div class="main ba bd">${header("Before, v1, v2 and V3", `<span class="num">${ROWS.length} choices</span><span class="num" id="bd-kept">${kept()} recommended</span><span id="bd-store">${store()}</span>`, "")}${tabsHtml}
       <div class="bd-top"><h2 class="bd-h2">Board</h2><button type="button" class="btn ink" data-bd-eye-start="${ROWS[0].id}">1 or 2</button></div>
       <div class="bd-wrap">
-        <div class="bd-list">${groups.map((g) => `<h3 class="bd-g">${esc(g)}</h3>${ROWS.filter((r) => r.g === g).map(row).join("")}`).join("")}</div>
+        <div class="bd-list" aria-label="Controls">${groups.map((g) => `<details class="bd-gd" data-bd-g="${esc(g)}"${shutGroups.has(g) ? "" : " open"}><summary class="bd-g">${esc(g)}<span class="num">${ROWS.filter((r) => r.g === g).length}</span></summary>${ROWS.filter((r) => r.g === g).map(row).join("")}</details>`).join("")}</div>
         <aside class="bd-live" aria-label="Live screen" id="bd-live">${liveHtml()}</aside>
       </div>
       <h3 class="bd-g">Every screen</h3>
@@ -252,7 +258,16 @@
   }
   window.addEventListener("resize", fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  const goScreen = (id, focusSel) => { live = id; refreshLive(); const n = document.querySelector(focusSel); if (n) n.focus({ preventScroll: true }); };
+  document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-bd-scr-pick]"); if (s) goScreen(s.value, "[data-bd-scr-pick]"); });
+  document.addEventListener("toggle", (e) => {
+    const d = e.target; if (!d || !d.dataset) return;
+    if (d.dataset.bdPv) { if (d.open) openRows.add(d.dataset.bdPv); else openRows.delete(d.dataset.bdPv); fit(); }
+    if (d.dataset.bdG) { if (d.open) shutGroups.delete(d.dataset.bdG); else shutGroups.add(d.dataset.bdG); }
+  }, true);
   document.addEventListener("click", (e) => {
+    const sp = e.target.closest("[data-bd-scr-step]");
+    if (sp) { e.preventDefault(); const list = screens(); const i = list.findIndex((x) => x[0] === live); const n = list.length; goScreen(list[((i < 0 ? 0 : i) + +sp.dataset.bdScrStep + n) % n][0], `[data-bd-scr-step="${sp.dataset.bdScrStep}"]`); return; }
     const s = e.target.closest("[data-bd-scr]");
     if (s) { e.preventDefault(); live = s.dataset.bdScr; refreshLive(); const n = document.querySelector(`[data-bd-scr="${live}"]`); if (n) n.focus({ preventScroll: true }); return; }
     const st = e.target.closest("[data-bd-eye-start]");

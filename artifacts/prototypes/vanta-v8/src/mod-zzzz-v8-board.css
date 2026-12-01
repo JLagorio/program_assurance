@@ -131,3 +131,55 @@
 .bd-chg { flex: 0 0 100%; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #6b7280); margin-top: 4px; }
 .bd-chg:first-child { margin-top: 0; }
 .bd-sg { grid-column: 1 / -1; margin: 18px 0 0; font-size: 15px; }
+/* Board v3: a compact controls column beside a large live screen; every option's drawing one disclosure away. */
+.bd-wrap { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+  .bd-wrap { grid-template-columns: 340px minmax(0, 1fr); gap: 20px; }
+  .bd-list { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding-inline-end: 6px; scrollbar-width: thin; }
+  .bd-list .bd-opts { grid-template-columns: 1fr; }
+}
+.bd-list { display: grid; gap: 6px; align-content: start; }
+.bd-gd { border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); }
+.bd-gd > summary.bd-g { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; cursor: pointer; list-style: none; }
+.bd-gd > summary.bd-g::-webkit-details-marker { display: none; }
+.bd-gd > summary.bd-g::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.bd-gd[open] > summary.bd-g::before { transform: rotate(45deg); }
+.bd-gd > summary .num { margin-inline-start: auto; font-weight: 500; color: var(--ink-4); }
+.bd-gd .bd-r { padding: 10px 12px 12px; gap: 6px; border-top: 1px solid var(--line); }
+.bd-r-h h4 { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.bd-r-on { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.bd-optl { display: grid; gap: 1px; }
+.bd-optc { display: flex; grid-template-rows: none; align-items: center; gap: 8px; padding: 5px 8px; border: 0; border-radius: 6px; background: none; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.bd-optc:hover { background: var(--band); border-color: transparent; }
+.bd-optc.on { background: var(--brand-soft); box-shadow: none; color: var(--ink); font-weight: 500; }
+.bd-optc .bd-dot { width: 12px; height: 12px; border-width: 1.5px; }
+.bd-optc-n { flex: 1; min-width: 0; }
+.bd-optc .bd-rec { padding: 0 6px; font-size: 10.5px; }
+.bd-r-f { display: flex; align-items: flex-start; gap: 10px; }
+.bd-pv { flex: 1; min-width: 0; }
+.bd-pv > summary, .bd-lall > summary { cursor: pointer; font-size: 12px; color: var(--brand-text); }
+.bd-pv .bd-opts { margin-top: 8px; gap: 8px; }
+.bd-link { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--brand-text); cursor: pointer; white-space: nowrap; }
+.bd-link:focus-visible, .bd-optc:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.bd-optt { cursor: pointer; }
+.bd-lh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bd-lsel { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.bd-lsel select { height: 30px; min-width: 260px; max-width: 420px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--canvas); }
+.bd-lh-n { font-size: 12.5px; color: var(--ink-3); }
+.bd-lall { flex: 1 0 100%; }
+.bd-lall .bd-chips { margin-top: 8px; }
+/* Theme: the Board's own chrome follows the app's mode; the mockups stay in their light design. */
+.bd-opt, .bd-live, .bd-chip2, .bd-side, .bd-today, .bd-page-w { background: var(--canvas); }
+.bd-chip2.on { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+.bd-num { background: var(--ink); color: var(--canvas); }
+.bd-rec { color: var(--brand-text); background: var(--brand-soft); }
+.bd-opt.on .bd-dot { box-shadow: inset 0 0 0 3px var(--canvas); }
+.bd-optc.on .bd-dot { border-color: var(--brand); background: var(--brand); box-shadow: inset 0 0 0 2.5px var(--brand-soft); }
+.ck-app, .bd-v {
+  --canvas: #ffffff; --page: #f5f5f8; --nav: #f5f5f8; --band: #fafafb; --line: #e7e7ec; --line-strong: #bdbdc3;
+  --ink: #18181d; --ink-2: #51525a; --ink-3: #696972; --ink-4: #8e8e96; --brand: #006cd8; --brand-text: #0067d3; --brand-soft: #ebf6ff;
+  --mode: #011630; --on-ink: #ffffff; --ok: #0b9163; --ok-soft: #e8f8ef; --bad: #d33b39; --bad-soft: #ffefec; --warn: #c87600; --warn-soft: #fff3df;
+  --info: #0067d3; --info-soft: #ebf6ff; --track: #e7e7ec; color-scheme: light;
+}
+.bd-optt .bd-opt-b .bd-v { background: #fff; color: #18181d; }
+@media (max-width:700px){.bd-lsel{flex:1 1 100%;min-width:0;order:-1}.bd-lsel select{min-width:0;width:100%}}
