@@ -11428,6 +11428,81 @@ details.k3-menu > summary.v10-dots svg { width: 16px !important; height: 16px !i
 .a-work-pop { border-radius: 12px !important; padding: 6px !important; box-shadow: var(--v10-depth) !important; border: 1px solid var(--line) !important; }
 .a-work-pop .a-work-opt { border-radius: 8px; }
 
+/* v10, third polish (1 Dec): the finish of a mature CRM, kept to v10's own DNA (DM Sans, Canvas Kit blue and ink, flat bordered
+   surfaces, no shadows, the slate chrome). Moves: the work sits on one rounded white sheet inset in the slate chrome; a register's
+   saved views are tabs over its toolbar; its footer stays in view with the count in a pill; a row's name is the bold link and its
+   preview a chip; a record's sections are cards that fold, and its Details read label over value. */
+
+/* ——— One sheet in the slate chrome ——— */
+@media (min-width: 900px) {
+  #proto .top { background: var(--v10-nav); border-bottom-color: transparent; }
+  #proto .top .search { background: var(--canvas); border-color: var(--v10-nav-line); }
+  #proto .pt-shell { background: var(--v10-nav); }
+  #proto .side { border-inline-end-color: transparent; }
+  #proto .pt-main { background: var(--canvas); border: 1px solid var(--v10-nav-line); border-radius: 14px; margin: 0 10px 10px 0; }
+}
+
+/* ——— Saved views as tabs ——— */
+.v10-vt { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+.v10-vt::-webkit-scrollbar { display: none; }
+.v10-vt-i { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: none;
+  font: 500 13px/1 var(--font); color: var(--ink-2); white-space: nowrap; cursor: pointer; flex: none; }
+.v10-vt-i svg { color: var(--ink-3); flex: none; }
+.v10-vt-i:hover { background: var(--band); color: var(--ink); }
+.v10-vt-i.on { background: #e9edf2; color: var(--ink); font-weight: 600; }
+.v10-vt-i.on svg { color: var(--ink-2); }
+.v10-vt-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.v10-vt-e { font-size: 11.5px; font-weight: 500; color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 2px 6px; }
+/* the views menu stays (save, manage, every view) as a round + at the end of the tabs */
+.v10-vt .k3-vmenu { flex: none; position: static; }
+.v10-vt .k3-vmenu > summary.k3-vbtn { width: 30px; height: 30px; padding: 0; border-radius: 999px; justify-content: center; gap: 0; border: 1px solid var(--line-strong); background: var(--canvas); }
+.v10-vt .k3-vmenu > summary.k3-vbtn > * { display: none; }
+.v10-vt .k3-vmenu > summary.k3-vbtn::before { content: ""; width: 12px; height: 12px; background:
+  linear-gradient(currentColor 0 0) center / 12px 1.6px no-repeat, linear-gradient(currentColor 0 0) center / 1.6px 12px no-repeat; color: var(--ink-2); }
+.v10-vt .k3-vmenu > summary.k3-vbtn:hover { background: var(--band); }
+
+/* ——— A register's footer stays in view ——— */
+.k3-frame:has(> .pager) { overflow: clip; }
+.k3-frame > .pager { position: sticky; bottom: 0; z-index: 2; background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  backdrop-filter: blur(6px); border-top: 1px solid var(--line); }
+.k3-frame > .pager > .num:first-child { background: #e9edf2; color: var(--ink); font-weight: 600; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; }
+
+/* ——— A row's name is the bold link; its preview a chip ——— */
+.k3-table tr.k3-open .k3-nm-t { font-weight: 600; color: var(--brand-text); }
+.k3-table tr.k3-open:hover .k3-nm-t { text-decoration: underline; text-underline-offset: 2px; }
+.k3-table .k3-nm-c { font-weight: 500; }
+.k3-table .k3-eye { border: 1px solid var(--line-strong); background: var(--canvas); border-radius: 999px; width: auto; height: 24px; padding: 0 9px 0 8px; gap: 5px;
+  display: inline-flex; align-items: center; color: var(--ink-2); }
+.k3-table .k3-eye::after { content: "Preview"; font: 600 11.5px/1 var(--font); }
+.k3-table .k3-eye svg { width: 13px; height: 13px; }
+@media (hover: hover) {
+  .k3-table tr .k3-eye { opacity: 0; transition: opacity .12s ease; }
+  .k3-table tr:hover .k3-eye, .k3-table tr:focus-within .k3-eye, .k3-table tr .k3-eye[aria-pressed="true"], .k3-table tr.on .k3-eye { opacity: 1; }
+}
+.k3-table .k3-eye:hover { background: var(--band); color: var(--ink); }
+
+/* ——— A record's sections are cards that fold ——— */
+.k3-rec .k3-aside-b > .k3-sec.v10-cs { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 16px; background: var(--canvas); }
+.k3-rec .k3-aside-b { gap: 14px; }
+.v10-cs > .k3-sec-h { min-height: 30px; }
+.v10-cs-t { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; margin-inline-start: -4px; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.v10-cs-t:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.v10-cs-c { flex: none; width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); transition: transform .18s ease; }
+.v10-cs-t:hover .v10-cs-c { background: var(--band); color: var(--ink); }
+.v10-cs.v10-shut .v10-cs-c { transform: rotate(-90deg); }
+.v10-cs.v10-shut > :not(.k3-sec-h) { display: none; }
+.v10-cs > .k3-frame { border-inline: 0; border-bottom: 0; border-radius: 0; margin: 12px -18px -16px; }
+.v10-cs > .k3-frame .k3-table thead th { background: var(--canvas); }
+.v10-cs > .k3-frame .pager { border-radius: 0 0 12px 12px; }
+@media (prefers-reduced-motion: reduce) { .v10-cs-c { transition: none; } }
+
+/* ——— Details: label over value ——— */
+.k3-aside-s .k3-det { border-radius: 12px; }
+.k3-aside-s .k3-det .k3-facts { gap: 14px; }
+.k3-aside-s .k3-det .k3-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.k3-aside-s .k3-det .k3-facts dt { font-size: 12px; line-height: 16px; font-weight: 500; }
+.k3-aside-s .k3-det .k3-facts dd { font-size: 13.5px; }
+
 </style>
 
 <template id="study-src">
@@ -58341,6 +58416,48 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   document.addEventListener("click", (e) => { if (open && !open.list.contains(e.target) && e.target !== open.btn) close(); }, true);
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; dress(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("DOMContentLoaded", () => dress(document)); dress(document);
+})();
+
+// ——— module mod-zzzzz-v10-5hub.js ———
+// v10, third polish: a register's saved views as tabs over its toolbar (each tab presses the view's own menu item, the menu itself
+// kept as a round + at the end), and a record's sections as cards whose heading folds them, remembered per record and section.
+(function () {
+  const PA = window.PA; if (!PA) return;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const VIEW = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M6.5 6.5v7"/></svg>';
+  const CHEV = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  const shut = new Set();
+  function tabs(root) {
+    root.querySelectorAll(".k3-tools").forEach((tb) => {
+      const menu = tb.querySelector(":scope > .k3-vmenu"); if (!menu) return;
+      const list = menu.querySelector(".k3-vlist"); if (!list) return;
+      const items = []; let grp = 0;
+      for (const el of list.children) { if (el.classList.contains("k3-vg")) { grp++; continue; } if (el.classList.contains("k3-vsep")) break; if (grp === 1 && el.classList.contains("k3-vi")) items.push(el); }
+      if (items.length < 2) return;
+      const on = list.querySelector(".k3-vi.on"); const shown = items.slice(0, 4); if (on && !shown.includes(on)) shown.push(on);
+      const prev = tb.previousElementSibling; if (prev && prev.classList.contains("v10-vt")) prev.remove();
+      const row = document.createElement("div"); row.className = "v10-vt"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Saved views");
+      const edited = !!menu.querySelector(".k3-vedit");
+      row.innerHTML = shown.map((b, i) => { const n = (b.querySelector(".k3-vi-n") || b).textContent; const sel = b.classList.contains("on"); return `<button type="button" class="v10-vt-i${sel ? " on" : ""}" aria-pressed="${sel}" data-i="${i}">${VIEW}<span>${esc(n)}</span></button>`; }).join("") + (edited ? '<span class="v10-vt-e">Edited</span>' : "");
+      row.addEventListener("click", (e) => { const t = e.target.closest(".v10-vt-i"); if (!t) return; const b = shown[+t.getAttribute("data-i")]; if (b && !b.classList.contains("on")) b.click(); });
+      const sum = menu.querySelector("summary"); if (sum) sum.title = "All saved views";
+      row.appendChild(menu); tb.before(row);
+    });
+  }
+  function folds(root) {
+    root.querySelectorAll(".k3-rec .k3-aside-b > .k3-sec:not(.v10-cs)").forEach((sec) => {
+      const h = sec.querySelector(":scope > .k3-sec-h"); const h2 = h && h.querySelector("h2"); if (!h2 || !sec.id) return;
+      sec.classList.add("v10-cs");
+      const key = location.hash + "|" + sec.id, btn = document.createElement("button");
+      btn.type = "button"; btn.className = "v10-cs-t"; btn.setAttribute("aria-expanded", String(!shut.has(key)));
+      btn.innerHTML = `<span class="v10-cs-c">${CHEV}</span>`; while (h2.firstChild) btn.appendChild(h2.firstChild); h2.appendChild(btn);
+      if (shut.has(key)) sec.classList.add("v10-shut");
+      btn.addEventListener("click", () => { const s = !sec.classList.contains("v10-shut"); sec.classList.toggle("v10-shut", s); btn.setAttribute("aria-expanded", String(!s)); s ? shut.add(key) : shut.delete(key); });
+    });
+  }
+  const run = () => { tabs(document); folds(document); };
+  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener("DOMContentLoaded", run); run();
 })();
 
 window.PA.start();

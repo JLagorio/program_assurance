@@ -1,0 +1,74 @@
+/* v10, third polish (1 Dec): the finish of a mature CRM, kept to v10's own DNA (DM Sans, Canvas Kit blue and ink, flat bordered
+   surfaces, no shadows, the slate chrome). Moves: the work sits on one rounded white sheet inset in the slate chrome; a register's
+   saved views are tabs over its toolbar; its footer stays in view with the count in a pill; a row's name is the bold link and its
+   preview a chip; a record's sections are cards that fold, and its Details read label over value. */
+
+/* ——— One sheet in the slate chrome ——— */
+@media (min-width: 900px) {
+  #proto .top { background: var(--v10-nav); border-bottom-color: transparent; }
+  #proto .top .search { background: var(--canvas); border-color: var(--v10-nav-line); }
+  #proto .pt-shell { background: var(--v10-nav); }
+  #proto .side { border-inline-end-color: transparent; }
+  #proto .pt-main { background: var(--canvas); border: 1px solid var(--v10-nav-line); border-radius: 14px; margin: 0 10px 10px 0; }
+}
+
+/* ——— Saved views as tabs ——— */
+.v10-vt { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+.v10-vt::-webkit-scrollbar { display: none; }
+.v10-vt-i { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: none;
+  font: 500 13px/1 var(--font); color: var(--ink-2); white-space: nowrap; cursor: pointer; flex: none; }
+.v10-vt-i svg { color: var(--ink-3); flex: none; }
+.v10-vt-i:hover { background: var(--band); color: var(--ink); }
+.v10-vt-i.on { background: #e9edf2; color: var(--ink); font-weight: 600; }
+.v10-vt-i.on svg { color: var(--ink-2); }
+.v10-vt-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.v10-vt-e { font-size: 11.5px; font-weight: 500; color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 2px 6px; }
+/* the views menu stays (save, manage, every view) as a round + at the end of the tabs */
+.v10-vt .k3-vmenu { flex: none; position: static; }
+.v10-vt .k3-vmenu > summary.k3-vbtn { width: 30px; height: 30px; padding: 0; border-radius: 999px; justify-content: center; gap: 0; border: 1px solid var(--line-strong); background: var(--canvas); }
+.v10-vt .k3-vmenu > summary.k3-vbtn > * { display: none; }
+.v10-vt .k3-vmenu > summary.k3-vbtn::before { content: ""; width: 12px; height: 12px; background:
+  linear-gradient(currentColor 0 0) center / 12px 1.6px no-repeat, linear-gradient(currentColor 0 0) center / 1.6px 12px no-repeat; color: var(--ink-2); }
+.v10-vt .k3-vmenu > summary.k3-vbtn:hover { background: var(--band); }
+
+/* ——— A register's footer stays in view ——— */
+.k3-frame:has(> .pager) { overflow: clip; }
+.k3-frame > .pager { position: sticky; bottom: 0; z-index: 2; background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  backdrop-filter: blur(6px); border-top: 1px solid var(--line); }
+.k3-frame > .pager > .num:first-child { background: #e9edf2; color: var(--ink); font-weight: 600; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; }
+
+/* ——— A row's name is the bold link; its preview a chip ——— */
+.k3-table tr.k3-open .k3-nm-t { font-weight: 600; color: var(--brand-text); }
+.k3-table tr.k3-open:hover .k3-nm-t { text-decoration: underline; text-underline-offset: 2px; }
+.k3-table .k3-nm-c { font-weight: 500; }
+.k3-table .k3-eye { border: 1px solid var(--line-strong); background: var(--canvas); border-radius: 999px; width: auto; height: 24px; padding: 0 9px 0 8px; gap: 5px;
+  display: inline-flex; align-items: center; color: var(--ink-2); }
+.k3-table .k3-eye::after { content: "Preview"; font: 600 11.5px/1 var(--font); }
+.k3-table .k3-eye svg { width: 13px; height: 13px; }
+@media (hover: hover) {
+  .k3-table tr .k3-eye { opacity: 0; transition: opacity .12s ease; }
+  .k3-table tr:hover .k3-eye, .k3-table tr:focus-within .k3-eye, .k3-table tr .k3-eye[aria-pressed="true"], .k3-table tr.on .k3-eye { opacity: 1; }
+}
+.k3-table .k3-eye:hover { background: var(--band); color: var(--ink); }
+
+/* ——— A record's sections are cards that fold ——— */
+.k3-rec .k3-aside-b > .k3-sec.v10-cs { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 16px; background: var(--canvas); }
+.k3-rec .k3-aside-b { gap: 14px; }
+.v10-cs > .k3-sec-h { min-height: 30px; }
+.v10-cs-t { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; margin-inline-start: -4px; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.v10-cs-t:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.v10-cs-c { flex: none; width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); transition: transform .18s ease; }
+.v10-cs-t:hover .v10-cs-c { background: var(--band); color: var(--ink); }
+.v10-cs.v10-shut .v10-cs-c { transform: rotate(-90deg); }
+.v10-cs.v10-shut > :not(.k3-sec-h) { display: none; }
+.v10-cs > .k3-frame { border-inline: 0; border-bottom: 0; border-radius: 0; margin: 12px -18px -16px; }
+.v10-cs > .k3-frame .k3-table thead th { background: var(--canvas); }
+.v10-cs > .k3-frame .pager { border-radius: 0 0 12px 12px; }
+@media (prefers-reduced-motion: reduce) { .v10-cs-c { transition: none; } }
+
+/* ——— Details: label over value ——— */
+.k3-aside-s .k3-det { border-radius: 12px; }
+.k3-aside-s .k3-det .k3-facts { gap: 14px; }
+.k3-aside-s .k3-det .k3-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.k3-aside-s .k3-det .k3-facts dt { font-size: 12px; line-height: 16px; font-weight: 500; }
+.k3-aside-s .k3-det .k3-facts dd { font-size: 13.5px; }
