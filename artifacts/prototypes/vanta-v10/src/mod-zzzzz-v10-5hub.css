@@ -41,15 +41,28 @@
 .k3-table tr.k3-open .k3-nm-t { font-weight: 600; color: var(--brand-text); }
 .k3-table tr.k3-open:hover .k3-nm-t { text-decoration: underline; text-underline-offset: 2px; }
 .k3-table .k3-nm-c { font-weight: 500; }
-.k3-table .k3-eye { border: 1px solid var(--line-strong); background: var(--canvas); border-radius: 999px; width: auto; height: 24px; padding: 0 9px 0 8px; gap: 5px;
-  display: inline-flex; align-items: center; color: var(--ink-2); }
-.k3-table .k3-eye::after { content: "Preview"; font: 600 11.5px/1 var(--font); }
-.k3-table .k3-eye svg { width: 13px; height: 13px; }
-@media (hover: hover) {
-  .k3-table tr .k3-eye { opacity: 0; transition: opacity .12s ease; }
-  .k3-table tr:hover .k3-eye, .k3-table tr:focus-within .k3-eye, .k3-table tr .k3-eye[aria-pressed="true"], .k3-table tr.on .k3-eye { opacity: 1; }
-}
+.k3-table .k3-eye { border: 1px solid var(--line-strong); background: var(--canvas); border-radius: 999px; color: var(--ink-2); }
 .k3-table .k3-eye:hover { background: var(--band); color: var(--ink); }
+/* where there is a pointer the preview is a chip that floats over the end of the name, never taking room from it */
+@media (hover: hover) {
+  .k3-table .k3-c1 { position: relative; }
+  .k3-table .k3-eye { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); z-index: 1;
+    width: auto; height: 26px; padding: 0 10px 0 8px; gap: 5px; display: inline-flex; align-items: center; opacity: 0; transition: opacity .12s ease; }
+  .k3-table .k3-eye::after { content: "Preview"; font: 600 12px/1 var(--font); }
+  .k3-table .k3-eye svg { width: 14px; height: 14px; }
+  .k3-table tr:hover .k3-eye, .k3-table tr:focus-within .k3-eye, .k3-table tr.on .k3-eye { opacity: 1; }
+}
+
+/* ——— Cells: centred, room from the borders, one plain value ——— */
+.k3-table td { vertical-align: middle; }
+.k3-table tbody td { padding-block: 10px; }
+.k3-table tr > :first-child { padding-inline-start: 16px; }
+.k3-table tr > :last-child { padding-inline-end: 16px; }
+.k3-frame.k3-pk .k3-table td { padding: 11px 16px; }
+.k3-table .k3-code, .k3-table .k3-nm-c { font: 400 13px/18px var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ink-3);
+  background: none; border: 0; box-shadow: none; padding: 0; }
+.k3-table .k3-none { color: var(--ink-4); }
+.k3-table .k3-nm-d { display: none; }
 
 /* ——— A record's sections are cards that fold ——— */
 .k3-rec .k3-aside-b > .k3-sec.v10-cs { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 16px; background: var(--canvas); }

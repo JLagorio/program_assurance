@@ -170,7 +170,7 @@
     return out;
   }
   const itemsOf = (code) => memo("items:" + code, () => { const c = component(code), ed = get("itemEdits", {}), rm = new Set(get("itemsRm", [])); return baseItems(c).concat(get("items", []).filter((x) => x.comp === code)).filter((x) => !rm.has(x.id)).map((x) => Object.assign({}, x, ed[x.id] || {})); });
-  const swLine = (code) => { const l = itemsOf(code).filter((x) => x.kind !== "Hardware"); if (!l.length) return ""; const cur = l.find((x) => !x.proposed) || l[0], next = l.find((x) => x.proposed && x.name === cur.name); const rest = l.length - (next ? 2 : 1); return `<span class="num">${esc(cur.name)} ${esc(cur.version)}${next ? ` → ${esc(next.version)}` : ""}</span>${rest > 0 ? ` ${mu("+" + rest)}` : ""}`; };
+  const swLine = (code) => { const l = itemsOf(code).filter((x) => x.kind !== "Hardware"); if (!l.length) return ""; const cur = l.find((x) => !x.proposed) || l[0], next = l.find((x) => x.proposed && x.name === cur.name); const rest = l.length - (next ? 2 : 1); void next; void rest; return `<span class="num">${esc(cur.name)} ${esc(cur.version)}</span>`; };
 
   // ——— Controls placed on a component ———
   // WS-X90 records no placement table in this prototype: a control stands on a component where its implementation names the
