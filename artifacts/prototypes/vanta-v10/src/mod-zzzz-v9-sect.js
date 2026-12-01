@@ -1,0 +1,230 @@
+// About › Before & after › Board: a section overview, the mini dashboard Vanta and Drata put over each list. One screen a
+// section of WS-X90 (Controls, Requirements, Evidence, Documents, Assessments, Risks, POA&M, System, Authorization): the
+// numbers a reader acts on, next steps, two to four charts, then the list itself. Every number is counted from what the
+// prototype records (PA.SSP, PA.SCTMD, PA.bdData, PA.riskLookup, PA.data); what it does not record says Not recorded,
+// and a recorded example keeps its Example tag. The charts are the parts of mod-zzzz-v9-more.js (PA.zm), so the Board's
+// picks for them apply here too. Looks in mod-zzzz-v9-sect.css. Mockups only: the prototype does not change.
+(function () {
+  const PA = window.PA; if (!PA || !PA.board || !PA.board.addRows || !PA.dirba || !PA.dirba._ || !PA.ckkit || !PA.zm) return;
+  const K = PA.ckkit, X = PA.dirba._, Z = PA.zm;
+  const { esc } = PA.h;
+  const { ic, btn, status, avatar, crumbs, card, table, code, muted } = K;
+  const { pk, frame, ph, link } = X;
+  const EX = `<span class="zf-ex">Example</span>`;
+  const TODAY = "2026-11-17";
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const mlab = (m) => `${MON[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+  const B = () => PA.bdData || {};
+  const cnt = (xs, f) => xs.filter(f).length;
+  const pct = (a, n) => (n ? Math.round((100 * a) / n) : 0);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+  // Months in order with how many fall in each: [[label, n]].
+  const months = (xs, f) => { const o = {}; xs.forEach((x) => { const v = f(x); if (v) { const m = String(v).slice(0, 7); o[m] = (o[m] || 0) + 1; } }); return Object.keys(o).sort().map((m) => [mlab(m), o[m]]); };
+  const who = (n) => (n ? avatar(n) : muted("No owner"));
+  const dd = (s) => (s ? Z.dd(s) + (Z.iso(s).slice(0, 4) !== "2026" ? `, ${Z.iso(s).slice(0, 4)}` : "") : "");
+
+  // ——— The words for each recorded state ———
+  const CST = [["satisfied", "Satisfied"], ["partially_satisfied", "Partially satisfied"], ["other_than_satisfied", "Other than satisfied"], ["not_assessed", "Not assessed"], ["no_evidence", "No evidence"], ["no_requirement", "No requirement"]];
+  const IMP = [["implemented", "Implemented"], ["partial", "Partially implemented"], ["planned", "Planned"], ["not_implemented", "Not implemented"]];
+  const EVS = [["accepted", "Accepted"], ["pending", "Waiting on a reviewer"], ["needs_revision", "Sent back"]];
+  const POLS = [["accepted", "Approved"], ["pending", "In review"], ["needs_revision", "Sent back"], ["", "No document"]];
+  const DET = [["satisfied", "Satisfied"], ["partially_satisfied", "Partially satisfied"], ["other_than_satisfied", "Other than satisfied"], ["not_assessed", "Not assessed"]];
+  const KIND = [["hardware", "Hardware"], ["subsystem", "Subsystem"], ["software", "Software"], ["other", "Other"]];
+  const CHK = [["ok", "Passing"], ["soon", "Due soon"], ["overdue", "Overdue"]];
+  const word = (L, k) => (L.find((x) => x[0] === k) || [, k ? String(k).replace(/_/g, " ") : "Not recorded"])[1];
+  const split3 = (L, xs, f, pre) => L.map(([k, l]) => [l, cnt(xs, (x) => (f(x) || "") === k), pre + (k || "none")]);
+
+  // ——— One section: numbers, next steps, charts, then its list ———
+  function section(o) {
+    const sv = pk("cstat", "sub"), v = pk("sover", "dash"), wide = pk("swide", "2"), nx = pk("snext", "top");
+    const stats = `<div class="zm-strow">${o.stats.map(([val, label, sub, icon, of]) => Z.stat(sv, val, label, sub, icon, of)).join("")}</div>`;
+    const steps = o.steps.length ? Z.steps(pk("wnext", "list"), o.steps) : "";
+    const grid = `<div class="zm-grid zs-grid zs-w${wide}">${o.widgets.join("")}</div>`;
+    const body = nx === "side" && steps ? `<div class="zs-side">${grid}<div class="zs-rail">${steps}</div></div>` : `${nx === "top" ? steps : ""}${grid}${nx === "end" ? steps : ""}`;
+    const listHead = `<div class="zs-lh"><b>${esc(o.listTitle)}</b>${K.count(o.listN)}<span class="ck-sp"></span>${K.search(`Find ${o.listTitle.toLowerCase()}`)}</div>`;
+    const list = `${listHead}${o.list}<div class="zl-pg"><span class="ck-sp"></span><span class="ck-muted">1–${Math.min(o.shown, o.listN)} of ${o.listN}</span>${K.iconBtn("left", "Previous page")}${K.iconBtn("right", "Next page")}</div>`;
+    const head = `${crumbs(o.crumbs)}${ph(o.title, o.action || "")}`;
+    let main;
+    if (v === "tabs") main = `${head}${K.tabs([["Overview"], [o.listTitle, o.listN]], "Overview")}${stats}${body}`;
+    else if (v === "strip") main = `${head}${stats}${list}`;
+    else if (v === "list") main = `${head}${list}`;
+    else main = `${head}${stats}${body}<div class="zs-list">${list}</div>`;
+    return frame(o.on, `<div class="zs zs-${v}">${main}</div>`);
+  }
+  const rows = (cols, xs) => table(cols, xs);
+  // A card with a line under it that says what its numbers include.
+  const noted = (html, note) => (note ? html.replace(/<\/section>$/, `<span class="ck-muted">${esc(note)}</span></section>`) : html);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  // ——— Controls ———
+  function controls() {
+    const S = PA.SSP.counts, cs = S.controlStatus, n = Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = B().fams || [], C = B().ctrl || [];
+    const short = cs.partially_satisfied + cs.other_than_satisfied;
+    const famCard = card("Satisfied by control family", `<div class="zs-fam">${F.slice().sort((a, b) => b[3] - a[3]).slice(0, 8).map(([c, nm, , inb, sat]) => `<div><span>${code(c)} ${esc(nm)}</span><i><b style="width:${pct(sat, inb)}%"></b></i><span class="zm-n">${sat} of ${inb}</span></div>`).join("")}</div><span class="ck-muted">The eight families with the most controls in WS-X90's baseline.</span>`);
+    return section({ on: "Controls", crumbs: ["Programs", "WS-X90", "Controls"], title: "Controls",
+      stats: [[n, "Controls", "in WS-X90's control baseline", "shield"], [cs.satisfied, "Satisfied", `${pct(cs.satisfied, n)}% of ${n}`, "check", n], [cs.no_evidence, "No evidence", `of ${n} controls`, "clip", n], [short, "Short of satisfied", `${cs.partially_satisfied} partially, ${cs.other_than_satisfied} other than satisfied`, "alert", n]],
+      steps: [["list", `${plural(cs.no_requirement, "control")} ${cs.no_requirement === 1 ? "has" : "have"} no requirement`, "Map a requirement"], ["clip", `${cs.no_evidence} controls have no evidence`, "Link evidence"], ["clip2", `${cs.not_assessed} controls are not assessed`, "Add to assessment campaign"]],
+      widgets: [Z.split(pk("cbreak", "bars"), "Controls by control status", CST.map(([k, l]) => [l, cs[k] || 0, "st-" + k]), "controls"), Z.split(pk("cbreak", "bars"), "Controls by implementation", IMP.map(([k, l]) => [l, im[k] || 0, "im-" + k]), "controls"), famCard],
+      listTitle: "Controls", listN: n, shown: 8,
+      list: rows([{ t: "Control", w: "110px" }, { t: "Title" }, { t: "Control status", w: "190px" }, { t: "Requirement", w: "120px" }, { t: "Next step", w: "200px" }], C.slice(0, 8).map(([c, nm, st, , , , next, req]) => [code(c), link(nm), status(word(CST, st)), req ? code(req) : muted("None"), next ? esc(next) : muted("None")])) });
+  }
+
+  // ——— Requirements ———
+  function requirements() {
+    const S = PA.SCTMD, R = Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)), n = R.length;
+    const ev = cnt(R, (r) => r.ev && r.ev.length), al = cnt(R, (r) => r.els && r.els.length), iss = cnt(R, (r) => r.iss && r.iss.length), rk = cnt(R, (r) => r.rk && r.rk.length);
+    const els = [0, 1, 2, 3].map((k) => [k === 3 ? "3 or more" : plural(k, "element"), cnt(R, (r) => (k === 3 ? (r.els || []).length >= 3 : (r.els || []).length === k)), "n-" + k]);
+    const xs = R.slice().sort((a, b) => (b.iss || []).length - (a.iss || []).length).slice(0, 8);
+    // By the family of the first control each maps.
+    const fc = {}; R.forEach((r) => { const f = ((r.ctl || [])[0] || "").split("-")[0]; if (f) { fc[f] = fc[f] || [f, 0, 0]; fc[f][1]++; if (r.ev && r.ev.length) fc[f][2]++; } });
+    const fs = Object.values(fc).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const famCard = card("Requirements with evidence by control family", `<div class="zs-fam">${fs.map(([f, c, e]) => `<div><span>${code(f)}</span><i><b style="width:${pct(e, c)}%"></b></i><span class="zm-n">${e} of ${c}</span></div>`).join("")}</div><span class="ck-muted">The family of the first control each requirement maps; the eight with the most requirements.</span>`);
+    return section({ on: "Requirements", crumbs: ["Programs", "WS-X90", "Requirements"], title: "Requirements", action: btn("Create requirement", "primary", "plus", "sm"),
+      stats: [[n, "Requirements", "engineering requirements of WS-X90", "list"], [ev, "With evidence", `${pct(ev, n)}% of ${n}`, "clip", n], [n - al, "Not allocated", `of ${n} requirements`, "sys", n], [iss, "Named by an operational issue", `of ${n} requirements`, "flag", n]],
+      steps: [["clip", `${n - ev} requirements cite no evidence`, "Link evidence"], ["sys", `${n - al} requirements are allocated to no element`, "Allocate requirements"], ["flag", `${iss} requirements are named by an operational issue`, "Open them"]],
+      widgets: [Z.split(pk("cbreak", "bars"), "Requirements by evidence", [["With evidence", ev, "y"], ["No evidence", n - ev, "none"]], "requirements"), Z.split(pk("cbreak", "bars"), "Requirements by elements allocated", els, "requirements"),
+        famCard],
+      listTitle: "Requirements", listN: n, shown: 8,
+      list: rows([{ t: "Requirement", w: "110px" }, { t: "Title" }, { t: "Controls", w: "150px" }, { t: "Elements", w: "90px", n: 1 }, { t: "Evidence", w: "90px", n: 1 }, { t: "Issues", w: "80px", n: 1 }],
+        xs.map((r) => [code(r.id), link(r.t), (r.ctl || []).slice(0, 2).map(code).join(" ") || muted("None"), `<span class="zm-n">${(r.els || []).length}</span>`, `<span class="zm-n">${(r.ev || []).length}</span>`, `<span class="zm-n">${(r.iss || []).length}</span>`])) });
+  }
+
+  // ——— Evidence ———
+  function evidence() {
+    const E = B().ev ? B().ev() : [], n = E.length, Q = B().requests || [];
+    const kinds = [...new Set(E.map((e) => e.kind))].map((k) => [k, cnt(E, (e) => e.kind === k), "k-" + k.toLowerCase().replace(/\W+/g, "")]).sort((a, b) => b[1] - a[1]);
+    const exp = (B().checks || []).find((c) => c.id === "expiring"), all = exp ? +((exp.inputs.find((x) => x[0] === "Expiring") || [, ""])[1].match(/of (\d+)/) || [, 0])[1] : 0;
+    const pend = cnt(E, (e) => e.state === "pending"), back = cnt(E, (e) => e.state === "needs_revision"), ok = cnt(E, (e) => e.state === "accepted");
+    return section({ on: "Evidence", crumbs: ["Programs", "WS-X90", "Evidence"], title: "Evidence", action: btn("Add evidence", "primary", "plus", "sm"),
+      stats: [[n, "Recent evidence versions", all ? `of ${all} recorded, collected since September` : "collected since September", "clip"], [pend, "Waiting on a reviewer", `of ${n}`, "bell", n], [back, "Sent back", "for a new version", "alert", n], [ok, "Accepted", `${pct(ok, n)}% of ${n}`, "check", n]],
+      steps: [["bell", `${pend} evidence versions wait on a reviewer`, "Review evidence"], ["alert", `${back} evidence versions were sent back`, "Open them"], exp ? ["bell", `${exp.inputs.find((x) => x[0] === "Expiring")[1]} expire within 90 days, the first on ${dd(exp.due)}`, "Renew evidence"] : null].filter(Boolean),
+      widgets: [Z.split(pk("cbreak", "bars"), "Evidence by review state", split3(EVS, E, (e) => e.state, "e-"), "evidence versions"), Z.split(pk("cbreak", "bars"), "Evidence by kind", kinds, "evidence versions"),
+        Z.due(pk("cdue", "cols"), months(E, (e) => e.collected), "Evidence collected by month"), Z.split(pk("cbreak", "bars"), "Evidence requests by review state", split3(EVS, Q, (q) => q[5], "e-"), "requests")],
+      listTitle: "Evidence", listN: n, shown: 8,
+      list: rows([{ t: "Evidence" }, { t: "Kind", w: "120px" }, { t: "Owner", w: "170px" }, { t: "Collected", w: "110px" }, { t: "Review", w: "190px" }],
+        E.slice(0, 8).map((e) => [link(e.title), esc(e.kind), who(e.owner), esc(dd(e.collected)), status(word(EVS, e.state))])) });
+  }
+
+  // ——— Documents ———
+  function documents() {
+    const P = B().pol || [], X2 = B().polEx || [], n = P.length;
+    const st = (p) => p[5] || "", ok = cnt(P, (p) => st(p) === "accepted"), back = cnt(P, (p) => st(p) === "needs_revision"), none = cnt(P, (p) => !st(p));
+    const plans = card("Plans", `<div class="zs-plans">${X2.map(([c, nm, , s, ver, , nextRev]) => `<div>${code(c)}<span>${esc(nm)}</span>${EX}<span class="ck-sp"></span>${status(word(POLS, s))}<span class="ck-muted">${esc(ver)} · review ${esc(dd(nextRev))}</span></div>`).join("")}</div>`);
+    return section({ on: "Documents", crumbs: ["Programs", "WS-X90", "Documents"], title: "Policies and plans", action: btn("Add document", "primary", "plus", "sm"),
+      stats: [[n, "Policies", "one a control family", "doc"], [ok, "Approved", `of ${n}`, "check", n], [back, "Sent back", "for a new revision", "alert", n], [none, "No document", `of ${n} policies`, "info", n]],
+      steps: [["alert", `${back} policies were sent back for a new revision`, "Open them"], ["doc", `${none} policies have no document recorded`, "Add document"], ["bell", `${cnt(P, (p) => String(p[8] || "").startsWith("2027-03"))} policies are due for review in March 2027`, "View them"]],
+      widgets: [Z.split(pk("cbreak", "bars"), "Policies by approval", split3(POLS, P, st, "d-"), "policies"), Z.due(pk("cdue", "cols"), months(P, (p) => p[8]), "Policies due for review by month"), plans],
+      listTitle: "Policies", listN: n, shown: 8,
+      list: rows([{ t: "Control", w: "90px" }, { t: "Policy" }, { t: "Version", w: "120px" }, { t: "Approval", w: "150px" }, { t: "Next review", w: "120px" }, { t: "Owner", w: "170px" }],
+        P.slice(0, 8).map((p) => [code(p[0]), link(p[4] || p[1]), p[6] ? esc(p[6]) : muted("Not recorded"), status(word(POLS, st(p))), p[8] ? esc(dd(p[8])) : muted("Not recorded"), p[9] ? avatar(p[9]) : muted("Not recorded")])) });
+  }
+
+  // ——— Assessments ———
+  function assessments() {
+    const C = (PA.data && PA.data.CAMPAIGNS) || [], F = PA.SCTMD.af || [], n = F.length;
+    const ots = cnt(F, (f) => f.det === "other_than_satisfied"), ps = cnt(F, (f) => f.det === "partially_satisfied"), na = cnt(F, (f) => f.det === "not_assessed");
+    const act = C.filter((c) => c[1] === "active"), end = act.slice().sort((a, b) => a[4].localeCompare(b[4]))[0];
+    const left = end ? Math.round((new Date(end[4]) - new Date(TODAY)) / 864e5) : 0;
+    // The campaigns on one time line, Aug 2026 to Sep 2027.
+    const t0 = new Date("2026-08-01"), t1 = new Date("2027-10-01"), x = (d) => (100 * (new Date(d) - t0)) / (t1 - t0);
+    const gantt = card("Assessment campaigns over time", `<div class="zs-gantt">${C.map(([t, s, k, a, b]) => `<div><span>${esc(t.replace(/^WS-X90 /, ""))}</span><i><b class="zs-g-${s}" style="left:${x(a).toFixed(1)}%;width:${Math.max(1.5, x(b) - x(a)).toFixed(1)}%"></b><u style="left:${x(TODAY).toFixed(1)}%"></u></i></div>`).join("")}<div class="zs-gax"><span></span><span>${["Aug 26", "Nov 26", "Feb 27", "May 27", "Aug 27"].map((m) => `<em>${m}</em>`).join("")}</span></div></div>`);
+    return section({ on: "Assessments", crumbs: ["Programs", "WS-X90", "Assessments"], title: "Assessments", action: btn("Create assessment campaign", "primary", "plus", "sm"),
+      stats: [[C.length, "Assessment campaigns", `${act.length} active, ${cnt(C, (c) => c[1] === "planned")} planned`, "clip2"], [n, "Assessment findings", `across ${new Set(F.map((f) => f.res)).size} assessment results`, "flag"], [ots + ps, "Short of satisfied", `${ots} other than satisfied`, "alert", n], [na, "Not assessed", `of ${n} findings`, "info", n]],
+      steps: [["alert", `${ots} assessment findings are other than satisfied`, "Open assessment findings"], end ? ["bell", `${cap(end[0].replace(/^WS-X90 /, ""))} ends ${dd(end[4])}, in ${plural(left, "day")}`, "Open campaign"] : null, C.find((c) => c[1] === "planned") ? ["clip2", `${cap(C.find((c) => c[1] === "planned")[0].replace(/^WS-X90 /, ""))} is planned for ${dd(C.find((c) => c[1] === "planned")[3])}`, "Open plan"] : null].filter(Boolean),
+      widgets: [Z.split(pk("cbreak", "bars"), "Assessment findings by determination", split3(DET, F, (f) => f.det, "st-"), "findings"), gantt, Z.due(pk("cdue", "cols"), months(F, (f) => f.date), "Assessment findings by month determined")],
+      listTitle: "Assessment campaigns", listN: C.length, shown: C.length,
+      list: rows([{ t: "Assessment campaign" }, { t: "Kind", w: "150px" }, { t: "Status", w: "130px" }, { t: "Start", w: "110px" }, { t: "End", w: "110px" }],
+        C.map(([t, s, k, a, b]) => [link(t), esc(k), status(s === "active" ? "Active" : s === "planned" ? "Planned" : "Completed"), esc(dd(a)), esc(dd(b))])) });
+  }
+
+  // ——— Risks ———
+  function risks() {
+    const R = PA.riskLookup.all().RISKS, n = R.length, d = Z.D();
+    const ch = cnt(R, (r) => r.sev === "critical" || r.sev === "high"), past = cnt(R, (r) => r.due && Z.iso(r.due) < TODAY), soon = cnt(R, (r) => r.due && Z.iso(r.due) >= TODAY && Z.iso(r.due) <= "2026-12-17");
+    const tc = {}; R.forEach((r) => (r.tech || []).forEach(([id, nm]) => { tc[id] = tc[id] || [id, nm, 0]; tc[id][2]++; }));
+    const tops = Object.values(tc).sort((a, b) => b[2] - a[2]).slice(0, 6);
+    const techCard = card("ATT&CK techniques the risks name most", `<div class="zs-fam zs-tech">${tops.map(([id, nm, c]) => `<div><span>${code(id)} ${esc(nm)}</span><i><b style="width:${pct(c, tops[0][2])}%"></b></i><span class="zm-n">${c}</span></div>`).join("")}</div>`);
+    return section({ on: "Risks", crumbs: ["Programs", "WS-X90", "POA&M & risk"], title: "Risks", action: btn("Create risk", "primary", "plus", "sm"),
+      stats: [[n, "Open risks", `${ch} critical or high`, "alert"], [cnt(R, (r) => !r.owner), "No owner", `of ${n} risks`, "user", n], [past, "Past their due date", `of ${n} risks`, "bell", n], [soon, "Due in the next 30 days", "by Dec 17", "cal", n]],
+      steps: [["user", `${cnt(R, (r) => !r.owner)} risks have no owner`, "Assign owner"], ["bell", `${past} risks are past their due date`, "Open them"], ["alert", `${cnt(R, (r) => r.sev === "critical")} risks are critical`, "Open them"]],
+      widgets: [Z.matrix(pk("cmatrix", "heat"), R), Z.split(pk("cbreak", "bars"), "Risks by severity", d.rsev, "risks"), Z.due(pk("cdue", "cols"), months(R, (r) => r.due && Z.iso(r.due)), "Risks by due month"), techCard],
+      listTitle: "Risks", listN: n, shown: 8,
+      list: rows([{ t: "Risk" }, { t: "Severity", w: "120px" }, { t: "Likelihood", w: "110px" }, { t: "Impact", w: "100px" }, { t: "Due", w: "100px" }, { t: "Owner", w: "130px" }],
+        R.slice().sort((a, b) => Z.SEVS.findIndex((s) => s[0] === a.sev) - Z.SEVS.findIndex((s) => s[0] === b.sev)).slice(0, 8).map((r) => [link(r.title), status(word(Z.SEVS, r.sev)), esc(word([["low", "Low"], ["moderate", "Moderate"], ["high", "High"]], r.lik)), esc(word([["low", "Low"], ["moderate", "Moderate"], ["high", "High"]], r.imp)), r.due ? esc(dd(r.due)) : muted("No due date"), who(r.owner)])) });
+  }
+
+  // ——— POA&M ———
+  function poam() {
+    const d = Z.D(), P = d.P, n = P.length, prog = cnt(P, (p) => p.status === "in_progress"), done = cnt(P, (p) => p.status === "completed");
+    const msCard = card("Milestones reached", `<div class="zs-ms"><div class="zs-msh"><b class="zm-n">${d.msDone} of ${d.msAll}</b><span class="ck-muted">across ${n} POA&M items</span></div><i class="zw-bar"><b style="width:${pct(d.msDone, d.msAll)}%"></b></i>${[["completed", "Completed"], ["in_progress", "In progress"], ["planned", "Planned"]].map(([k, l]) => `<div class="zs-msr"><span>${l}</span><span class="zm-n">${P.reduce((a, p) => a + cnt(p.ms, (m) => m.status === k), 0)}</span></div>`).join("")}</div>`);
+    return section({ on: "Risks", crumbs: ["Programs", "WS-X90", "POA&M & risk"], title: "POA&M", action: btn("Create remediation item", "primary", "plus", "sm"),
+      stats: [[n, "Remediation items", `${prog} in progress`, "list"], [done, "Completed", `of ${n}`, "check", n], [d.msDone, "Milestones reached", `of ${d.msAll}`, "flag", d.msAll], [cnt(P, (p) => !p.owner), "No owner", `of ${n} items`, "user", n]],
+      steps: [["user", `${cnt(P, (p) => !p.owner)} remediation items have no owner`, "Assign owner"], ["flag", `${d.late} operational issues are past their remediate-by date`, "Open them"], ["check", d.plan ? `${d.plan.title}: ${d.plan.ms.filter((m) => m.status === "completed").length} of ${d.plan.ms.length} milestones reached` : "", "Open item"]].filter((s) => s[1]),
+      widgets: [Z.split(pk("cbreak", "bars"), "Remediation items by status", d.pst.map(([l, c, k]) => [l, c, "p-" + k]), "remediation items"), msCard, Z.due(pk("cdue", "cols"), months(P, (p) => p.planned), "Remediation items by planned completion")],
+      listTitle: "Remediation items", listN: n, shown: 8,
+      list: rows([{ t: "Remediation item" }, { t: "Status", w: "140px" }, { t: "Milestones", w: "120px" }, { t: "Planned completion", w: "160px" }, { t: "Owner", w: "130px" }],
+        P.slice().sort((a, b) => String(a.planned).localeCompare(String(b.planned))).slice(0, 8).map((p) => [link(p.title), status(word(Z.PST, p.status)), `<span class="zm-n">${cnt(p.ms, (m) => m.status === "completed")} of ${p.ms.length}</span>`, p.planned ? esc(dd(p.planned)) : muted("Not recorded"), who(p.owner)])) });
+  }
+
+  // ——— System ———
+  function system() {
+    const E = PA.SCTMD.els || [], n = E.length, L = B().log || [], M = B().mc || [], I = B().ints || [];
+    const name = (c) => (E.find((e) => e[0] === c) || [, c])[1];
+    const logCard = card("Recent changes", `<div class="zs-log">${L.slice(0, 5).map((l) => `<div><span class="zs-dot"></span><div><b>${esc(l.t)}</b>${l.ex ? ` ${EX}` : ""}<span class="ck-muted">${esc([l.sub, dd(l.when)].filter(Boolean).join(" · "))}</span></div></div>`).join("")}</div>`);
+    const intCard = card("Sources", `<div class="zs-ints">${I.slice(0, 8).map((i) => `<div><b>${esc(i.name)}</b>${i.real ? "" : ` ${EX}`}<span class="ck-muted">${esc(i.use)}</span></div>`).join("")}</div>`);
+    const toRev = cnt(M, (m) => m[2] === "To review");
+    return section({ on: "System", crumbs: ["Programs", "WS-X90", "System"], title: "System", action: btn("Create system element", "primary", "plus", "sm"),
+      stats: [[n, "System elements", "in WS-X90's tree", "sys"], [cnt(E, (e) => e[2] === "hardware"), "Hardware", `of ${n} elements`, "grid", n], [L.length, "Changes recorded", `${cnt(L, (l) => l.ex)} of them examples`, "bell"], [toRev, "Controls to review", "after Mission Computer version 2", "alert"]],
+      steps: [["alert", `Mission Computer version 2 leaves ${toRev} controls to review: ${M.filter((m) => m[2] === "To review").map((m) => m[0]).join(" and ")}`, "Review version"], I.find((i) => i.real && /failed/.test(i.use)) ? ["alert", `${I.find((i) => i.real && /failed/.test(i.use)).name}: ${I.find((i) => i.real && /failed/.test(i.use)).use.replace(/^WS-X90: /, "")}`, "Open source"] : null].filter(Boolean),
+      widgets: [Z.split(pk("cbreak", "bars"), "System elements by kind", split3(KIND, E, (e) => e[2], "s-"), "elements"), Z.split(pk("cbreak", "bars"), "System elements by level", [1, 2, 3].map((k) => [k === 1 ? "The system" : k === 2 ? "Subsystems' level" : "Inside a subsystem", cnt(E, (e) => e[3] === k), "n-" + k]), "elements"), logCard, intCard],
+      listTitle: "System elements", listN: n, shown: 8,
+      list: rows([{ t: "Code", w: "120px" }, { t: "System element" }, { t: "Kind", w: "120px" }, { t: "Inside", w: "240px" }],
+        E.slice(0, 8).map(([c, nm, k, , par]) => [code(c), link(nm), esc(word(KIND, k)), par ? esc(name(par)) : muted("None")])) });
+  }
+
+  // ——— Authorization ———
+  function authorization() {
+    const G = B().gates || [], RO = B().roles || [], CK = B().checks || [];
+    const MET = { check: "Met", clock: "In progress", ring: "Not started" };
+    const gcards = card("Lifecycle gates", `<div class="zs-gates">${G.map((g) => { const met = cnt(g.crit, (c) => c[3] === "check"); return `<div><div class="ck-row"><b>${esc(g.t)}</b><span class="ck-muted">${esc(g.long)}</span><span class="ck-sp"></span>${status(g.st === "in_review" ? "In review" : "Not started")}</div><i class="zw-bar"><b style="width:${pct(met, g.crit.length)}%"></b></i><div class="ck-row"><span class="zm-n">${met} of ${g.crit.length}</span><span class="ck-muted">security outcomes met</span>${EX}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(g.due))}</span></div><div class="zs-crit">${g.crit.map((c) => `<span class="zs-c-${c[3]}" title="${esc(c[1])}">${esc(c[0])} · ${MET[c[3]] || "Not recorded"}</span>`).join("")}</div></div>`; }).join("")}</div>`);
+    const over = cnt(CK, (c) => c.state === "overdue"), pdr = G.find((g) => g.id === "pdr");
+    return section({ on: "Authorization", crumbs: ["Programs", "WS-X90", "Authorization"], title: "Authorization",
+      stats: [[G.length, "Lifecycle gates", `${cnt(G, (g) => g.st === "in_review")} in review`, "award"], [pdr ? cnt(pdr.crit, (c) => c[3] === "check") : 0, "PDR outcomes met", pdr ? `of ${pdr.crit.length}, an example` : "", "check", pdr ? pdr.crit.length : 0], [RO.length, "Roles held", "named in RMF's roles", "user"], [over, "Checks overdue", `of ${CK.length} automated checks`, "alert", CK.length]],
+      steps: [pdr ? ["award", `PDR is in review, due ${dd(pdr.due)}`, "Open gate"] : null, ["alert", `${over} automated checks are overdue`, "Open checks"], ].filter(Boolean),
+      widgets: [gcards, noted(Z.split(pk("cbreak", "bars"), "Automated checks by state", split3(CHK, CK, (c) => c.state, "c-"), "checks"), cnt(CK, (c) => c.ex) ? `${cnt(CK, (c) => c.ex)} of the ${CK.length} checks are examples.` : "")],
+      listTitle: "Roles", listN: RO.length, shown: RO.length,
+      list: rows([{ t: "Person", w: "200px" }, { t: "Role", w: "200px" }, { t: "Abbreviation", w: "120px" }, { t: "Does" }], RO.map(([p, r, s, does]) => [who(p), esc(r), code(s), esc(does)])) });
+  }
+
+  // ——— The Board's rows ———
+  const mini = (v) => {
+    const s = `<i class="zs-mb zs-mb-s"></i><i class="zs-mb zs-mb-s"></i><i class="zs-mb zs-mb-s"></i><i class="zs-mb zs-mb-s"></i>`, w = `<i class="zs-mb zs-mb-w"></i><i class="zs-mb zs-mb-w"></i>`, l = `<i class="zs-mb zs-mb-l"></i>`;
+    if (v === "tabs") return `<div class="zs-mini"><div class="zs-mt"><b>Overview</b><span>List</span></div><div class="zs-m4">${s}</div><div class="zs-m2">${w}</div></div>`;
+    if (v === "strip") return `<div class="zs-mini"><div class="zs-m4">${s}</div>${l}</div>`;
+    if (v === "list") return `<div class="zs-mini">${l}</div>`;
+    return `<div class="zs-mini"><div class="zs-m4">${s}</div><div class="zs-m2">${w}</div>${l}</div>`;
+  };
+  const miniW = (v) => `<div class="zs-mini"><div class="zs-m${v === "1" ? "1" : v}">${Array.from({ length: v === "1" ? 2 : +v }, () => `<i class="zs-mb zs-mb-w"></i>`).join("")}</div><i class="zs-mb zs-mb-l"></i></div>`;
+  const miniN = (v) => v === "side" ? `<div class="zs-mini"><div class="zs-mside"><div class="zs-m2"><i class="zs-mb zs-mb-w"></i><i class="zs-mb zs-mb-w"></i></div><i class="zs-mb zs-mb-n"></i></div></div>` : `<div class="zs-mini">${v === "top" ? `<i class="zs-mb zs-mb-n"></i>` : ""}<div class="zs-m2"><i class="zs-mb zs-mb-w"></i><i class="zs-mb zs-mb-w"></i></div>${v === "end" ? `<i class="zs-mb zs-mb-n"></i>` : ""}</div>`;
+  const GR = "Section overviews";
+  PA.board.addRows([
+    { id: "sover", g: GR, t: "An overview over each list", rec: "dash", scr: "sctl", snip: (k) => mini(k),
+      o: [["dash", "Numbers and charts above the list (Vanta)"], ["tabs", "Overview and list as tabs (Drata)"], ["strip", "Numbers only, then the list (Linear)"], ["list", "The list alone (V3)"]] },
+    { id: "swide", g: GR, t: "Charts to a row", rec: "2", scr: "sctl", snip: (k) => miniW(k),
+      o: [["2", "Two (Vanta)"], ["3", "Three (Drata)"], ["1", "One, full width (new)"]] },
+    { id: "snext", g: GR, t: "Where next steps sit", rec: "top", scr: "sctl", snip: (k) => miniN(k),
+      o: [["top", "Above the charts (Vanta)"], ["side", "Beside the charts (Drata)"], ["end", "Under the charts (new)"]] },
+  ]);
+
+  // ——— Screens ———
+  const G = "Section overviews";
+  PA.dirba.add("sctl", "Controls overview", controls, G);
+  PA.dirba.add("sreq", "Requirements overview", requirements, G);
+  PA.dirba.add("sevi", "Evidence overview", evidence, G);
+  PA.dirba.add("sdoc", "Policies and plans overview", documents, G);
+  PA.dirba.add("sasm", "Assessments overview", assessments, G);
+  PA.dirba.add("srsk", "Risks overview", risks, G);
+  PA.dirba.add("spoam", "POA&M overview", poam, G);
+  PA.dirba.add("ssys", "System overview", system, G);
+  PA.dirba.add("sauth", "Authorization overview", authorization, G);
+})();

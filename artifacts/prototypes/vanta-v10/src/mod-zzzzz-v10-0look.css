@@ -1,0 +1,108 @@
+/* v10: the whole app in the look Joe picked on the Board (About › Before & after › Board, 1 Dec 2026).
+   Visual DNA: 13px text, tight spacing and line height, semibold titles with tight tracking, Canvas Kit ink and cool slate greys,
+   lighter secondary text, Canvas Kit borders and shadows, lines between table rows, small-caps table headers, Canvas Kit status
+   colours, a tinted selected item, chevron breadcrumbs. Atoms: Drata's paper page, DM Sans, Canvas Kit blue, Canvas Kit corners,
+   pill buttons, chip-with-icon statuses, flat bordered cards, thin underline tabs, Drata's caps trail over the title, blue links,
+   boxed mono codes, initials and name, no counts in tabs, dense table rows. Parts: a light navigation, a search bar on top,
+   full width. Loads after every other module. */
+:root:root, :root:root[data-theme] {
+  --canvas: #ffffff;
+  --page: #fafafa;
+  --nav: #ffffff;
+  --band: #f5f6f8;
+  --line: #e2e5e9;
+  --line-strong: #c6ccd3;
+  --ink: #1a1f26;
+  --ink-2: #3b4450;
+  --ink-3: #6f7a87;
+  --ink-4: #98a2ad;
+  --brand: #0875e1;
+  --brand-text: #0868c9;
+  --brand-soft: #ecf4fd;
+  --mode: #0b3a6e;
+  --on-ink: #ffffff;
+  --ok: #1d7f3a; --ok-soft: #e9f6ec;
+  --bad: #c9302c; --bad-soft: #fdecea;
+  --warn: #a35d00; --warn-soft: #fff3dc;
+  --info: #0868c9; --info-soft: #ecf4fd;
+  --track: #e2e5e9;
+  --shadow-panel: 0 0 0 1px rgb(15 30 50 / 0.08), -12px 0 28px -14px rgb(15 30 50 / 0.22);
+  --v10-depth: 0 1px 4px 0 rgb(20 40 70 / 0.13), 0 2px 8px 0 rgb(20 40 70 / 0.09);
+  --v10-r: 8px;
+  --v10-r-sm: 4px;
+  --font: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+body { font: 13px/18px var(--font); letter-spacing: 0; background: var(--page); }
+h1, h2, h3, .k3-title, .k3-card-t, .card .t, .k3-sec-h h2 { font-weight: 600; letter-spacing: -0.022em; }
+
+/* ——— Top bar: a search bar, nothing of v2 or V3's switch ——— */
+.top { height: 56px; background: var(--canvas); border-bottom: 1px solid var(--line); box-shadow: none; }
+.search { height: 36px; max-width: 560px; border-radius: 999px; background: var(--band); border-color: transparent; padding: 0 14px; }
+.search:hover { border-color: var(--line-strong); }
+.v3chip, .v3-cmp, [data-v3-switch], .modeinfo { display: none !important; }
+
+/* ——— Navigation: light, a tint on the selected place ——— */
+.side { background: var(--nav); border-inline-end: 1px solid var(--line); }
+.item { height: 34px; border-radius: 999px; color: var(--ink-2); font-weight: 500; padding: 0 12px; }
+.item:hover { background: var(--band); color: var(--ink); }
+.item.on { background: var(--brand-soft); color: var(--brand-text); font-weight: 600; }
+.item.on::before { display: none; }
+.item .c { display: none; }
+:root[data-theme="dark"] .item.on { background: var(--brand-soft); }
+
+/* ——— Page titles: a caps trail of chevrons over a 22px semibold title ——— */
+.k3-crumbs { font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; color: var(--ink-3); gap: 4px; }
+.k3-crumbs .sep { font-size: 0; display: inline-flex; width: 14px; justify-content: center; }
+.k3-crumbs .sep::before { content: ""; width: 5px; height: 5px; border: solid var(--ink-4); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.k3-crumbs a { color: var(--ink-3); }
+.k3-title { font-size: 22px; line-height: 30px; }
+.k3-head { gap: 6px; }
+
+/* ——— Buttons: pills; the primary is Canvas Kit blue ——— */
+.btn { height: 34px; border-radius: 999px; padding: 0 16px; font: 600 13px/1 var(--font); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn:hover { background: var(--band); }
+.btn.sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.btn.ink, .btn.primary, .ak-btn.p, .k3-btn-p { background: var(--brand); color: #fff; box-shadow: none; }
+.btn.ink:hover, .btn.primary:hover { background: #0761bb; }
+
+/* ——— Statuses: a chip with its icon, 4px corners ——— */
+.pill { height: 22px; border-radius: var(--v10-r-sm); padding: 0 8px 0 6px; font-size: 12px; font-weight: 500; gap: 5px; }
+.p-none, .p-info { background: #eef0f3; box-shadow: none; color: var(--ink-2); }
+
+/* ——— Cards: flat, one border ——— */
+.card, .k3-card { border-radius: var(--v10-r); border: 1px solid var(--line); box-shadow: none; padding: 16px 18px; gap: 12px; }
+.k3-card-t, .card .t { font-size: 15px; line-height: 22px; }
+
+/* ——— Tabs: a thin underline in ink, no counts ——— */
+.k3-tabs { gap: 22px; }
+.k3-tab { height: 38px; font-size: 13px; color: var(--ink-3); }
+.k3-tab.on { color: var(--ink); border-bottom-color: var(--ink); border-bottom-width: 2px; }
+.k3-tab .k3-ct, .k3-tab .c, .k3-tab .num { display: none; }
+
+/* ——— Links and codes ——— */
+a, .ak-link, .k3-link { color: var(--brand-text); }
+.k3-code { font: 500 11.5px/1 var(--mono); padding: 3px 6px; border-radius: var(--v10-r-sm); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); }
+
+/* ——— People: initials and name ——— */
+.ak-av { background: #e3edfb; color: #1c4e8a; }
+.avatar { background: #e3edfb; color: #1c4e8a; border-color: transparent; }
+
+/* ——— Tables: dense rows, lines between, small-caps headers ——— */
+.k3-table td, table td { padding: 6px 12px; font-size: 13px; line-height: 18px; }
+.k3-table th, table th { height: 32px; padding: 0 12px; font-size: 10.5px; line-height: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); background: var(--band); }
+.k3-table tr.k3-grow td { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 12px; }
+.k3-frame, .tablebox.k3-frame { border-radius: var(--v10-r); }
+
+/* ——— Toolbar inputs: outlined, Canvas Kit corners ——— */
+.k3-tb .k3-search input, .k3-search input { height: 32px; border-radius: var(--v10-r-sm); border-color: var(--line-strong); font-size: 13px; }
+.k3-tb .k3-flt select { height: 32px; border-radius: var(--v10-r-sm); border-color: var(--line-strong); font-size: 12.5px; }
+.k3-tb .k3-flt.on select { background-color: var(--brand-soft); color: var(--brand-text); border-color: var(--brand); }
+
+/* ——— Menus, panels and dialogs: Canvas Kit shadows ——— */
+.k3-menu, .menu, .swmenu, .k3-vlist { box-shadow: var(--v10-depth); border-radius: var(--v10-r); border: 1px solid var(--line); }
+.panel { box-shadow: var(--shadow-panel); }
+
+/* ——— Focus: a 2px ring, offset ——— */
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

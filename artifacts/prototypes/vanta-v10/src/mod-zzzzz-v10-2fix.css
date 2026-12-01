@@ -1,0 +1,18 @@
+/* v10: the section overviews sit inside the app's main column, narrower than the Board's live screen. The next steps on the
+   side wrap their buttons under the words rather than run past the card; the overview keeps the page's 13px type. */
+.v10-ov { margin: 0 0 16px; font-size: 13px; }
+.ck-app.dir.v10-ov .zw-next-num li { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li > :last-child:is(a, button, .ck-btn) { margin-inline-start: 40px; }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li > span:not(.zw-num):not(.ck-sp) { flex: 1 1 150px; min-width: 0; }
+@media (max-width: 1280px) { .ck-app.dir.v10-ov .zs-side { grid-template-columns: minmax(0, 1fr); } }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li > .ck-sp { display: none; }
+
+/* The page's own text at 13px where the earlier modules set 14 to 16 */
+.main.k3 :is(dt, dd, .nw, .nw .num, .k3-ring .num, .k3d-c1 .num, .k3-att-r .l, .k3-att-r .n, .k3o-ph-c, .k3o-dl-n, .k3o-dl-w, .k3o-gate-r, .k3-comp-l, .k3-next .x),
+.main.k3 .k3-link:not(.k3-card-t *), .main.k3 p.k3-muted, .main.k3 span.k3-muted, .main.k3 .k3-sub,
+.k3-menu-i, .k3-vi-n { font-size: 13px; line-height: 18px; }
+.main.k3 .k3-card-t .k3-link, .main.k3 .k3o-gate-t { font-size: 15px; }
+@media (max-width: 760px) {
+  .ck-app.dir.v10-ov .zm-strow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .ck-app.dir.v10-ov .zm-strow .zm-st svg { display: none; }
+}
