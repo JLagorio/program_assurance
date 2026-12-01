@@ -54334,10 +54334,10 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
   DRAW.activity = (s) => { s.tb = { ph: "Find activity", filters: ["Kind", "Who"] }; s.main[0].plainFirst = true; s.main[0].w0 = "130px"; return page(s); };
   DRAW.gate = (s) => { s.nextAct = "Open 14 controls"; s.statusLabel = "Status"; s.nextKind = "cau"; return page(s); };
   DRAW.itcsc = (s) => {
-    s.status = "Approved and signed"; s.banners = [["cau", "2 external interfaces added since version 3: re-approval needed. SIPRNet reachback carries SECRET, so 6E and 7F change.", "View interconnections"]];
+    s.status = "Approved and signed"; s.banners = [["", "Example: version 3, its approval and review dates, its signatures, the information types and their levels, and the AODR, user representative, requirements lead and organizations are invented. The name, categorization, roles and the baseline layers with their counts are WS-X90's.", ""], ["cau", "2 external interfaces added since version 3: re-approval needed. SIPRNet reachback carries SECRET, so 6E and 7F change.", "View interconnections"]];
     const [layers, types, people] = s.main.filter((b) => b.k === "table");
     s.main = [Object.assign(types, { h: "Security categorization" }), Object.assign(people, { h: "People on the checklist 12", rows: people.rows.slice(0, 7) })];
-    s.side = [{ k: "dl", h: "Details", rows: [["Version", "3 · approved Sep 2, 2026"], ["Form", "AF ITCSC v2.0"], ["Owner", "JB Joel Barrantes"], ["Signed by", "RC Ray Colston"], ["Next review", "Sep 2, 2027"]] }, Object.assign(layers, { h: "What it selects 560", cols: ["Baseline layer", "Controls"], rows: layers.rows.map((r) => [r[0], r[1]]) })];
+    s.side = [{ k: "dl", h: "Details", rows: [["Version", { html: `3 · approved Sep 2, 2026 <span class="zf-ex">Example</span>` }], ["Form", "AF ITCSC v2.0"], ["Owner", "JB Joel Barrantes"], ["Signed by", { html: `RC Ray Colston <span class="zf-ex">Example</span>` }], ["Next review", { html: `Sep 2, 2027 <span class="zf-ex">Example</span>` }]] }, Object.assign(layers, { h: "What it selects 560", cols: ["Baseline layer", "Controls"], rows: layers.rows.map((r) => [r[0], r[1]]) })];
     K.SI["Approved and signed"] = ["pos", "check"];
     return page(s);
   };
