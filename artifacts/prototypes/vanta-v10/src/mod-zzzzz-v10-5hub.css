@@ -13,8 +13,9 @@
 }
 
 /* ——— Saved views as tabs ——— */
-.v10-vt { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
-.v10-vt::-webkit-scrollbar { display: none; }
+.v10-vt { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.v10-vt-s { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.v10-vt-s::-webkit-scrollbar { display: none; }
 .v10-vt-i { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: none;
   font: 500 13px/1 var(--font); color: var(--ink-2); white-space: nowrap; cursor: pointer; flex: none; }
 .v10-vt-i svg { color: var(--ink-3); flex: none; }
@@ -24,7 +25,7 @@
 .v10-vt-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 .v10-vt-e { font-size: 11.5px; font-weight: 500; color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 2px 6px; }
 /* the views menu stays (save, manage, every view) as a round + at the end of the tabs */
-.v10-vt .k3-vmenu { flex: none; position: static; }
+.v10-vt .k3-vmenu { flex: none; position: relative; }
 .v10-vt .k3-vmenu > summary.k3-vbtn { width: 30px; height: 30px; padding: 0; border-radius: 999px; justify-content: center; gap: 0; border: 1px solid var(--line-strong); background: var(--canvas); }
 .v10-vt .k3-vmenu > summary.k3-vbtn > * { display: none; }
 .v10-vt .k3-vmenu > summary.k3-vbtn::before { content: ""; width: 12px; height: 12px; background:

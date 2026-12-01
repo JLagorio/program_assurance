@@ -17,7 +17,8 @@
       const prev = tb.previousElementSibling; if (prev && prev.classList.contains("v10-vt")) prev.remove();
       const row = document.createElement("div"); row.className = "v10-vt"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Saved views");
       const edited = !!menu.querySelector(".k3-vedit");
-      row.innerHTML = shown.map((b, i) => { const n = (b.querySelector(".k3-vi-n") || b).textContent; const sel = b.classList.contains("on"); return `<button type="button" class="v10-vt-i${sel ? " on" : ""}" aria-pressed="${sel}" data-i="${i}">${VIEW}<span>${esc(n)}</span></button>`; }).join("") + (edited ? '<span class="v10-vt-e">Edited</span>' : "");
+      // the tabs scroll in their own strip; the views menu sits outside it, so its list opens under the + and is never clipped
+      row.innerHTML = '<div class="v10-vt-s">' + shown.map((b, i) => { const n = (b.querySelector(".k3-vi-n") || b).textContent; const sel = b.classList.contains("on"); return `<button type="button" class="v10-vt-i${sel ? " on" : ""}" aria-pressed="${sel}" data-i="${i}">${VIEW}<span>${esc(n)}</span></button>`; }).join("") + (edited ? '<span class="v10-vt-e">Edited</span>' : "") + "</div>";
       row.addEventListener("click", (e) => { const t = e.target.closest(".v10-vt-i"); if (!t) return; const b = shown[+t.getAttribute("data-i")]; if (b && !b.classList.contains("on")) b.click(); });
       const sum = menu.querySelector("summary"); if (sum) sum.title = "All saved views";
       row.appendChild(menu); tb.before(row);
