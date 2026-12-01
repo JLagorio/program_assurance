@@ -161,7 +161,12 @@
     const html = page(s);
     return html.replace(/__bar(\d+)/g, (_, p) => bar(+p)).replace(/>(\d+) not in WS-X90</g, '><span class="ck-link">$1 not in WS-X90</span><');
   };
-  DRAW.evsources = (s) => { s.tb.primary = "Add source"; return page(s); };
+  DRAW.evsources = (s) => {
+    s.tb.primary = "Add source";
+    s.banners = (s.banners || []).concat([["", "Proposal: the owners are proposed. WS-X90 records only who asked for each source.", ""]]);
+    const t = s.main.find((b) => b.k === "table"); if (t) { const i = t.cols.indexOf("Owner"); if (i >= 0) t.rows = t.rows.map((r) => r.map((c, k) => (k === i && typeof c === "string" ? `${c} __extag` : c))); }
+    return page(s).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
+  };
   DRAW.artifact = (s) => { s.side[0].rows = s.side[0].rows.map(([k, v]) => (k === "Renew by" ? [k, { html: btn("Set a date", "tertiary", null, "sm") }] : [k, v])); return page(s); };
   DRAW.isa = (s) => { s.banners = (s.banners || []).concat([["", "Example: the connected systems, their organizations, AOs, agreements and dates are invented, except what WS-X90's SSP says: CA-3's signed tactical data link agreement and its draft telemetry agreement, the gateway's two external ports and the inherited identity service.", ""]]); return page(s); };
   DRAW.cybertest = (s) => { s.nextAct = null; s.next = "It has no test plan yet."; s.main[0].p = s.main[0].p.replace(/^What it tests\s*/, ""); return page(s); };

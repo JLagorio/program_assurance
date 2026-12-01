@@ -54038,7 +54038,12 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     const html = page(s);
     return html.replace(/__bar(\d+)/g, (_, p) => bar(+p)).replace(/>(\d+) not in WS-X90</g, '><span class="ck-link">$1 not in WS-X90</span><');
   };
-  DRAW.evsources = (s) => { s.tb.primary = "Add source"; return page(s); };
+  DRAW.evsources = (s) => {
+    s.tb.primary = "Add source";
+    s.banners = (s.banners || []).concat([["", "Proposal: the owners are proposed. WS-X90 records only who asked for each source.", ""]]);
+    const t = s.main.find((b) => b.k === "table"); if (t) { const i = t.cols.indexOf("Owner"); if (i >= 0) t.rows = t.rows.map((r) => r.map((c, k) => (k === i && typeof c === "string" ? `${c} __extag` : c))); }
+    return page(s).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
+  };
   DRAW.artifact = (s) => { s.side[0].rows = s.side[0].rows.map(([k, v]) => (k === "Renew by" ? [k, { html: btn("Set a date", "tertiary", null, "sm") }] : [k, v])); return page(s); };
   DRAW.isa = (s) => { s.banners = (s.banners || []).concat([["", "Example: the connected systems, their organizations, AOs, agreements and dates are invented, except what WS-X90's SSP says: CA-3's signed tactical data link agreement and its draft telemetry agreement, the gateway's two external ports and the inherited identity service.", ""]]); return page(s); };
   DRAW.cybertest = (s) => { s.nextAct = null; s.next = "It has no test plan yet."; s.main[0].p = s.main[0].p.replace(/^What it tests\s*/, ""); return page(s); };
@@ -56856,8 +56861,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     if (v === "list") return `<div class="zf-fwlist">${xs.map((f) => `<div><b>${esc(f[0])}</b><span class="zf-t">${esc(f[1])}</span><span class="zf-seg"><i style="flex:${f[4]}"></i><i style="flex:${Math.max(0, f[3] - f[4])}"></i></span><span class="zm-n">${pc(f)}%</span></div>`).join("")}</div>`;
     return `<div class="zf-fwgrid">${xs.map((f) => `<div class="zf-fwc"><div class="ck-row"><b>${esc(f[0])}</b><span class="ck-sp"></span><b class="zm-n">${pc(f)}%</b></div><span class="ck-muted zf-t">${esc(f[1])}</span><span class="zf-pbar"><i><b style="width:${pc(f)}%"></b></i></span><span class="ck-muted">${f[4]} of ${f[3]} satisfied</span></div>`).join("")}</div>`;
   }
-  // Adding evidence: the auditor's open requests waiting on evidence.
-  const openReq = () => (B().requests || []).filter((r) => r[5] === "pending");
+  // Adding evidence: the requests the assessor sent back, which wait on a revised upload.
+  const openReq = () => (B().requests || []).filter((r) => r[5] === "needs_revision");
   function addEvidence(v) {
     const r = openReq()[0]; if (!r) return "";
     const head = `<div class="zf-reqh">${code(r[1])}<b>${esc(r[3])}</b></div>`;
@@ -56929,7 +56934,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return `<div class="zf-rate2"><div class="zf-rate">${grid3(r.lik, r.imp)}<div><b>Inherent</b>${sev}<span class="ck-muted">${esc(LW[r.lik])} likelihood, ${esc(LW[r.imp])} impact</span></div></div><span class="zf-arrow">${ic("right")}</span><div class="zf-rate">${grid3("", "", true)}<div><b>Residual</b>${muted("Not assessed")}<span class="ck-muted">Assessed once the response is in place</span></div></div></div>`;
   }
   // An auditor's request: the assessor's recorded requests.
-  const RQST = { accepted: ["ok", "Accepted"], pending: ["warn", "Waiting on evidence"], needs_revision: ["bad", "Changes asked"] };
+  const RQST = { accepted: ["ok", "Accepted"], pending: ["info", "Waiting on the assessor"], needs_revision: ["bad", "Changes asked"] };
   const RQN = `<p class="ck-muted zt-cap">${EX} due dates: WS-X90 records none for an evidence request.</p>`;
   function auditReq(v, n) {
     const xs = (B().requests || []).slice(0, n || 99), st = (r) => chip(...RQST[r[5]]);
@@ -57057,7 +57062,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   PA.dirba.add("zsources", "Connected sources", () => page("Evidence", ["Workspace", "Settings", "Integrations"], "Integrations", "", `${muted("Example marks a source the workspace does not hold.")}${sources(pk("tsrc", "cards"))}`), G);
   PA.dirba.add("zfw", "Progress by control family", () => { const f = B().fams || []; const s = f.reduce((a, x) => a + x[4], 0), n = f.reduce((a, x) => a + x[3], 0);
     return page("Controls", ["Programs", "WS-X90", "Controls"], "Progress by control family", "", `<div class="zm-strow"><div class="zm-st zm-st-sub"><span>Satisfied</span><b class="zm-n">${s}</b><span class="ck-muted">of ${n} in the baseline, these ${f.length} families</span></div></div>${families(pk("tfw", "cards"))}`); }, G);
-  PA.dirba.add("zupload", "Adding evidence", () => page("Evidence", ["Programs", "WS-X90", "Assessments", "Requests"], "Evidence requests", "", `<div class="zm-grid zm-grid-w">${card("Waiting on evidence", table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "Owner", w: "160px" }], openReq().map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, who(r[4])])))}${card("Add evidence", addEvidence(pk("tup", "drop")))}</div>`), G);
+  PA.dirba.add("zupload", "Adding evidence", () => page("Evidence", ["Programs", "WS-X90", "Assessments", "Requests"], "Evidence requests", "", `<div class="zm-grid zm-grid-w">${card("Sent back for a revision", table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "Owner", w: "160px" }], openReq().map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, who(r[4])])))}${card("Add evidence", addEvidence(pk("tup", "drop")))}</div>`), G);
   PA.dirba.add("zpol", "Policies", () => page("Documents", ["Programs", "WS-X90", "Documents"], "Policies", btn("Create policy", "primary", "plus", "sm"), policies(pk("tpol", "table"))), G);
   PA.dirba.add("zgs", "Getting started", () => page("Overview", ["Workspace", "Getting started"], "Getting started", "", card("Set up WS-X90", started(pk("tgs", "check")))), G);
   PA.dirba.add("zready", "Controls with readiness", () => page("Controls", ["Programs", "WS-X90", "Controls"], "Controls", btn("Export", "secondary", "", "sm"), readyTable(pk("rready", "marks"))), G);
