@@ -57379,7 +57379,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function documents() {
     const P = B().pol || [], X2 = B().polEx || [], n = P.length;
     const st = (p) => p[5] || "", ok = cnt(P, (p) => st(p) === "accepted"), back = cnt(P, (p) => st(p) === "needs_revision"), none = cnt(P, (p) => !st(p));
-    const plans = card("Plans", `<div class="zs-plans">${X2.map(([c, nm, , s, ver, , nextRev]) => `<div>${code(c)}<span>${esc(nm)}</span><span class="ck-sp"></span>${status(word(POLS, s))}<span class="ck-muted">${esc(ver)} · review ${esc(dd(nextRev))}</span></div>`).join("")}</div>`);
+    const plans = card("Plans", `<div class="zs-plans">${X2.map(([c, nm, , s, ver, , nextRev]) => `<div>${code(c)}<span>${esc(nm)}</span>${EX}<span class="ck-sp"></span>${status(word(POLS, s))}<span class="ck-muted">${esc(ver)} · review ${esc(dd(nextRev))}</span></div>`).join("")}</div>`);
     return section({ on: "Documents", crumbs: ["Programs", "WS-X90", "Documents"], title: "Policies and plans", action: btn("Add document", "primary", "plus", "sm"),
       stats: [[n, "Policies", "one a control family", "doc"], [ok, "Approved", `of ${n}`, "check", n], [back, "Sent back", "for a new revision", "alert", n], [none, "No document", `of ${n} policies`, "info", n]],
       steps: [["alert", `${back} policies were sent back for a new revision`, "Open them"], ["doc", `${none} policies have no document recorded`, "Add document"], ["bell", `${cnt(P, (p) => String(p[8] || "").startsWith("2027-03"))} policies are due for review in March 2027`, "View them"]],
