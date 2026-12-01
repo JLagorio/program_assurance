@@ -55037,6 +55037,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   document.addEventListener("pointerover", (e) => { if (eye || e.pointerType === "touch") return; const b = e.target.closest && e.target.closest(".bd-opt"); if (b) tryOn(b); else if (trying || tryT) tryOn(null); });
   document.addEventListener("pointerleave", () => { if (trying) tryOn(null); });
   document.addEventListener("keydown", (e) => {
+    if (eye && !location.hash.includes(ROUTE)) { eye = null; return; }
     if (!eye || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === "1" || e.key === "2") { e.preventDefault(); eyePick(+e.key); }
