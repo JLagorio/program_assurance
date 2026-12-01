@@ -214,3 +214,6 @@
 .ck-app.dir .zr-card-m, .ck-app.dir .zr-rl-m { white-space: normal; text-align: end; max-width: 45%; }
 .bd-zr .zr-tb th:first-child, .bd-zr .zr-tb td:first-child { width: 70px !important; }
 .bd-zr .zr-tb th:last-child, .bd-zr .zr-tb td:last-child { width: 110px !important; }
+.ck-app.dir .zr-step { position: relative; z-index: 21; }
+.ck-app.dir .zp-scrim:has(.zr-dlg-ak) { pointer-events: none; }
+.ck-app.dir .zp-scrim .zr-dlg-ak { pointer-events: auto; }

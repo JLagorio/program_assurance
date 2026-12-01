@@ -291,11 +291,11 @@
   let tryT = 0;
   const tryOn = (el) => {
     const v = el ? el.dataset.bd.split(":") : null;
-    if (JSON.stringify(v) === JSON.stringify(trying)) return;
+    if (JSON.stringify(v) === JSON.stringify(trying)) { clearTimeout(tryT); tryT = 0; return; }
     clearTimeout(tryT);
-    tryT = setTimeout(() => { trying = v; if (v) { const r = ROWS.find((x) => x.id === v[0]); if (r) live = r.scr; } refreshLive(); }, v ? 120 : 200);
+    tryT = setTimeout(() => { tryT = 0; trying = v; if (v) { const r = ROWS.find((x) => x.id === v[0]); if (r) live = r.scr; } refreshLive(); }, v ? 120 : 200);
   };
-  document.addEventListener("pointerover", (e) => { if (eye || e.pointerType === "touch") return; const b = e.target.closest && e.target.closest(".bd-opt"); if (b) tryOn(b); else if (trying && e.target.closest && e.target.closest(".bd-list")) tryOn(null); });
+  document.addEventListener("pointerover", (e) => { if (eye || e.pointerType === "touch") return; const b = e.target.closest && e.target.closest(".bd-opt"); if (b) tryOn(b); else if (trying || tryT) tryOn(null); });
   document.addEventListener("pointerleave", () => { if (trying) tryOn(null); });
   document.addEventListener("keydown", (e) => {
     if (!eye || e.metaKey || e.ctrlKey || e.altKey) return;
