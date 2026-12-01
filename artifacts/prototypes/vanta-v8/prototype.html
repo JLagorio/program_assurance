@@ -54013,8 +54013,8 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     const t = s.main.find((b) => b.k === "table"); if (t) t.rows = t.rows.map((r) => (/Corporate identity provider/.test(r[0]) ? r : [`${r[0]} __extag`].concat(r.slice(1))));
     return page(s).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
   };
-  DRAW.connected = (s) => { s.tb.primary = "Add connected system"; return page(s); };
-  DRAW.connections = (s) => { s.tb.primary = "Add connection"; const t = s.main[0]; t.rows = t.rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6]]); return page(s); };
+  DRAW.connected = (s) => { s.tb.primary = "Add connected system"; s.banners = (s.banners || []).concat([["", "Example: the connected systems, their organizations, AOs, agreements and dates are invented, except what WS-X90's SSP says: CA-3's signed tactical data link agreement and its draft telemetry agreement, the gateway's two external ports and the inherited identity service.", ""]]); return page(s); };
+  DRAW.connections = (s) => { s.tb.primary = "Add connection"; s.banners = (s.banners || []).concat([["", "Example: the connected systems, their organizations, AOs, agreements and dates are invented, except what WS-X90's SSP says: CA-3's signed tactical data link agreement and its draft telemetry agreement, the gateway's two external ports and the inherited identity service.", ""]]); const t = s.main[0]; t.rows = t.rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6]]); return page(s); };
   DRAW.syscomp = (s) => {
     s.status = "Inside the boundary"; s.side[0].rows.unshift(["Code", { html: pill("CN-109101") }]); s.sub = "Built from Mission Computer, X800 Missile component set, version 1, 1 version behind";
     s.nextAct = "Take version 2";
@@ -54040,7 +54040,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
   };
   DRAW.evsources = (s) => { s.tb.primary = "Add source"; return page(s); };
   DRAW.artifact = (s) => { s.side[0].rows = s.side[0].rows.map(([k, v]) => (k === "Renew by" ? [k, { html: btn("Set a date", "tertiary", null, "sm") }] : [k, v])); return page(s); };
-  DRAW.isa = (s) => page(s);
+  DRAW.isa = (s) => { s.banners = (s.banners || []).concat([["", "Example: the connected systems, their organizations, AOs, agreements and dates are invented, except what WS-X90's SSP says: CA-3's signed tactical data link agreement and its draft telemetry agreement, the gateway's two external ports and the inherited identity service.", ""]]); return page(s); };
   DRAW.cybertest = (s) => { s.nextAct = null; s.next = "It has no test plan yet."; s.main[0].p = s.main[0].p.replace(/^What it tests\s*/, ""); return page(s); };
   DRAW.check = (s) => { s.sub = "Quarterly · owned by Victor Amsel"; return page(s); };
   DRAW.checks = (s) => {
@@ -54181,7 +54181,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     const meta = `${pill("Revision 3")}${status("Draft")}<span class="ck-muted ck-sm">WS-X90 System Security Plan</span>`;
     const actions = `${btn("Compare", "secondary")}${btn("Name this version", "secondary")}${btn("Restore this version", "primary")}`;
     const body = `<div class="ck-ed ck2-ed-2"><div><div class="ck-page"><div class="ck-banner">${ic("dot")}<div><b>Read only.</b> Nov 13, 3:10 PM · Priya Raghavan · 6 controls changed</div><span class="ck-sp"></span>${btn("Previous change", "tertiary", "left", "sm")}${btn("Next change", "tertiary", "right", "sm")}</div>
-        <h3>CP-12 Safe Mode</h3><p class="ck-row">${muted("Implementation status")}${status("Planned")}${ic("right")}${status("Partially implemented")}</p><p class="ck-prose"><del>Planned: a failed integrity check drops the mission computer into a restricted safe mode.</del> <ins>The mission computer enters a restricted safe mode on any failed partition integrity check.</ins></p>
+        <h3>CP-12 Safe Mode</h3><p class="ck-row">${muted("Implementation status")}${status("Planned")}${ic("right")}${status("Implemented")}</p><p class="ck-prose"><del>Planned: a failed integrity check drops the mission computer into a restricted safe mode.</del> <ins>The mission computer enters a restricted safe mode on any failed partition integrity check.</ins></p>
         <h3>SA-24 Design For Cyber Resiliency</h3><p class="ck-prose"><del>Planned: the mission must keep flying through a compromised component.</del> <ins>Resiliency goals, objectives and techniques are recorded in the SSP; the design review of the remaining approaches is planned for Block 1.1.</ins></p>
         <p class="ck-muted">CP · 36 controls unchanged · IA · 32 controls unchanged · SC · 67 controls unchanged</p></div></div>
       <aside class="ck-thr"><b>Versions</b><span class="ck-row">${sw(false)}<span>Only named versions</span></span>${vers.map(([w, by, x, on]) => `<div class="ck-thr-c${on ? " ck2-on" : ""}"><b>${esc(w)}</b>${avatar(by)}${muted(x)}</div>`).join("")}</aside></div>`;
