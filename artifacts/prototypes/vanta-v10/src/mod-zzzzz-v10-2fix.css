@@ -38,7 +38,7 @@ details.k3-menu { box-shadow: none; border: 0; border-radius: 0; }
 .k3-crumbline .k3-crumbs { padding-inline-start: 4px; }
 .k3-head-a { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; flex: none; height: auto; }
 .k3-head-r { align-items: flex-start; }
-.k3-table td, .frame table td { vertical-align: top; }
+.k3-table td { vertical-align: top; }
 .ck-app.dir.v10-ov .ck-card, .ck-app.dir.v10-ov .zs-main, .ck-app.dir.v10-ov .zm-grid > * { min-width: 0; }
 .ck-app.dir.v10-ov .zm-cols { gap: 4px; }
 .ck-app.dir.v10-ov .zm-cols span { white-space: normal; text-align: center; line-height: 1.2; }

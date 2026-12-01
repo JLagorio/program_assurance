@@ -11261,7 +11261,7 @@ details.k3-menu { box-shadow: none; border: 0; border-radius: 0; }
 .k3-crumbline .k3-crumbs { padding-inline-start: 4px; }
 .k3-head-a { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; flex: none; height: auto; }
 .k3-head-r { align-items: flex-start; }
-.k3-table td, .frame table td { vertical-align: top; }
+.k3-table td { vertical-align: top; }
 .ck-app.dir.v10-ov .ck-card, .ck-app.dir.v10-ov .zs-main, .ck-app.dir.v10-ov .zm-grid > * { min-width: 0; }
 .ck-app.dir.v10-ov .zm-cols { gap: 4px; }
 .ck-app.dir.v10-ov .zm-cols span { white-space: normal; text-align: center; line-height: 1.2; }
@@ -11269,6 +11269,95 @@ details.k3-menu { box-shadow: none; border: 0; border-radius: 0; }
 .k3-crumbs > [aria-current="page"], .k3-crumbs > .sep:has(+ [aria-current="page"]) { display: none; }
 .ck-app.dir.v10-ov .zm-axis { gap: 6px; }
 .ck-app.dir.v10-ov .zm-axis span:nth-child(even):not(:last-child) { visibility: hidden; }
+
+/* v10, second polish (1 Dec): tabs in the accent with one underline that slides to the chosen tab, and a navigation with
+   more contrast: a slate rail against the white page, ink labels with an icon each, and a stronger tint on the place you're in. */
+
+/* ——— Tabs ——— */
+.k3-tabs, .ak-tabs, [role="tablist"].v10-tl { position: relative; }
+.k3-tab, .ak-tab { color: var(--ink-3); font-weight: 500; transition: color .18s ease; }
+.k3-tab:hover, .ak-tab:hover { color: var(--brand-text); }
+.k3-tab.on, .ak-tab.on, .ak-tab[aria-selected="true"] { color: var(--brand-text); font-weight: 600; }
+.v10-tl .k3-tab, .v10-tl .ak-tab { border-bottom-color: transparent !important; }
+.v10-ink { position: absolute; bottom: -1px; left: 0; height: 2px; width: 0; border-radius: 2px 2px 0 0; background: var(--brand); pointer-events: none;
+  transform: translateX(var(--x, 0)); width: var(--w, 0); transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); }
+.v10-ink.v10-still { transition: none; }
+@media (prefers-reduced-motion: reduce) { .v10-ink, .k3-tab, .ak-tab { transition: none; } }
+
+/* ——— Navigation ——— */
+:root:root { --v10-nav: #f2f4f7; --v10-nav-line: #dde1e7; }
+.side { background: var(--v10-nav); border-inline-end: 1px solid var(--v10-nav-line); }
+.side .item { color: var(--ink); font-weight: 500; gap: 10px; }
+.side .item .v10-ic { flex: none; width: 16px; height: 16px; color: var(--ink-3); transition: color .15s ease; }
+.side .item:hover { background: #e4e8ee; color: var(--ink); }
+.side .item:hover .v10-ic { color: var(--ink); }
+.side .item.on { background: #d9e8fb; color: #0756a8; font-weight: 600; }
+.side .item.on .v10-ic { color: var(--brand); }
+.side .v3n-ws, .side .v3n-back { color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.side .v3n-back:hover { color: var(--brand-text); }
+.side .pn-sw { background: var(--canvas); border: 1px solid var(--line-strong); box-shadow: 0 1px 2px rgb(20 40 70 / 0.06); }
+.side .pn-sw:hover { border-color: var(--ink-4); }
+.side .pn-facts, .side .v2g-head { color: var(--ink-2); }
+.side .v2g-head:hover { color: var(--brand-text); }
+.side .pn-sep { border-color: var(--v10-nav-line); background: var(--v10-nav-line); }
+.pt-shell .side .item svg.v10-ic { display: block; opacity: 1; }
+.pt-shell .side .item svg:not(.v10-ic) { display: none; }
+.pt-shell .side .item { display: flex; align-items: center; padding-inline-start: 12px; }
+.side .item.v3n-sub { justify-content: flex-start; padding-inline-start: 38px; color: var(--ink-2); }
+.side .item.v3n-sub .v3n-sl { flex: 1; text-align: start; }
+
+/* ——— Deeper sweep ——— */
+/* The campaign timeline gives its bars the room and shows every other month */
+.ck-app.dir.v10-ov .zs-gantt > div { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 8px; }
+.ck-app.dir.v10-ov .zs-gax em:nth-child(even):not(:last-child) { visibility: hidden; }
+
+/* Numbers line up in columns */
+.zm-n, .num, .k3-table td, table td, .k3-ct { font-variant-numeric: tabular-nums; }
+
+/* Everything that responds, responds the same way */
+.btn, .ck-btn, .k3-link, a, .item, .k3-tab, .ak-tab, .k3-card, .card, .k3-table tr, table tr { transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.btn:active, .ck-btn:active { transform: translateY(0.5px); }
+.btn.ink:hover, .btn.primary:hover, .k3-btn-p:hover { background: #0761bb; }
+.ck-app.dir.v10-ov .ck-btn-secondary:hover { background: var(--band); }
+
+/* Table rows: a quiet hover, and the row under the pointer reads as one line */
+.k3-table tbody tr:hover > td, .frame table tbody tr:hover > td { background: #f6f8fb; }
+.k3-table tbody tr[data-go], .frame table tbody tr[data-go] { cursor: pointer; }
+.k3-table th:first-child, .k3-table td:first-child { padding-inline-start: 16px; }
+.k3-table th:last-child, .k3-table td:last-child { padding-inline-end: 16px; }
+
+/* Cards that open something lift a little; card headings share one size */
+a.k3-card:hover, .k3-card[data-go]:hover, a.card:hover, .card[data-go]:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgb(20 40 70 / 0.08); }
+.ck-app.dir.v10-ov .ck-card-h h3, .k3-card-t, .k3-sec-h h2, .card .t { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.ck-app.dir.v10-ov .ck-card { border-color: var(--line); border-radius: var(--v10-r); box-shadow: none; }
+.ck-app.dir.v10-ov .zm-st { border-radius: var(--v10-r); }
+
+/* Space under the page header is the same everywhere */
+.main.k3 > .k3-head { margin-bottom: 4px; }
+.main.k3 > .k3-tabs { margin-bottom: 4px; }
+
+/* Statuses: one height, one weight */
+.pill { height: 22px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+
+/* Section headings inside records */
+.k3-sec-h { align-items: center; }
+.k3-sec-h .k3-ct, .k3-sec-h .ct { color: var(--ink-3); font-weight: 500; }
+/* Home: the program cards fill the row rather than leaving one alone on a second */
+.main .grid3:has(> .pcard) { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.pcard:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgb(20 40 70 / 0.08); }
+/* Tables keep their edges, and on a phone they scroll sideways rather than crush each cell to a word a line */
+.frame table th:first-child, .frame table td:first-child, .ak-table th:first-child, .ak-table td:first-child { padding-inline-start: 16px; }
+@media (max-width: 760px) {
+  .frame, .k3-frame, .tablebox { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .frame table td, .k3-frame table td, .tablebox table td { white-space: nowrap; }
+  .frame table td:first-child, .k3-frame table td:first-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 760px) {
+  #proto:not(.v2meta) .frame.v2-fit td, #proto:not(.v2meta) .frame.v2-fit td *:not(svg):not(svg *) { white-space: nowrap; }
+  #proto:not(.v2meta) .frame.v2-fit table { width: max-content; min-width: 100%; }
+  #proto:not(.v2meta) .frame.v2-fit td:first-child, #proto:not(.v2meta) .frame.v2-fit td:nth-child(2):has(~ td) { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+}
+[role="tab"] .num, [role="tab"] .ct, .ak-tab .ct, .k3-tab .ct { display: none !important; }
 
 </style>
 
@@ -58021,6 +58110,69 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
 // ——— module mod-zzzzz-v10-2fix.js ———
 // v10: CSS only (mod-zzzzz-v10-2fix.css).
+
+// ——— module mod-zzzzz-v10-3motion.js ———
+// v10, second polish (1 Dec): one underline under each strip of tabs that slides from the tab you left to the tab you chose,
+// even where choosing a tab draws the page again; and an icon beside each place in the navigation. Look: mod-zzzzz-v10-3motion.css.
+(function () {
+  const PA = window.PA; if (!PA) return;
+  const last = {};
+  const keyOf = (tl) => tl.getAttribute("aria-label") || [...tl.querySelectorAll(".k3-tab, .ak-tab")].map((t) => t.textContent.trim().replace(/\d+$/, "")).join("|");
+  function ink(tl) {
+    const on = tl.querySelector(".k3-tab.on, .ak-tab.on, .ak-tab[aria-selected='true']"); if (!on) return;
+    let i = tl.querySelector(":scope > .v10-ink"), fresh = false;
+    if (!i) { i = document.createElement("i"); i.className = "v10-ink"; i.setAttribute("aria-hidden", "true"); tl.classList.add("v10-tl"); tl.append(i); fresh = true; }
+    const x = on.offsetLeft, w = on.offsetWidth, k = keyOf(tl), was = last[k];
+    if (fresh) {
+      i.classList.add("v10-still");
+      i.style.setProperty("--x", (was ? was.x : x) + "px"); i.style.setProperty("--w", (was ? was.w : w) + "px");
+      void i.offsetWidth; i.classList.remove("v10-still");
+    }
+    i.style.setProperty("--x", x + "px"); i.style.setProperty("--w", w + "px");
+    last[k] = { x, w };
+  }
+  const ICON = {
+    home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
+    "my-work": "M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
+    "review-queue": "M3 17l2 2 4-4 M3 7l2 2 4-4 M13 6h8 M13 12h8 M13 18h8",
+    "after-getting-started": "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22v-7",
+    portfolio: "M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z",
+    products: "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z M3.27 6.96 12 12.01l8.73-5.05 M12 22.08V12",
+    frameworks: "M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z",
+    "ai-drafts-runs": "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z",
+    study: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01",
+    deadlines: "M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6",
+    overview: "M3 3h7v9H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 16h7v5H3z",
+    system: "M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M19 9h3 M19 15h3 M2 9h3 M2 15h3",
+    controls: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+    requirements: "M8 6h13 M8 12h13 M8 18h13 M3.5 6h.01 M3.5 12h.01 M3.5 18h.01",
+    evidence: "m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48",
+    documents: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8",
+    assessments: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 2h6v4H9z M9 14l2 2 4-4",
+    findings: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 8v4 M12 16h.01",
+    risks: "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01",
+    authorization: "M9 12l2 2 4-4 M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z",
+    sub: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  };
+  const svg = (d) => `<svg class="v10-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  function icons(nav) {
+    nav.querySelectorAll(".item:not(.v10-has)").forEach((a) => {
+      if (a.querySelector(".ak-donut")) { a.classList.add("v10-has"); return; }
+      const r = (a.getAttribute("href") || "").slice(1), d = ICON[r] || (a.classList.contains("v3n-sub") ? ICON.sub : null);
+      a.classList.add("v10-has"); if (d) a.insertAdjacentHTML("afterbegin", svg(d));
+    });
+  }
+  let queued = false;
+  function sweep() {
+    queued = false;
+    document.querySelectorAll(".k3-tabs, .ak-tabs").forEach(ink);
+    const nav = document.getElementById("nav"); if (nav) icons(nav);
+  }
+  const kick = () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
+  new MutationObserver(kick).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+  addEventListener("resize", kick);
+  kick();
+})();
 
 window.PA.start();
 </script>

@@ -1,0 +1,88 @@
+/* v10, second polish (1 Dec): tabs in the accent with one underline that slides to the chosen tab, and a navigation with
+   more contrast: a slate rail against the white page, ink labels with an icon each, and a stronger tint on the place you're in. */
+
+/* ——— Tabs ——— */
+.k3-tabs, .ak-tabs, [role="tablist"].v10-tl { position: relative; }
+.k3-tab, .ak-tab { color: var(--ink-3); font-weight: 500; transition: color .18s ease; }
+.k3-tab:hover, .ak-tab:hover { color: var(--brand-text); }
+.k3-tab.on, .ak-tab.on, .ak-tab[aria-selected="true"] { color: var(--brand-text); font-weight: 600; }
+.v10-tl .k3-tab, .v10-tl .ak-tab { border-bottom-color: transparent !important; }
+.v10-ink { position: absolute; bottom: -1px; left: 0; height: 2px; width: 0; border-radius: 2px 2px 0 0; background: var(--brand); pointer-events: none;
+  transform: translateX(var(--x, 0)); width: var(--w, 0); transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); }
+.v10-ink.v10-still { transition: none; }
+@media (prefers-reduced-motion: reduce) { .v10-ink, .k3-tab, .ak-tab { transition: none; } }
+
+/* ——— Navigation ——— */
+:root:root { --v10-nav: #f2f4f7; --v10-nav-line: #dde1e7; }
+.side { background: var(--v10-nav); border-inline-end: 1px solid var(--v10-nav-line); }
+.side .item { color: var(--ink); font-weight: 500; gap: 10px; }
+.side .item .v10-ic { flex: none; width: 16px; height: 16px; color: var(--ink-3); transition: color .15s ease; }
+.side .item:hover { background: #e4e8ee; color: var(--ink); }
+.side .item:hover .v10-ic { color: var(--ink); }
+.side .item.on { background: #d9e8fb; color: #0756a8; font-weight: 600; }
+.side .item.on .v10-ic { color: var(--brand); }
+.side .v3n-ws, .side .v3n-back { color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.side .v3n-back:hover { color: var(--brand-text); }
+.side .pn-sw { background: var(--canvas); border: 1px solid var(--line-strong); box-shadow: 0 1px 2px rgb(20 40 70 / 0.06); }
+.side .pn-sw:hover { border-color: var(--ink-4); }
+.side .pn-facts, .side .v2g-head { color: var(--ink-2); }
+.side .v2g-head:hover { color: var(--brand-text); }
+.side .pn-sep { border-color: var(--v10-nav-line); background: var(--v10-nav-line); }
+.pt-shell .side .item svg.v10-ic { display: block; opacity: 1; }
+.pt-shell .side .item svg:not(.v10-ic) { display: none; }
+.pt-shell .side .item { display: flex; align-items: center; padding-inline-start: 12px; }
+.side .item.v3n-sub { justify-content: flex-start; padding-inline-start: 38px; color: var(--ink-2); }
+.side .item.v3n-sub .v3n-sl { flex: 1; text-align: start; }
+
+/* ——— Deeper sweep ——— */
+/* The campaign timeline gives its bars the room and shows every other month */
+.ck-app.dir.v10-ov .zs-gantt > div { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 8px; }
+.ck-app.dir.v10-ov .zs-gax em:nth-child(even):not(:last-child) { visibility: hidden; }
+
+/* Numbers line up in columns */
+.zm-n, .num, .k3-table td, table td, .k3-ct { font-variant-numeric: tabular-nums; }
+
+/* Everything that responds, responds the same way */
+.btn, .ck-btn, .k3-link, a, .item, .k3-tab, .ak-tab, .k3-card, .card, .k3-table tr, table tr { transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.btn:active, .ck-btn:active { transform: translateY(0.5px); }
+.btn.ink:hover, .btn.primary:hover, .k3-btn-p:hover { background: #0761bb; }
+.ck-app.dir.v10-ov .ck-btn-secondary:hover { background: var(--band); }
+
+/* Table rows: a quiet hover, and the row under the pointer reads as one line */
+.k3-table tbody tr:hover > td, .frame table tbody tr:hover > td { background: #f6f8fb; }
+.k3-table tbody tr[data-go], .frame table tbody tr[data-go] { cursor: pointer; }
+.k3-table th:first-child, .k3-table td:first-child { padding-inline-start: 16px; }
+.k3-table th:last-child, .k3-table td:last-child { padding-inline-end: 16px; }
+
+/* Cards that open something lift a little; card headings share one size */
+a.k3-card:hover, .k3-card[data-go]:hover, a.card:hover, .card[data-go]:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgb(20 40 70 / 0.08); }
+.ck-app.dir.v10-ov .ck-card-h h3, .k3-card-t, .k3-sec-h h2, .card .t { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.ck-app.dir.v10-ov .ck-card { border-color: var(--line); border-radius: var(--v10-r); box-shadow: none; }
+.ck-app.dir.v10-ov .zm-st { border-radius: var(--v10-r); }
+
+/* Space under the page header is the same everywhere */
+.main.k3 > .k3-head { margin-bottom: 4px; }
+.main.k3 > .k3-tabs { margin-bottom: 4px; }
+
+/* Statuses: one height, one weight */
+.pill { height: 22px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+
+/* Section headings inside records */
+.k3-sec-h { align-items: center; }
+.k3-sec-h .k3-ct, .k3-sec-h .ct { color: var(--ink-3); font-weight: 500; }
+/* Home: the program cards fill the row rather than leaving one alone on a second */
+.main .grid3:has(> .pcard) { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.pcard:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgb(20 40 70 / 0.08); }
+/* Tables keep their edges, and on a phone they scroll sideways rather than crush each cell to a word a line */
+.frame table th:first-child, .frame table td:first-child, .ak-table th:first-child, .ak-table td:first-child { padding-inline-start: 16px; }
+@media (max-width: 760px) {
+  .frame, .k3-frame, .tablebox { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .frame table td, .k3-frame table td, .tablebox table td { white-space: nowrap; }
+  .frame table td:first-child, .k3-frame table td:first-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 760px) {
+  #proto:not(.v2meta) .frame.v2-fit td, #proto:not(.v2meta) .frame.v2-fit td *:not(svg):not(svg *) { white-space: nowrap; }
+  #proto:not(.v2meta) .frame.v2-fit table { width: max-content; min-width: 100%; }
+  #proto:not(.v2meta) .frame.v2-fit td:first-child, #proto:not(.v2meta) .frame.v2-fit td:nth-child(2):has(~ td) { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+}
+[role="tab"] .num, [role="tab"] .ct, .ak-tab .ct, .k3-tab .ct { display: none !important; }
