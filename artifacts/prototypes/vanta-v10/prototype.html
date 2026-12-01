@@ -57629,7 +57629,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     // the working register's open operational issues (created, re-owned and closed in the app) where it is loaded, each with
     // the register's own past-due rule; the recorded issues elsewhere
     const I = E3 && E3.findings && E3.CHIPF && PA.v3 && PA.v3.wsx() ? E3.findings().filter((f) => f.kind === "issue" && E3.CHIPF.open(f)).map((f) => {
-      const r = A.ISS.find((x) => x.title === f.title) || {}; return { title: f.title, sev: f.sev, due: f.due || r.due || "", owner: f.owner || "", late: !!E3.CHIPF.late(f), poam: r.poam }; }) : A.ISS;
+      // the recorded issue's own fields stay (its controls, its days left), the live ones over them; a new issue derives them
+      const r = A.ISS.find((x) => x.title === f.title) || {}, due = f.due || r.due || "", T0 = (E3.u && E3.u.TODAY) || "2026-12-01";
+      const left = r.left != null && iso(r.due) === iso(due) ? r.left : due ? Math.round((Date.parse(iso(due)) - Date.parse(T0)) / 864e5) : 0;
+      return Object.assign({}, r, { title: f.title, sev: f.sev, due, owner: f.owner || "", late: !!E3.CHIPF.late(f), left, from: r.from || (f.control ? [[f.control]] : []) }); }) : A.ISS;
     const months = {}; I.forEach((i) => { const m = iso(i.due).slice(0, 7); months[m] = (months[m] || 0) + 1; });
     const ms = Object.keys(months).sort().map((m) => [`${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`, months[m], m]);
     const req = I.find((x) => x.title === "Unmet requirement REQ-100");
