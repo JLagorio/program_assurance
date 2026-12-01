@@ -54540,6 +54540,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     const dig = [["Findings", "17 operational issues past their remediation date"], ["Evidence", "54 evidence versions to revise"], ["Risks", "40 open risks with no owner"], ["Schedule", "2 tasks past due"]];
     const main = `${crumbs(["Settings"])}<div class="ck-ph"><div class="ck-ph-t"><h1>Notifications</h1></div><div class="ck-ph-a">${btn("Send a test", "secondary")}</div></div>
       <p class="ck2-sub"><span>What reaches you, Ingrid Solberg, and how. The workspace is CUI, so chat is off.</span></p>
+      <div class="ck-banner">${ic("dot")}<div>A proposal: the alerts, their channels and the digest are not recorded settings. The digest's counts are WS-X90's.</div></div>
       <div class="ck-stack"><div class="ck-stack">${card("Alerts", `<div class="ck2-rows">${al.map(([t, d, ch, on]) => setRow(t, d, `${select(ch)}${sw(on)}`)).join("")}</div>`, muted("Sent to you, Ingrid Solberg"))}</div>
       <div class="ck-stack">${card("My digest", `${setRow("Monday summary", "Everything waiting on WS-X90, every Monday at 07:00.", `${select("Email")}${sw(true)}`)}<div class="ck2-mail"><b>A summary of everything waiting on WS-X90</b>${muted("Mon, Nov 23 · 07:00")}<div class="ck2-rows">${dig.map(([k, v]) => `<div class="ck2-row ck2-row-t">${title2(k, "")}<span class="ck-link">${esc(v)}</span></div>`).join("")}</div></div>`)}</div></div>`;
     return frame("Notifications", main, NAVS.settings[0], "settings");
