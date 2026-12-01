@@ -168,7 +168,11 @@
     const MO = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, p2 = (v) => String(v).padStart(2, "0");
     const win = (w) => { const m = /^(\w{3}) (\d+)(?:, (\d{4}))? – (\w{3}) (\d+), (\d{4})$/.exec(w || ""); if (!m) return ["", ""]; const y2 = +m[6], y1 = m[3] ? +m[3] : MO[m[1]] > MO[m[4]] ? y2 - 1 : y2; return [`${y1}-${p2(MO[m[1]])}-${p2(m[2])}`, `${y2}-${p2(MO[m[4]])}-${p2(m[5])}`]; };
     const C = AS ? AS.map((a) => { const r = C0.find((x) => x[0] === a.name), [f, t] = a.from ? [a.from, a.to] : r ? [r[3], r[4]] : win(a.window); return [a.name, String(a.status || "").toLowerCase(), a.kind === "cyber" ? "Cyber test" : "Control assessment", f || "", t || ""]; }) : C0;
-    const F = PA.SCTMD.af || [], n = F.length;
+    // the recorded determinations, and on WS-X90 those the working assessment records objective by objective (v3.R.obj), each under
+    // the results it was published in, else the campaign's draft results
+    const O = AS && PA.v2 && PA.v2.get ? PA.v2.get("v3.R.obj", null) || {} : {};
+    const live = [].concat(...Object.entries(O).map(([code, st]) => Object.values(st || {}).filter((o) => o && o.det).map((o) => ({ code, det: o.det, res: o.pub && o.pub.cid ? o.pub.cid : "draft" }))));
+    const F = (PA.SCTMD.af || []).concat(live), n = F.length;
     const ots = cnt(F, (f) => f.det === "other_than_satisfied"), ps = cnt(F, (f) => f.det === "partially_satisfied"), na = cnt(F, (f) => f.det === "not_assessed");
     const act = C.filter((c) => c[1] === "active"), end = act.slice().sort((a, b) => a[4].localeCompare(b[4]))[0];
     const left = end ? Math.round((new Date(end[4]) - new Date(TODAY)) / 864e5) : 0;
