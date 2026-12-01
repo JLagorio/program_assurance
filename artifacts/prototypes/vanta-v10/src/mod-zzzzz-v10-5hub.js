@@ -55,14 +55,27 @@
       h.appendChild(m); a.hidden = true;
     });
   }
-  // The preview's record header sticks to the top and shrinks once the reader scrolls.
-  document.addEventListener("scroll", (e) => {
-    const b = e.target; if (!(b instanceof Element) || !b.matches("#panel .pbody")) return;
-    const h = b.querySelector(".k3-pn > .k3-pn-h"); if (!h) return;
-    const on = h.classList.contains("v10-stuck");
-    if (!on && b.scrollTop > 64) h.classList.add("v10-stuck"); else if (on && b.scrollTop < 16) h.classList.remove("v10-stuck");
-  }, true);
-  const run = () => { tabs(document); folds(document); actions(document); };
+  // Scrolled past, the preview's record header collapses into the panel's top bar: its title takes the bar's label place,
+  // beside the open and close buttons, and the Actions menu moves up with it; scrolled back, both return.
+  function sync(b) {
+    const panel = b.closest("#panel"), bar = panel && panel.querySelector(":scope > .bar-top"), h = b.querySelector(".k3-pn > .k3-pn-h"); if (!bar || !h) return;
+    const on = bar.classList.contains("v10-bt-on"), past = b.scrollTop > h.offsetHeight - 8;
+    if (past === on) return;
+    bar.classList.toggle("v10-bt-on", past);
+    let t = bar.querySelector(".v10-bt-t"); if (!t) { t = document.createElement("span"); t.className = "v10-bt-t"; t.setAttribute("aria-hidden", "true"); bar.firstElementChild.after(t); }
+    const h4 = h.querySelector("h4"); t.textContent = h4 ? h4.textContent : "";
+    const m = panel.querySelector(".v10-pa");
+    if (m) { m.open = false; if (past) bar.querySelector(".sp").after(m); else h.appendChild(m); }
+  }
+  document.addEventListener("scroll", (e) => { const b = e.target; if (b instanceof Element && b.matches("#panel .pbody")) sync(b); }, true);
+  // a new record drawn in the panel brings its own header and menu: drop the last one's from the bar, then read where the reader is
+  function resync() {
+    const panel = document.getElementById("panel"), bar = panel && panel.querySelector(":scope > .bar-top"), b = panel && panel.querySelector(":scope > .pbody"); if (!bar || !b) return;
+    const stale = bar.querySelector(".v10-pa"); if (stale && panel.querySelector(".pbody .k3-pn-h .v10-pa")) { stale.remove(); bar.classList.remove("v10-bt-on"); }
+    if (!b.querySelector(".k3-pn > .k3-pn-h")) { bar.classList.remove("v10-bt-on"); if (stale && stale.isConnected) stale.remove(); return; }
+    sync(b);
+  }
+  const run = () => { tabs(document); folds(document); actions(document); resync(); };
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("DOMContentLoaded", run); run();
 })();

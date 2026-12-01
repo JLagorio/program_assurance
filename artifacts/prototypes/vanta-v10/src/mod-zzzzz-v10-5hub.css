@@ -109,15 +109,19 @@
 .v10-cs-a:hover { background: var(--band); color: var(--ink); }
 
 /* ——— A preview's record header: Actions at its end; it sticks and shrinks as the reader scrolls ——— */
-#panel .k3-pn > .k3-pn-h { position: sticky; top: -20px; z-index: 3; background: var(--canvas); margin: -20px -22px 0; padding: 18px 22px 12px;
-  align-items: center; transition: padding .2s ease; }
-#panel .k3-pn > .k3-pn-h h4 { transition: font-size .2s ease, line-height .2s ease; }
-#panel .k3-pn > .k3-pn-h { padding-inline-end: 124px; }
-#panel .k3-pn > .k3-pn-h .v10-pa { position: absolute; inset-inline-end: 22px; top: 16px; transition: top .2s ease; }
-#panel .k3-pn > .k3-pn-h.v10-stuck .v10-pa { top: 25px; }
-#panel .k3-pn > .k3-pn-h.v10-stuck { padding-block: 30px 10px; border-bottom: 1px solid var(--line); }
-#panel .k3-pn > .k3-pn-h.v10-stuck h4 { font-size: 14px; line-height: 20px; }
-#panel .k3-pn > .k3-pn-h.v10-stuck > .pill, #panel .k3-pn > .k3-pn-h.v10-stuck > .k3-code { display: none; }
+#panel .k3-pn > .k3-pn-h { position: relative; padding-inline-end: 124px; }
+#panel .k3-pn > .k3-pn-h .v10-pa { position: absolute; inset-inline-end: 0; top: 0; }
+/* the top bar, once the header has scrolled away: the record's title in place of its type, Actions beside ↗ and ✕ */
+#panel > .bar-top { position: relative; }
+#panel > .bar-top > :first-child { transition: opacity .18s ease, transform .18s ease; }
+.v10-bt-t { position: absolute; inset-inline-start: 12px; inset-inline-end: 220px; top: 50%; font-weight: 600; font-size: 14px; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(calc(-50% + 8px)); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+#panel > .bar-top.v10-bt-on > :first-child { opacity: 0; transform: translateY(-8px); }
+#panel > .bar-top.v10-bt-on .v10-bt-t { opacity: 1; transform: translateY(-50%); }
+#panel > .bar-top .v10-pa { position: relative; margin-inline-end: 6px; animation: v10-bt-in .18s ease; }
+#panel > .bar-top .v10-pa > summary { height: 30px; }
+@keyframes v10-bt-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .v10-bt-t, #panel > .bar-top > :first-child, #panel > .bar-top .v10-pa { transition: none; animation: none; } }
 .v10-pa > summary { gap: 6px; list-style: none; }
 .v10-pa > summary::-webkit-details-marker { display: none; }
 .v10-pa > .k3-menu-l { inset-inline-end: 0; inset-inline-start: auto; left: auto; min-width: 200px; }
