@@ -68,18 +68,27 @@
     } else SC.forEach((c) => add(c.f, c.cs === "satisfied"));
     return Object.values(by);
   };
+  // the working baseline's controls by implementation (they follow tailoring and Edit implementation), else the SSP's as recorded;
+  // a control a layer added that the SSP holds no implementation for counts as Not recorded
+  const impAll = () => {
+    const F = PA.v3 && PA.v3.fact, base = F && PA.v3.wsx && PA.v3.wsx() && typeof PA.v3.facts.control === "function" ? F("baseline") : null;
+    if (!base || !PA.SSP || typeof PA.SSP.ctl !== "function") return null;
+    const SC = PA.SSP.controls || [], out = {}, codes = new Set(SC.map((c) => c.c || c.code).concat(base.added || []));
+    codes.forEach((code) => { const c = F("control", code); if (!c || !c.inBaseline) return; const b = PA.SSP.ctl(code), k = b && b.s ? b.s : "none"; out[k] = (out[k] || 0) + 1; });
+    return out;
+  };
   // ——— Controls ———
   function controls() {
     // the live register's counts (they follow tailoring and status changes), else the SSP's as recorded
     const L = PA.v3 && PA.v3.fact ? PA.v3.fact("controls") : null, S = PA.SSP.counts;
     const cs = L && L.total ? { satisfied: L.satisfied, partially_satisfied: L.partially_satisfied, other_than_satisfied: L.other_than_satisfied, not_assessed: L.not_assessed, no_evidence: L.no_evidence, no_requirement: L.no_requirement } : S.controlStatus;
-    const n = L && L.total ? L.total : Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = famsAll(), C = B().ctrl || [];
+    const n = L && L.total ? L.total : Object.values(cs).reduce((a, b) => a + b, 0), im = impAll() || S.implementation, F = famsAll(), C = B().ctrl || [];
     const short = cs.partially_satisfied + cs.other_than_satisfied;
     const famCard = card("Satisfied by control family", `<div class="zs-fam">${F.slice().sort((a, b) => b[3] - a[3]).slice(0, 8).map(([c, nm, , inb, sat]) => `<div><span>${code(c)} ${esc(nm)}</span><i><b style="width:${pct(sat, inb)}%"></b></i><span class="zm-n">${sat} of ${inb}</span></div>`).join("")}</div><span class="ck-muted">The eight families with the most controls in WS-X90's baseline.</span>`);
     return section({ on: "Controls", crumbs: ["Programs", "WS-X90", "Controls"], title: "Controls",
       stats: [[n, "Controls", "in WS-X90's control baseline", "shield"], [cs.satisfied, "Satisfied", `${pct(cs.satisfied, n)}% of ${n}`, "check", n], [cs.no_evidence, "No evidence", `of ${n} controls`, "clip", n], [short, "Short of satisfied", `${cs.partially_satisfied} partially, ${cs.other_than_satisfied} other than satisfied`, "alert", n]],
       steps: [["list", `${plural(cs.no_requirement, "control")} ${cs.no_requirement === 1 ? "has" : "have"} no requirement`, "Map a requirement"], ["clip", `${cs.no_evidence} controls have no evidence`, "Link evidence"], ["clip2", `${cs.not_assessed} controls are not assessed`, "Add to assessment campaign"]],
-      widgets: [Z.split(pk("cbreak", "bars"), "Controls by control status", CST.map(([k, l]) => [l, cs[k] || 0, "st-" + k]), "controls"), Z.split(pk("cbreak", "bars"), "Controls by implementation", IMP.map(([k, l]) => [l, im[k] || 0, "im-" + k]), "controls"), famCard],
+      widgets: [Z.split(pk("cbreak", "bars"), "Controls by control status", CST.map(([k, l]) => [l, cs[k] || 0, "st-" + k]), "controls"), Z.split(pk("cbreak", "bars"), "Controls by implementation", IMP.concat(im.none ? [["none", "Not recorded"]] : []).map(([k, l]) => [l, im[k] || 0, "im-" + k]), "controls"), famCard],
       listTitle: "Controls", listN: n, shown: 8,
       list: rows([{ t: "Control", w: "110px" }, { t: "Title" }, { t: "Control status", w: "190px" }, { t: "Requirement", w: "120px" }, { t: "Next step", w: "200px" }], C.slice(0, 8).map(([c, nm, st, , , , next, req]) => [code(c), link(nm), status(word(CST, st)), req ? code(req) : muted("None"), next ? esc(next) : muted("None")])) });
   }
