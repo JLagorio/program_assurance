@@ -10405,6 +10405,270 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .ck-app.dir .zn-kv dd { margin: 0; display: flex; gap: var(--cnvs-sys-space-x2); align-items: center; }
 
 .bd-v .zn-sam .zn-h { font-size: var(--cnvs-base-font-size-100); line-height: var(--cnvs-base-line-height-150); }
+/* Light or dark: the kit's system colours redrawn dark on the mockup itself. */
+.ck-app.dir[data-x-dtheme="dark"] { color-scheme: dark;
+  --cnvs-base-palette-neutral-0: oklch(0.225 0.012 262); --cnvs-base-palette-slate-25: oklch(0.185 0.012 262); --cnvs-base-palette-slate-50: oklch(0.205 0.012 262); --cnvs-base-palette-slate-100: oklch(0.29 0.012 262); --cnvs-base-palette-slate-200: oklch(0.33 0.012 262); --cnvs-base-palette-slate-300: oklch(0.39 0.012 262);
+  --cnvs-base-palette-red-25: oklch(0.27 0.05 25); --cnvs-base-palette-green-25: oklch(0.27 0.045 150); --cnvs-base-palette-blue-25: oklch(0.27 0.05 256); --cnvs-base-palette-blue-100: oklch(0.33 0.07 256); --cnvs-base-palette-indigo-100: oklch(0.33 0.07 275); --cnvs-base-palette-indigo-800: oklch(0.85 0.08 275);
+  --cnvs-sys-color-surface-default: oklch(0.225 0.012 262); --cnvs-sys-color-surface-raised: oklch(0.25 0.012 262); --cnvs-sys-color-surface-navigation: oklch(0.2 0.012 262);
+  --cnvs-sys-color-surface-alt-default: oklch(0.265 0.012 262); --cnvs-sys-color-surface-alt-strong: oklch(0.31 0.014 262);
+  --cnvs-sys-color-surface-success-default: oklch(0.31 0.06 150); --cnvs-sys-color-surface-warning-default: oklch(0.32 0.06 75); --cnvs-sys-color-surface-danger-default: oklch(0.3 0.07 25); --cnvs-sys-color-surface-info-default: oklch(0.3 0.06 256);
+  --cnvs-sys-color-fg-default: oklch(0.9 0.006 262); --cnvs-sys-color-fg-strong: oklch(0.94 0.005 262); --cnvs-sys-color-fg-stronger: oklch(0.97 0.004 262); --cnvs-sys-color-fg-muted-default: oklch(0.72 0.01 262); --cnvs-sys-color-fg-muted-strong: oklch(0.8 0.01 262); --cnvs-sys-color-fg-disabled: oklch(0.52 0.01 262);
+  --cnvs-sys-color-fg-success-strong: oklch(0.83 0.13 150); --cnvs-sys-color-fg-caution-default: oklch(0.86 0.12 80); --cnvs-sys-color-fg-danger-strong: oklch(0.8 0.12 25); --cnvs-sys-color-fg-critical-default: oklch(0.74 0.16 25); --cnvs-sys-color-fg-info-strong: oklch(0.83 0.1 256);
+  --cnvs-sys-color-fg-link-default: oklch(0.74 0.13 256); --cnvs-sys-color-fg-primary-default: oklch(0.76 0.12 256); --cnvs-sys-color-icon-default: oklch(0.86 0.006 262); --cnvs-sys-color-icon-soft: oklch(0.7 0.01 262); --cnvs-sys-color-icon-primary-default: oklch(0.76 0.12 256); --cnvs-sys-color-icon-info-default: oklch(0.76 0.12 256);
+  --cnvs-sys-color-border-default: oklch(1 0 0 / 0.13); --cnvs-sys-color-border-divider: oklch(0.32 0.012 262); --cnvs-sys-color-border-container: oklch(0.36 0.012 262); --cnvs-sys-color-border-input-default: oklch(1 0 0 / 0.3); --cnvs-sys-color-border-contrast-default: oklch(0.9 0 0);
+  --cnvs-sys-depth-1: 0 1px 2px rgb(0 0 0 / 0.5); --cnvs-sys-depth-2: 0 6px 18px rgb(0 0 0 / 0.55);
+  background: var(--cnvs-base-palette-slate-25); color: var(--cnvs-sys-color-fg-default); }
+.ck-app.dir[data-x-dtheme="dark"] .ck-btn-secondary { background: transparent; color: var(--cnvs-sys-color-fg-strong); }
+.ck-app.dir[data-x-dtheme="dark"] .ck-code { background: var(--cnvs-sys-color-surface-alt-strong); color: var(--cnvs-sys-color-fg-strong); }
+/* Accent strength */
+.ck-app.dir[data-x-daccent="quiet"] { --cnvs-base-palette-blue-600: oklch(0.3 0.02 262); --cnvs-base-palette-blue-500: oklch(0.42 0.02 262); --cnvs-sys-color-fg-primary-default: oklch(0.3 0.02 262); --cnvs-sys-color-icon-primary-default: oklch(0.36 0.02 262); --cnvs-sys-color-fg-link-default: oklch(0.52 0.18 256); }
+.ck-app.dir[data-x-daccent="quiet"][data-x-dtheme="dark"] { --cnvs-base-palette-blue-600: oklch(0.92 0.005 262); --cnvs-sys-color-fg-inverse: oklch(0.2 0.01 262); --cnvs-sys-color-fg-primary-default: oklch(0.92 0.005 262); }
+.ck-app.dir[data-x-daccent="bold"] { --cnvs-base-palette-blue-600: oklch(0.5 0.25 268); --cnvs-base-palette-blue-500: oklch(0.58 0.24 268); --cnvs-base-palette-blue-700: oklch(0.44 0.23 268); --cnvs-sys-color-fg-primary-default: oklch(0.5 0.25 268); --cnvs-sys-color-fg-link-default: oklch(0.5 0.25 268); --cnvs-sys-color-icon-primary-default: oklch(0.5 0.25 268); --cnvs-sys-color-surface-info-default: oklch(0.94 0.04 268); }
+/* Chart colours: the --zm-* hues every chart, board and checklist reads */
+.ck-app.dir[data-x-dchart="vanta"] { --zm-critical: oklch(0.58 0.17 20); --zm-high: oklch(0.7 0.14 45); --zm-moderate: oklch(0.83 0.12 85); --zm-low: oklch(0.8 0.03 250); --zm-open: oklch(0.8 0.03 250); --zm-prog: oklch(0.66 0.12 280); --zm-done: oklch(0.7 0.12 160); }
+.ck-app.dir[data-x-dchart="drata"] { --zm-critical: oklch(0.55 0.24 20); --zm-high: oklch(0.66 0.22 38); --zm-moderate: oklch(0.8 0.18 80); --zm-low: oklch(0.65 0.15 245); --zm-open: oklch(0.7 0.05 250); --zm-prog: oklch(0.58 0.22 260); --zm-done: oklch(0.65 0.18 150); }
+.ck-app.dir[data-x-dchart="mono"] { --zm-critical: oklch(0.32 0.12 262); --zm-high: oklch(0.45 0.14 262); --zm-moderate: oklch(0.62 0.11 262); --zm-low: oklch(0.82 0.05 262); --zm-open: oklch(0.82 0.05 262); --zm-prog: oklch(0.58 0.12 262); --zm-done: oklch(0.38 0.13 262); }
+.ck-app.dir[data-x-dchart="safe"] { --zm-critical: #d55e00; --zm-high: #e69f00; --zm-moderate: #f0e442; --zm-low: #56b4e9; --zm-open: #999999; --zm-prog: #0072b2; --zm-done: #009e73; }
+/* Focus ring: drawn on the sample's focused control and on anything focused in a mockup */
+.ck-app.dir { --zn-fo: 2px solid var(--cnvs-base-palette-blue-500); --zn-foo: 2px; --zn-fs: none; }
+.ck-app.dir[data-x-dfocus="thick"] { --zn-fo: 3px solid var(--cnvs-base-palette-blue-700); --zn-foo: 2px; }
+.ck-app.dir[data-x-dfocus="inset"] { --zn-fo: 2px solid var(--cnvs-base-palette-blue-600); --zn-foo: -2px; }
+.ck-app.dir[data-x-dfocus="glow"] { --zn-fo: 1px solid var(--cnvs-base-palette-blue-500); --zn-foo: 0; --zn-fs: 0 0 0 4px oklch(0.62 0.2 256 / 0.3); }
+.ck-app.dir .zn-focus > .ck-btn, .ck-app.dir :focus-visible { outline: var(--zn-fo); outline-offset: var(--zn-foo); box-shadow: var(--zn-fs); }
+.ck-app.dir .zn-focus { display: inline-flex; }
+.ck-app.dir[data-x-dtheme="dark"] .ck-av { color: var(--cnvs-sys-color-fg-info-strong); }
+
+/* The rest of Vanta, Drata, Linear, GitHub and Notion (mod-zzzz-v9-full.js). .ck-app.dir stands for .ck-app.dir. */
+.ck-app.dir .zf-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-app.dir .zf-p { margin: 0; color: var(--cnvs-sys-color-fg-default); line-height: 1.5; }
+.ck-app.dir .zf-ex { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; font-size: var(--cnvs-base-font-size-25); font-weight: var(--cnvs-sys-font-weight-medium); color: var(--cnvs-sys-color-fg-muted-strong); background: var(--cnvs-sys-color-surface-alt-strong); }
+/* chips and tones */
+.ck-app.dir .zf-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--cnvs-base-font-size-50); font-weight: var(--cnvs-sys-font-weight-medium); white-space: nowrap; }
+.ck-app.dir .zf-chip svg { width: 14px; height: 14px; }
+.ck-app.dir .zf-ok { background: var(--cnvs-sys-color-surface-success-default); color: var(--cnvs-sys-color-fg-success-strong); }
+.ck-app.dir .zf-warn { background: var(--cnvs-sys-color-surface-warning-default); color: var(--cnvs-sys-color-fg-caution-default); }
+.ck-app.dir .zf-bad { background: var(--cnvs-sys-color-surface-danger-default); color: var(--cnvs-sys-color-fg-danger-strong); }
+.ck-app.dir .zf-info { background: var(--cnvs-sys-color-surface-info-default); color: var(--cnvs-sys-color-fg-info-strong); }
+.ck-app.dir .zf-none, .ck-app.dir .zf-off { background: var(--cnvs-sys-color-surface-alt-strong); color: var(--cnvs-sys-color-fg-muted-strong); }
+.ck-app.dir .zf-off { opacity: .6; }
+.ck-app.dir .zf-dot { display: inline-flex; align-items: center; gap: 6px; background: none; color: var(--cnvs-sys-color-fg-default); }
+.ck-app.dir .zf-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ck-app.dir .zf-dot.zf-ok::before { background: var(--cnvs-base-palette-green-600); } .ck-app.dir .zf-dot.zf-warn::before { background: var(--cnvs-base-palette-amber-400); } .ck-app.dir .zf-dot.zf-bad::before { background: var(--cnvs-base-palette-red-600); }
+.ck-app.dir .zf-fail { color: var(--cnvs-sys-color-fg-danger-strong); font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zf-warnt { color: var(--cnvs-sys-color-fg-caution-default); font-weight: var(--cnvs-sys-font-weight-medium); }
+/* check history */
+.ck-app.dir .zf-hist { display: inline-flex; gap: 2px; align-items: flex-end; }
+.ck-app.dir .zf-hist i { width: 6px; height: 16px; border-radius: 2px; background: var(--cnvs-base-palette-green-600); }
+.ck-app.dir .zf-hist i[class*="returned"], .ck-app.dir .zf-hist i[class*="fail"], .ck-app.dir .zf-hist i[class*="revision"] { background: var(--cnvs-base-palette-red-600); }
+.ck-app.dir .zf-hist i[class*="pending"], .ck-app.dir .zf-hist i[class*="review"] { background: var(--cnvs-base-palette-amber-400); }
+.ck-app.dir .zf-ckcards, .ck-app.dir .zf-srccards, .ck-app.dir .zf-polcards, .ck-app.dir .zf-rqcards, .ck-app.dir .zf-gscards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-ckcard, .ck-app.dir .zf-srccard, .ck-app.dir .zf-polcard, .ck-app.dir .zf-rqcard, .ck-app.dir .zf-gscard, .ck-app.dir .zf-fwc { display: grid; gap: var(--cnvs-sys-space-x2); align-content: start; padding: var(--cnvs-sys-space-x4); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-default); min-width: 0; }
+/* sources */
+.ck-app.dir .zf-logo { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--cnvs-sys-color-surface-alt-strong); color: var(--cnvs-sys-color-fg-strong); font-size: var(--cnvs-base-font-size-25); font-weight: var(--cnvs-sys-font-weight-bold); }
+.ck-app.dir .zf-logo-l { width: 36px; height: 36px; border-radius: 8px; font-size: var(--cnvs-base-font-size-75); }
+.ck-app.dir .zf-src { display: inline-flex; align-items: center; gap: var(--cnvs-sys-space-x2); min-width: 0; }
+.ck-app.dir .zf-use { color: var(--cnvs-sys-color-fg-default); font-size: var(--cnvs-base-font-size-50); }
+.ck-app.dir .zf-srclist, .ck-app.dir .zf-pollist, .ck-app.dir .zf-reqrows { display: grid; border: 1px solid var(--cnvs-sys-color-border-default); border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-default); overflow: hidden; }
+.ck-app.dir .zf-srclist > div, .ck-app.dir .zf-pollist > div, .ck-app.dir .zf-reqrows > div { display: flex; align-items: center; gap: var(--cnvs-sys-space-x3); min-height: 44px; padding: 0 var(--cnvs-sys-space-x4); border-top: 1px solid var(--cnvs-sys-color-border-divider); min-width: 0; }
+.ck-app.dir .zf-srclist > div:first-child, .ck-app.dir .zf-pollist > div:first-child, .ck-app.dir .zf-reqrows > div:first-child { border-top: 0; }
+.ck-app.dir .zf-pollist .zf-t, .ck-app.dir .zf-reqrows .zf-t { flex: 1; }
+.ck-app.dir .zf-srctiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-srctiles > div { display: grid; justify-items: center; gap: var(--cnvs-sys-space-x2); padding: var(--cnvs-sys-space-x4) var(--cnvs-sys-space-x2); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); text-align: center; font-size: var(--cnvs-base-font-size-50); }
+.ck-app.dir .zf-srctiles > div.off { opacity: .55; border-style: dashed; }
+/* progress by family */
+.ck-app.dir .zf-fwgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-pbar { display: flex; align-items: center; gap: var(--cnvs-sys-space-x2); min-width: 0; }
+.ck-app.dir .zf-pbar > i { flex: 1; display: block; height: 8px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-strong); overflow: hidden; }
+.ck-app.dir .zf-pbar > i > b { display: block; height: 100%; background: var(--zm-done, var(--cnvs-base-palette-green-600)); border-radius: inherit; }
+.ck-app.dir .zf-fwring { grid-template-columns: 48px 1fr; align-items: center; }
+.ck-app.dir .zf-fwring > div { display: grid; gap: 2px; min-width: 0; }
+.ck-app.dir .zf-ring { width: 48px; height: 48px; }
+.ck-app.dir .zf-ring circle { fill: none; stroke-width: 5; }
+.ck-app.dir .zf-ring .zm-arc-t { stroke: var(--cnvs-sys-color-surface-alt-strong); }
+.ck-app.dir .zf-ring .zf-ring-v { stroke: var(--zm-done, var(--cnvs-base-palette-green-600)); stroke-linecap: round; }
+.ck-app.dir .zf-fwlist { display: grid; gap: 6px; }
+.ck-app.dir .zf-fwlist > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.2fr) 44px; gap: var(--cnvs-sys-space-x3); align-items: center; }
+.ck-app.dir .zf-fwlist .zm-n { text-align: end; }
+.ck-app.dir .zf-seg { display: flex; height: 8px; gap: 2px; border-radius: 4px; overflow: hidden; }
+.ck-app.dir .zf-seg i { display: block; background: var(--cnvs-sys-color-surface-alt-strong); }
+.ck-app.dir .zf-seg i:first-child { background: var(--zm-done, var(--cnvs-base-palette-green-600)); }
+/* adding evidence */
+.ck-app.dir .zf-reqh { display: flex; align-items: center; gap: var(--cnvs-sys-space-x2); min-width: 0; }
+.ck-app.dir .zf-reqh b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-app.dir .zf-drop, .ck-app.dir .zf-inline-up { display: grid; gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-dropz { display: grid; justify-items: center; gap: 4px; padding: var(--cnvs-sys-space-x6); border: 2px dashed var(--cnvs-sys-color-border-input-default); border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-alt-default); text-align: center; }
+.ck-app.dir .zf-dropz svg { width: 24px; height: 24px; color: var(--cnvs-sys-color-icon-primary-default); }
+.ck-app.dir .zf-dlg, .ck-app.dir .zf-npanel, .ck-app.dir .zf-keys, .ck-app.dir .zf-bellpop, .ck-app.dir .zf-pop, .ck-app.dir .zf-menu { border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-default); box-shadow: var(--cnvs-sys-depth-2, 0 4px 12px rgb(0 0 0 / .12)); }
+.ck-app.dir .zf-dlg { display: grid; max-width: 440px; overflow: hidden; }
+.ck-app.dir .zf-dlg-h, .ck-app.dir .zf-bellh { display: flex; align-items: center; justify-content: space-between; gap: var(--cnvs-sys-space-x3); padding: var(--cnvs-sys-space-x3) var(--cnvs-sys-space-x4); border-bottom: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-dlg-b { display: grid; gap: var(--cnvs-sys-space-x2); padding: var(--cnvs-sys-space-x4); }
+.ck-app.dir .zf-dlg-f { display: flex; justify-content: flex-end; gap: var(--cnvs-sys-space-x2); padding: var(--cnvs-sys-space-x3) var(--cnvs-sys-space-x4); border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-lab { font-weight: var(--cnvs-sys-font-weight-medium); font-size: var(--cnvs-base-font-size-50); margin-top: 4px; }
+/* policies */
+.ck-app.dir .zf-polcard > svg { width: 22px; height: 22px; color: var(--cnvs-sys-color-icon-primary-default); }
+.ck-app.dir .zf-pollist > div > svg { flex: none; width: 18px; height: 18px; color: var(--cnvs-sys-color-icon-soft); }
+/* getting started */
+.ck-app.dir .zf-gsg { display: grid; gap: 2px; margin-top: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-gsg > b { margin-bottom: 4px; }
+.ck-app.dir .zf-gsi { display: flex; align-items: center; gap: var(--cnvs-sys-space-x3); min-height: 36px; padding: 0 var(--cnvs-sys-space-x2); border-radius: var(--cnvs-sys-shape-x1); }
+.ck-app.dir .zf-gsi.on > span:nth-child(2) { color: var(--cnvs-sys-color-fg-muted-default); text-decoration: line-through; }
+.ck-app.dir .zf-gsi:not(.on):hover { background: var(--cnvs-sys-color-surface-alt-default); }
+.ck-app.dir .zf-gssteps { list-style: none; margin: 0 0 var(--cnvs-sys-space-x3); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-gssteps li { display: flex; gap: var(--cnvs-sys-space-x2); align-items: flex-start; padding: var(--cnvs-sys-space-x3); border-radius: var(--cnvs-sys-shape-x2); border: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-gssteps li > div { display: grid; }
+.ck-app.dir .zf-gssteps li.on { border-color: var(--cnvs-sys-color-border-info-default); }
+.ck-app.dir .zf-gssteps li.done .zw-num { background: var(--cnvs-base-palette-green-600); color: #fff; }
+/* readiness */
+.ck-app.dir .zf-r3 { display: inline-flex; gap: 4px; }
+.ck-app.dir .zf-r3m { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--cnvs-sys-color-surface-alt-strong); color: var(--cnvs-sys-color-fg-disabled); }
+.ck-app.dir .zf-r3m svg { width: 14px; height: 14px; }
+.ck-app.dir .zf-r3m.on { background: var(--cnvs-sys-color-surface-success-default); color: var(--cnvs-sys-color-fg-success-strong); }
+.ck-app.dir .zf-r3c { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ck-app.dir .zf-r3bar > span { white-space: nowrap; font-size: var(--cnvs-base-font-size-50); }
+/* renewals */
+.ck-app.dir .zf-renew { display: inline-flex; align-items: center; gap: var(--cnvs-sys-space-x2); white-space: nowrap; }
+.ck-app.dir .zf-renewbar { display: grid; grid-template-columns: 52px 1fr; gap: var(--cnvs-sys-space-x2); align-items: center; }
+.ck-app.dir .zf-renewbar i { display: block; height: 8px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-strong); overflow: hidden; }
+.ck-app.dir .zf-renewbar b { display: block; height: 100%; background: var(--cnvs-base-palette-slate-400); }
+.ck-app.dir .zf-renewbar b.soon { background: var(--cnvs-base-palette-amber-400); }
+.ck-app.dir .zf-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zf-cal > div { display: grid; gap: 6px; align-content: start; padding: var(--cnvs-sys-space-x3); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); }
+.ck-app.dir .zf-calit { display: flex; align-items: center; gap: var(--cnvs-sys-space-x2); font-size: var(--cnvs-base-font-size-50); }
+.ck-app.dir .zf-cald { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--cnvs-sys-color-surface-info-default); color: var(--cnvs-sys-color-fg-info-strong); font-weight: var(--cnvs-sys-font-weight-bold); font-variant-numeric: tabular-nums; }
+/* a risk's rating */
+.ck-app.dir .zf-rate { display: flex; gap: var(--cnvs-sys-space-x3); align-items: center; }
+.ck-app.dir .zf-rate > div:last-child { display: grid; gap: 4px; justify-items: start; }
+.ck-app.dir .zf-rate1 { display: flex; align-items: center; gap: var(--cnvs-sys-space-x3); flex-wrap: wrap; }
+.ck-app.dir .zf-rate2 { display: flex; align-items: center; gap: var(--cnvs-sys-space-x4); flex-wrap: wrap; }
+.ck-app.dir .zf-arrow { color: var(--cnvs-sys-color-icon-soft); }
+.ck-app.dir .zf-g3 { display: grid; grid-template-columns: repeat(3, 16px); gap: 2px; flex: none; }
+.ck-app.dir .zf-g3 i { width: 16px; height: 16px; border-radius: 3px; opacity: .45; }
+.ck-app.dir .zf-g3 i.zm-t0 { background: var(--cnvs-base-palette-slate-200); } .ck-app.dir .zf-g3 i.zm-t1 { background: var(--cnvs-base-palette-amber-400); } .ck-app.dir .zf-g3 i.zm-t2 { background: var(--cnvs-base-palette-red-500); } .ck-app.dir .zf-g3 i.zm-t3 { background: var(--cnvs-base-palette-red-600); } .ck-app.dir .zf-g3 i.zm-t4 { background: var(--cnvs-base-palette-red-700); }
+.ck-app.dir .zf-g3 i.on { opacity: 1; outline: 2px solid var(--cnvs-sys-color-fg-stronger); outline-offset: 1px; }
+.ck-app.dir .zf-g3 i.off { background: var(--cnvs-sys-color-surface-alt-strong); opacity: 1; }
+/* arranging a dashboard (rdash) */
+.ck-app.dir .zf-dashmini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ck-app.dir .zf-dashmini > div { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 var(--cnvs-sys-space-x2); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x1); font-size: var(--cnvs-base-font-size-50); background: var(--cnvs-sys-color-surface-default); }
+.ck-app.dir .zf-dashmini.one { grid-template-columns: 1fr; }
+.ck-app.dir .zf-dashmini.edit > div { border-style: dashed; }
+.ck-app.dir .zf-grip { color: var(--cnvs-sys-color-icon-soft); letter-spacing: -2px; cursor: grab; }
+.ck-app.dir .zf-addw { justify-content: center; color: var(--cnvs-sys-color-fg-link-default); grid-column: 1 / -1; }
+.ck-app.dir[data-x-rdash="one"] .zm-grid { grid-template-columns: minmax(0, 1fr); }
+.ck-app.dir[data-x-rdash="edit"] .zm-grid > *, .ck-app.dir[data-x-rdash="edit"] .zm-strow > * { position: relative; outline: 1px dashed var(--cnvs-sys-color-border-input-default); outline-offset: 3px; }
+.ck-app.dir[data-x-rdash="edit"] .zm-grid > *::before, .ck-app.dir[data-x-rdash="edit"] .zm-strow > *::before { content: "⋮⋮"; position: absolute; top: 6px; inset-inline-end: 8px; color: var(--cnvs-sys-color-icon-soft); letter-spacing: -2px; cursor: grab; }
+.ck-app.dir[data-x-rdash="edit"] .zm-grid::after { content: "+  Add widget"; display: grid; place-items: center; min-height: 120px; border: 2px dashed var(--cnvs-sys-color-border-input-default); border-radius: var(--cnvs-sys-shape-x2); color: var(--cnvs-sys-color-fg-link-default); font-weight: var(--cnvs-sys-font-weight-medium); }
+/* editing a cell */
+.ck-app.dir .zf-edtable td { overflow: visible; }
+.ck-app.dir .zf-edtable .ck-table-w { overflow: visible; }
+.ck-app.dir .zf-cell { position: relative; }
+.ck-app.dir .zf-cellv { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; margin-inline-start: -6px; border-radius: 4px; }
+.ck-app.dir .zf-cellv.on { outline: 2px solid var(--cnvs-base-palette-blue-500); background: var(--cnvs-sys-color-surface-default); }
+.ck-app.dir .zf-pop { position: absolute; top: calc(100% + 4px); inset-inline-start: -6px; z-index: 5; width: 220px; display: grid; gap: 2px; padding: 6px; }
+.ck-app.dir .zf-pop .ck-input { margin-bottom: 4px; }
+.ck-app.dir .zf-opt { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; border-radius: 4px; }
+.ck-app.dir .zf-opt.on { background: var(--cnvs-sys-color-surface-info-default); }
+.ck-app.dir kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--cnvs-sys-color-border-default); border-bottom-width: 2px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-default); color: var(--cnvs-sys-color-fg-muted-strong); font: inherit; font-size: var(--cnvs-base-font-size-25); font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zf-rowedit { display: flex; flex-wrap: wrap; gap: var(--cnvs-sys-space-x2); align-items: center; padding: var(--cnvs-sys-space-x2); border-radius: var(--cnvs-sys-shape-x1); background: var(--cnvs-sys-color-surface-info-default); }
+.ck-app.dir .zm-th .zf-cell-drop, .ck-app.dir .zm-th .zf-cell-pop { min-height: 190px; }
+/* saved views */
+.ck-app.dir .zf-vside { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.ck-app.dir .zf-vsh { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; color: var(--cnvs-sys-color-fg-muted-default); font-size: var(--cnvs-base-font-size-50); font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zf-vside > span { display: flex; align-items: center; gap: var(--cnvs-sys-space-x2); min-height: 32px; padding: 0 8px; border-radius: var(--cnvs-sys-shape-x1); font-size: var(--cnvs-base-font-size-75); }
+.ck-app.dir .zf-vside > span svg { width: 16px; height: 16px; color: var(--cnvs-sys-color-icon-soft); }
+.ck-app.dir .zf-vside > span .zm-n { margin-inline-start: auto; font-weight: var(--cnvs-sys-font-weight-medium); color: var(--cnvs-sys-color-fg-muted-default); }
+.ck-app.dir .zf-vside > span.on { background: var(--cnvs-sys-color-surface-alt-strong); font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zf-vtabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-vadd { color: var(--cnvs-sys-color-icon-soft); }
+/* notifications */
+.ck-app.dir .zf-nt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--cnvs-sys-space-x3); align-items: start; padding: var(--cnvs-sys-space-x3) var(--cnvs-sys-space-x4); border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-nt > div { display: grid; gap: 2px; min-width: 0; }
+.ck-app.dir .zf-nt.unread { background: var(--cnvs-sys-color-surface-info-default); }
+.ck-app.dir .zf-nt.unread > div > span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--cnvs-base-palette-blue-600); }
+.ck-app.dir .zf-inbox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); overflow: hidden; background: var(--cnvs-sys-color-surface-default); }
+.ck-app.dir .zf-inl { border-inline-end: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-inl .zf-nt:first-child { border-top: 0; }
+.ck-app.dir .zf-inr { display: grid; gap: var(--cnvs-sys-space-x3); align-content: start; padding: var(--cnvs-sys-space-x4); }
+.ck-app.dir .zf-cm { display: flex; gap: var(--cnvs-sys-space-x2); align-items: flex-start; line-height: 1.5; }
+.ck-app.dir .zf-cm .ck-who { flex: none; }
+.ck-app.dir .zf-mchip { display: inline-flex; padding: 0 6px; border-radius: 10px; background: var(--cnvs-sys-color-surface-info-default); color: var(--cnvs-sys-color-fg-info-strong); font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zf-mb { color: var(--cnvs-sys-color-fg-link-default); }
+.ck-app.dir .zf-comp { padding: var(--cnvs-sys-space-x3); border: 1px solid var(--cnvs-sys-color-border-input-default); border-radius: var(--cnvs-sys-shape-x1); min-height: 64px; }
+.ck-app.dir .zf-bellw { position: relative; display: flex; justify-content: flex-end; min-height: 300px; }
+.ck-app.dir .zf-bell { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--cnvs-sys-color-surface-alt-strong); }
+.ck-app.dir .zf-bell i { position: absolute; top: -2px; inset-inline-end: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--cnvs-base-palette-red-600); color: #fff; font-style: normal; font-size: 11px; display: grid; place-items: center; }
+.ck-app.dir .zf-bellpop { position: absolute; top: 44px; inset-inline-end: 0; width: min(380px, 100%); overflow: hidden; }
+.ck-app.dir .zf-npanel { display: grid; align-content: start; overflow: hidden; box-shadow: none; border: 0; border-radius: 0; }
+.ck-app.dir .zf-npw { padding: 0; }
+/* timeline */
+.ck-app.dir .zf-gantt { display: grid; gap: 2px; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); padding: var(--cnvs-sys-space-x3); background: var(--cnvs-sys-color-surface-default); overflow-x: auto; }
+.ck-app.dir .zf-gh, .ck-app.dir .zf-gr { display: grid; grid-template-columns: minmax(160px, 260px) minmax(420px, 1fr); gap: var(--cnvs-sys-space-x3); align-items: center; min-height: 28px; }
+.ck-app.dir .zf-gr > .zf-t { font-size: var(--cnvs-base-font-size-50); }
+.ck-app.dir .zf-gm, .ck-app.dir .zf-gt { position: relative; height: 24px; }
+.ck-app.dir .zf-gm span { position: absolute; top: 4px; font-size: var(--cnvs-base-font-size-25); color: var(--cnvs-sys-color-fg-muted-default); border-inline-start: 1px solid var(--cnvs-sys-color-border-divider); padding-inline-start: 4px; }
+.ck-app.dir .zf-gt { border-bottom: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-bar.zf-off { background: var(--cnvs-base-palette-slate-200); }
+.ck-app.dir .zf-bar { position: absolute; top: 6px; height: 12px; border-radius: 6px; padding: 0; min-width: 4px; }
+.ck-app.dir .zf-bar.zf-ok { background: var(--cnvs-base-palette-green-600); } .ck-app.dir .zf-bar.zf-info { background: var(--cnvs-base-palette-blue-500); } .ck-app.dir .zf-bar.zf-bad { background: var(--cnvs-base-palette-red-600); } .ck-app.dir .zf-bar.zf-none { background: var(--cnvs-base-palette-slate-300); }
+.ck-app.dir .zf-diamond { position: absolute; top: 5px; width: 12px; height: 12px; margin-inline-start: -6px; transform: rotate(45deg); background: var(--cnvs-base-palette-indigo-600); }
+.ck-app.dir .zf-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--cnvs-base-palette-red-500); }
+.ck-app.dir .zf-gm .zf-today { height: 24px; }
+.ck-app.dir .zf-tlist { display: grid; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-default); }
+.ck-app.dir .zf-tlist > div { display: grid; grid-template-columns: 56px 10px minmax(0, 1fr) auto; gap: var(--cnvs-sys-space-x3); align-items: center; min-height: 40px; padding: 0 var(--cnvs-sys-space-x4); border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-tlist > div:first-child { border-top: 0; }
+.ck-app.dir .zf-tdate { color: var(--cnvs-sys-color-fg-muted-default); font-variant-numeric: tabular-nums; font-size: var(--cnvs-base-font-size-50); }
+.ck-app.dir .zf-tdot { width: 10px; height: 10px; border-radius: 50%; padding: 0; }
+.ck-app.dir .zf-tdot.zf-ok { background: var(--cnvs-base-palette-green-600); } .ck-app.dir .zf-tdot.zf-info { background: var(--cnvs-base-palette-blue-500); } .ck-app.dir .zf-tdot.zf-bad { background: var(--cnvs-base-palette-red-600); } .ck-app.dir .zf-tdot.zf-none { background: var(--cnvs-base-palette-slate-300); }
+.ck-app.dir .zf-month { display: grid; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zf-mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--cnvs-sys-color-border-divider); border-inline-start: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-mgrid > span { min-height: 72px; padding: 4px; border-bottom: 1px solid var(--cnvs-sys-color-border-divider); border-inline-end: 1px solid var(--cnvs-sys-color-border-divider); display: grid; align-content: start; gap: 2px; min-width: 0; }
+.ck-app.dir .zf-mgrid > .zf-mh { min-height: 0; font-size: var(--cnvs-base-font-size-25); color: var(--cnvs-sys-color-fg-muted-default); font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zf-md i { font-style: normal; font-size: var(--cnvs-base-font-size-25); color: var(--cnvs-sys-color-fg-muted-default); }
+.ck-app.dir .zf-md.today i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--cnvs-base-palette-red-600); color: #fff; }
+.ck-app.dir .zf-md em { font-style: normal; font-size: 11px; padding: 1px 4px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-app.dir .zf-md em.zf-gate { background: var(--cnvs-base-palette-indigo-100); color: var(--cnvs-base-palette-indigo-800); }
+/* keyboard */
+.ck-app.dir .zf-menu { display: grid; padding: 6px; max-width: 300px; }
+.ck-app.dir .zf-menu > div { display: flex; align-items: center; gap: var(--cnvs-sys-space-x2); min-height: 32px; padding: 0 8px; border-radius: 4px; }
+.ck-app.dir .zf-menu > div:first-child { background: var(--cnvs-sys-color-surface-alt-default); }
+.ck-app.dir .zf-menu > div > svg { width: 16px; height: 16px; color: var(--cnvs-sys-color-icon-soft); }
+.ck-app.dir .zf-menu > div > span { flex: 1; }
+.ck-app.dir .zf-keys { display: grid; max-width: 380px; overflow: hidden; }
+.ck-app.dir .zf-keys > div:not(.zf-bellh) { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0 var(--cnvs-sys-space-x4); border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-keys > div > span:last-child { display: inline-flex; gap: 4px; }
+/* what changed */
+.ck-app.dir .zf-diff { font-size: var(--cnvs-base-font-size-75); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); overflow: hidden; }
+.ck-app.dir .zf-diff-s { display: grid; grid-template-columns: 1fr 1fr; }
+.ck-app.dir .zf-dh { padding: var(--cnvs-sys-space-x2) var(--cnvs-sys-space-x3); background: var(--cnvs-sys-color-surface-raised); font-weight: var(--cnvs-sys-font-weight-medium); border-bottom: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-diff .del, .ck-app.dir .zf-diff .add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cnvs-sys-space-x2); padding: 6px var(--cnvs-sys-space-x3); min-width: 0; }
+.ck-app.dir .zf-diff .del { background: var(--cnvs-base-palette-red-25); }
+.ck-app.dir .zf-diff .add { background: var(--cnvs-base-palette-green-25); }
+.ck-app.dir .zf-diff-s .del { border-inline-end: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir .zf-diff-u .del > span:first-child { color: var(--cnvs-base-palette-red-700); font-weight: 700; width: 12px; }
+.ck-app.dir .zf-diff-u .add > span:first-child { color: var(--cnvs-base-palette-green-700); font-weight: 700; width: 12px; }
+/* loading, failure, first run */
+.ck-app.dir .zf-states { display: grid; gap: var(--cnvs-sys-space-x4); }
+.ck-app.dir .zf-sk { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--cnvs-sys-color-surface-alt-strong), var(--cnvs-sys-color-surface-alt-default), var(--cnvs-sys-color-surface-alt-strong)); background-size: 200% 100%; animation: zf-sh 1.4s linear infinite; width: 80%; }
+@keyframes zf-sh { to { background-position: -200% 0; } }
+.ck-app.dir .zf-spin { display: grid; justify-items: center; gap: var(--cnvs-sys-space-x2); padding: var(--cnvs-sys-space-x8, 32px); }
+.ck-app.dir .zf-spin i { width: 28px; height: 28px; border: 3px solid var(--cnvs-sys-color-surface-alt-strong); border-top-color: var(--cnvs-base-palette-blue-600); border-radius: 50%; animation: zf-rot 0.9s linear infinite; }
+@keyframes zf-rot { to { transform: rotate(360deg); } }
+.ck-app.dir .zf-topbar { height: 3px; border-radius: 2px; background: var(--cnvs-sys-color-surface-alt-strong); overflow: hidden; margin-bottom: 6px; }
+.ck-app.dir .zf-topbar i { display: block; width: 40%; height: 100%; background: var(--cnvs-base-palette-blue-600); animation: zf-go 1.2s ease-in-out infinite; }
+@keyframes zf-go { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .ck-app.dir .zf-sk, .ck-app.dir .zf-spin i, .ck-app.dir .zf-topbar i { animation: none; } }
+.ck-app.dir .zf-alert { display: flex; align-items: center; gap: var(--cnvs-sys-space-x3); padding: var(--cnvs-sys-space-x3) var(--cnvs-sys-space-x4); border: 1px solid var(--cnvs-sys-color-border-critical-default); border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-danger-default); }
+.ck-app.dir .zf-alert > svg, .ck-app.dir .zf-errpage > svg, .ck-app.dir .zf-errrow svg { color: var(--cnvs-sys-color-fg-critical-default); flex: none; }
+.ck-app.dir .zf-errrow { display: inline-flex; align-items: center; gap: var(--cnvs-sys-space-x2); white-space: nowrap; }
+.ck-app.dir .zf-errpage, .ck-app.dir .zf-first { display: grid; justify-items: center; gap: var(--cnvs-sys-space-x2); padding: var(--cnvs-sys-space-x8, 32px) var(--cnvs-sys-space-x4); text-align: center; }
+.ck-app.dir .zf-errpage > svg { width: 32px; height: 32px; }
+.ck-app.dir .zf-first-l { justify-items: stretch; text-align: start; }
+.ck-app.dir .zf-first-l .zw-mk { border-style: dashed; }
+.ck-app.dir .zf-first-p { padding: var(--cnvs-sys-space-x4); }
+.ck-app.dir .zf-ill { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; }
+.ck-app.dir .zf-ill svg { width: 32px; height: 32px; }
+.ck-app.dir .zf-ill-line { border: 2px solid var(--cnvs-sys-color-border-input-default); color: var(--cnvs-sys-color-icon-soft); }
+.ck-app.dir .zf-ill-tint { background: var(--cnvs-sys-color-surface-info-default); color: var(--cnvs-sys-color-icon-primary-default); }
+@media (max-width: 700px) { .ck-app.dir .zf-inbox, .ck-app.dir .zf-diff-s { grid-template-columns: minmax(0, 1fr); } .ck-app.dir .zf-inl { border-inline-end: 0; } }
 
 /* More components (mod-zzzz-v9-more.js): charts and numbers, lists and boards, work. */
 .ck-app.dir { --zm-critical: var(--cnvs-base-palette-red-700); --zm-high: var(--cnvs-base-palette-red-500); --zm-moderate: var(--cnvs-base-palette-amber-400); --zm-low: var(--cnvs-base-palette-slate-400);
@@ -12699,6 +12963,8 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
   M["a-docs-reqif"] = () => (M["plat-reqif"] ? M["plat-reqif"]() : { title: "Import requirements", body: `<div class="ak-drop">${AK.i("upload")}Choose a ReqIF, CSV or Excel file, or paste rows</div>`, footer: foot("Import requirements") });
 
   nav("after-evidence-index", "after-evidence-record", "after-policies-index", "after-policy-record", ...PE_R, "after-integrations-gallery", "after-integration-drawer", "after-evidence-sources", "after-evidence-sources-errors");
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { pol: POL, polEx: POL_EX, ints: INT, ev: allNow, ack: GROUPS_ACK });
 })();
 
 // ——— module mod-after-people.js ———
@@ -13511,6 +13777,8 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
   ["after-people-register", "after-person-drawer", "after-access-reviews", "after-access-review", "after-inventory", "after-scope-changes", "after-component-record",
     "after-component-record-tasks", "after-component-record-activity", "after-component-record-comments", "after-role-task-sets", "after-role-task-sets-holders", "after-people-roles"]
     .forEach((r) => { ROUTE_NAV[r] = "before-after"; });
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { roles: ROLES, ptasks: TASKS, mc: MC_CHANGED, log: LOG });
 })();
 
 // ——— module mod-after-risk.js ———
@@ -15315,6 +15583,8 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
   nav("after-tests-index", "after-test-page", "after-controls-index", SI2R, ...SI2_ROUTES.map((k) => si2Route(k)), "after-frameworks", "after-frameworks-overlays",
     "after-audits-index", "after-audits-index-completed", "after-audits-index-assessor", "after-audit-record", "after-audit-record-findings");
   MODED.add("after-audit-record"); MODED.add("after-audit-record-findings");
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { checks: CHECKS, ctrl: CTRL, fams: FAMS, requests: REQUESTS });
 })();
 
 // ——— module mod-after-work.js ———
@@ -16149,6 +16419,8 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
       ${field("What was wrong", `<div class="ak-input tall">Say what the draft got wrong, such as a requirement it should not cite.</div>`, OPT)}
       <span class="a-work-chk" role="checkbox" tabindex="0" aria-checked="true" data-aw-opt>${AK.check(true)}<span><b>Remember for the next run</b><small>The agent avoids it next time.</small></span></span>`, footer: foot("Reject") };
   };
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { gates: GATES, inbox: INBOX, tasks: TASKS, snap: SNAP, gs: GS });
 })();
 
 // ——— module mod-compliance.js ———
@@ -56174,7 +56446,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 // About › Before & after › Board: "Visual DNA", the design's fine-grained settings, each a row of the Board like any other
 // pick: text size, spacing, line height, heading weight, letter spacing, text and secondary text contrast, borders, table
 // lines, shadows, the greys' temperature, status colour, icon stroke and size, table headers and labels, numbers, the
-// selected item and breadcrumbs. Each is a data-x-<row> attribute on the frame that mod-zzzz-v9-dna.css reads by
+// selected item, breadcrumbs, light or dark, accent strength, chart colours, the focus ring and empty-state pictures. Each is a data-x-<row> attribute on the frame that mod-zzzz-v9-dna.css reads by
 // overriding the kit's tokens, so every screen follows. A "Style sampler" screen shows them all at once. Mockups only,
 // drawn from WS-X90's recorded issues; nothing in the prototype changes.
 (function () {
@@ -56197,12 +56469,12 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return `<div class="zn-sam">${crumbs(["Programs", "WS-X90", "Findings"])}<h3 class="zn-h">Privileged Commands and Access</h3>
       <span class="ck-muted">Remote privileged access exists on two paths, both bounded.</span>
       ${table([{ t: "Control" }, { t: "Severity" }], xs.map((i) => [code(ctlOf(i)), status(SEV[i.sev])]))}
-      <div class="ck-row">${btn("Create risk", "primary", "plus", "sm")}${btn("Cancel", "secondary", "", "sm")}</div></div>`;
+      <div class="ck-row">${btn("Create risk", "primary", "plus", "sm")}<span class="zn-focus">${btn("Cancel", "secondary", "", "sm")}</span>${link("Open record")}</div></div>`;
   }
   const snip = () => sample();
 
   const G = "Visual DNA";
-  const R = (id, t, scr, o) => ({ id, g: G, t, rec: "ck", scr, o, snip });
+  const R = (id, t, scr, o) => ({ id, g: G, t, rec: o[0][0], scr, o, snip });
   PA.board.addRows([
     R("dsize", "Text size", "zstyle", [["ck", "14 (Canvas Kit)"], ["xs", "12, compact (Drata)"], ["s", "13 (Vanta)"], ["l", "15 (new)"], ["xl", "16 (new)"]]),
     R("dspace", "Spacing", "zstyle", [["ck", "4px steps (Canvas Kit)"], ["tight", "Tight (Drata)"], ["snug", "Snug (Vanta)"], ["airy", "Airy (new)"], ["roomy", "Roomy (new)"]]),
@@ -56223,6 +56495,13 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     R("dsel", "The selected item", "zstyle", [["ck", "Tint (Canvas Kit)"], ["bar", "Accent bar (Drata)"], ["bold", "Bold only (Vanta)"], ["ink", "Dark fill (v1)"]]),
     R("dcrumb", "Breadcrumbs", "zstyle", [["ck", "Chevrons (Canvas Kit)"], ["slash", "Slashes (Vanta)"], ["back", "Back link only (Drata)"]]),
   ], true);
+  PA.board.addRows([
+    R("dtheme", "Light or dark", "zstyle", [["light", "Light (Canvas Kit)"], ["dark", "Dark (Linear)"]]),
+    R("daccent", "Accent strength", "zstyle", [["ck", "Blue (Canvas Kit)"], ["quiet", "Ink, colour only for links (Linear)"], ["bold", "Saturated indigo (Drata)"]]),
+    R("dchart", "Chart colours", "zdash", [["ck", "Canvas Kit"], ["vanta", "Soft (Vanta)"], ["drata", "Bright (Drata)"], ["mono", "One hue, by shade (new)"], ["safe", "Colour-blind safe (Okabe-Ito)"]]),
+    R("dfocus", "Focus ring", "zstyle", [["ck", "2px ring, offset (Canvas Kit)"], ["thick", "3px, darker (GitHub)"], ["inset", "Inside the control (Linear)"], ["glow", "A soft glow (Drata)"]]),
+    R("dillus", "Empty-state pictures", "zstates", [["line", "Outline (Canvas Kit)"], ["tint", "Tinted disc (Vanta)"], ["none", "No picture (Linear)"]]),
+  ]);
 
   // ——— Style sampler: one page that shows every setting at once ———
   function sampler() {
@@ -56233,10 +56512,294 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       <div class="dir-stats zn-stats">${stat("41%", "Controls satisfied")}${stat(String(issues().length), "Operational issues")}${stat(String(issues().filter((i) => i.late).length), "Past remediate by")}</div>
       <div class="zn-two">${table([{ t: "Control", w: "110px" }, { t: "Operational issue" }, { t: "Severity", w: "130px" }, { t: "Remediate by", w: "150px" }, { t: "Owner", w: "170px" }],
         xs.map((i) => [ctlOf(i) ? code(ctlOf(i)) : muted("None"), link(short(i.title)), status(SEV[i.sev]), i.late ? `<span class="ck-late">${esc(dd(i.due))}</span>` : esc(dd(i.due)), i.owner ? avatar(i.owner) : muted("No owner")]))}
+      ${card("Focus and accent", `<div class="ck-row"><span class="zn-focus">${btn("Focused button", "secondary", "", "sm")}</span>${btn("Primary", "primary", "", "sm")}${link("A link")}</div>`)}
       ${card("Unmet requirement REQ-100", `<dl class="zn-kv"><div><dt>Severity</dt><dd>${status("High")}</dd></div><div><dt>Opened</dt><dd>Aug 7, 2026</dd></div><div><dt>Remediate by</dt><dd><span class="ck-late">Sep 6</span></dd></div><div><dt>Finding</dt><dd>${code("CM-4")} ${status("Other than satisfied")}</dd></div><div><dt>Owner</dt><dd>${muted("No owner")}</dd></div></dl>`)}</div>`;
     return frame("Findings", main);
   }
   PA.dirba.add("zstyle", "Style sampler", sampler, "Visual DNA");
+})();
+
+// ——— module mod-zzzz-v9-full.js ———
+// About › Before & after › Board: the rest of what Vanta, Drata, Linear, GitHub and Notion draw, each a Board row with the
+// other ways beside it, and the screens that use them. Three groups: Checks and sources (a check's result, connected sources,
+// progress by control family, adding evidence, policies, getting started), Readiness, renewals and audits (a control's
+// readiness, renewal dates, a risk's rating, an auditor's request, arranging a dashboard) and Working in the app (editing a
+// cell, saved views, notifications, a timeline, keyboard hints, mentions, what changed between versions, loading, a failed
+// load, first run). Every row is a record the prototype already holds (PA.bdData, exported read-only by the after-* modules,
+// and PA.riskLookup); what the records do not hold says so ("Not assessed", "Not recorded") or carries Example, as the
+// prototype's own screens do. Looks in mod-zzzz-v9-full.css. Mockups only: the prototype does not change.
+(function () {
+  const PA = window.PA; if (!PA || !PA.board || !PA.board.addRows || !PA.dirba || !PA.dirba._ || !PA.ckkit) return;
+  const K = PA.ckkit, X = PA.dirba._;
+  const { esc } = PA.h;
+  const { ic, btn, iconBtn, status, avatar, crumbs, card, table, code, muted, tabs } = K;
+  const { pk, frame, ph, link, withPanel } = X;
+  const B = () => PA.bdData || {};
+  const RL = () => (PA.riskLookup ? PA.riskLookup.all() : { ISS: [], RISKS: [], POAM: [] });
+  const TODAY = new Date("2026-11-17T12:00:00Z");
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const dd = (s) => { const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+  const dy = (s) => `${dd(s)}, ${iso(s).slice(0, 4)}`;
+  const days = (s) => Math.round((new Date(iso(s) + "T12:00:00Z") - TODAY) / 86400000);
+  const EX = `<span class="zf-ex">Example</span>`;
+  const chip = (tone, t, icon) => `<span class="zf-chip zf-${tone}">${icon ? ic(icon) : ""}${esc(t)}</span>`;
+  const who = (n) => (n ? avatar(n) : muted("No owner"));
+  const DET = { satisfied: "Satisfied", partially_satisfied: "Partially satisfied", other_than_satisfied: "Other than satisfied", not_assessed: "Not assessed", no_evidence: "No evidence", no_requirement: "No requirement" };
+  const T = (f) => (k) => { try { return `<div class="zm-th">${f(k)}</div>`; } catch (e) { return ""; } };
+
+  // ═══ Checks and sources ═══
+  // A check's result: the recorded state (overdue, due soon, ok) in each product's words.
+  const CKW = { vanta: { overdue: ["bad", "Failing"], soon: ["warn", "Needs attention"], ok: ["ok", "Passing"] }, drata: { overdue: ["bad", "Failed"], soon: ["warn", "Warning"], ok: ["ok", "Passed"] },
+    ck: { overdue: ["bad", "Overdue"], soon: ["warn", "Due soon"], ok: ["ok", "OK"] }, dot: { overdue: ["bad", "Overdue"], soon: ["warn", "Due soon"], ok: ["ok", "OK"] } };
+  const ckState = (v, c) => { const [tone, t] = (CKW[v] || CKW.ck)[c.state]; return v === "dot" ? `<span class="zf-dot zf-${tone}">${esc(t)}</span>` : chip(tone, t, v === "vanta" ? (tone === "ok" ? "check" : "alert") : ""); };
+  const hist = (c) => `<span class="zf-hist" title="Recent runs">${c.hist.slice().reverse().map((h) => `<i class="zf-h-${h[3]}" title="${esc(h[0])}: ${esc(h[3])}"></i>`).join("") || muted("No runs yet")}</span>`;
+  function checks(v, n) {
+    const xs = (B().checks || []).slice(0, n || 99);
+    if (v === "drata") return `<div class="zf-ckcards">${xs.map((c) => `<div class="zf-ckcard"><div class="ck-row">${ckState(v, c)}<span class="ck-sp"></span>${c.ctl.map(code).join(" ")}</div><b>${esc(c.name)}</b><div class="ck-row"><span class="ck-muted">Recent runs</span>${hist(c)}<span class="ck-sp"></span>${c.fail ? `<span class="zf-fail">${c.fail} failing</span>` : muted("None failing")}</div></div>`).join("")}</div>`;
+    return table([{ t: "Check" }, { t: "Result", w: "170px" }, { t: "Controls", w: "120px" }, { t: "Failing", w: "90px", n: 1 }, { t: "Owner", w: "170px" }, { t: "Due", w: "100px" }],
+      xs.map((c) => [`<span class="zf-t">${esc(c.name)}</span>`, ckState(v, c), c.ctl.map(code).join(" "), c.fail ? `<b class="zf-fail">${c.fail}</b>` : muted("0"), who(c.owner), esc(dd(c.due))]));
+  }
+  function sources(v) {
+    const xs = B().ints || [];
+    const use = (i) => (/^Not connected/.test(i.use) ? muted("Not connected") : esc(i.use));
+    const tag = (i) => (i.real ? "" : EX);
+    if (v === "table") return table([{ t: "Source" }, { t: "Reads" }, { t: "In use" }], xs.map((i) => [`<span class="zf-src"><span class="zf-logo">${esc(i.logo)}</span><b>${esc(i.name)}</b>${tag(i)}</span>`, `<span class="ck-muted zf-t">${esc(i.reads)}</span>`, use(i)]));
+    if (v === "list") return `<div class="zf-srclist">${xs.map((i) => `<div><span class="zf-logo">${esc(i.logo)}</span><b>${esc(i.name)}</b>${tag(i)}<span class="ck-sp"></span>${use(i)}${ic("right")}</div>`).join("")}</div>`;
+    if (v === "tiles") return `<div class="zf-srctiles">${xs.map((i) => `<div class="${/^Not connected/.test(i.use) ? "off" : ""}"><span class="zf-logo">${esc(i.logo)}</span><span>${esc(i.name)}</span></div>`).join("")}</div>`;
+    return `<div class="zf-srccards">${xs.map((i) => `<div class="zf-srccard"><div class="ck-row"><span class="zf-logo zf-logo-l">${esc(i.logo)}</span><span class="ck-sp"></span>${/^Not connected/.test(i.use) ? btn("Connect", "secondary", "", "sm") : chip("ok", "In use", "check")}</div><b>${esc(i.name)}</b>${tag(i)}<span class="ck-muted zf-t">${esc(i.reads)}</span><span class="zf-use">${use(i)}</span></div>`).join("")}</div>`;
+  }
+  // Progress by control family: [code, name, controls, in baseline, satisfied, …, not in baseline].
+  function families(v, n) {
+    const xs = (B().fams || []).slice(0, n || 99), pc = (f) => (f[3] ? Math.round((100 * f[4]) / f[3]) : 0);
+    const ring = (p) => { const r = 16, C = 2 * Math.PI * r; return `<svg class="zf-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="zm-arc-t" r="${r}" cx="20" cy="20"/><circle class="zm-arc zf-ring-v" r="${r}" cx="20" cy="20" stroke-dasharray="${((p / 100) * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 20 20)"/></svg>`; };
+    if (v === "table") return table([{ t: "Family" }, { t: "Satisfied", w: "40%" }, { t: "In baseline", n: 1, w: "110px" }], xs.map((f) => [`${code(f[0])} ${esc(f[1])}`, `<span class="zf-pbar"><i><b style="width:${pc(f)}%"></b></i><span class="zm-n">${f[4]}</span></span>`, `<span class="zm-n">${f[3]}</span>`]));
+    if (v === "rings") return `<div class="zf-fwgrid">${xs.map((f) => `<div class="zf-fwc zf-fwring">${ring(pc(f))}<div><b>${esc(f[0])}</b><span class="ck-muted">${esc(f[1])}</span><span><b class="zm-n">${pc(f)}%</b> <span class="ck-muted">${f[4]} of ${f[3]}</span></span></div></div>`).join("")}</div>`;
+    if (v === "list") return `<div class="zf-fwlist">${xs.map((f) => `<div><b>${esc(f[0])}</b><span class="zf-t">${esc(f[1])}</span><span class="zf-seg"><i style="flex:${f[4]}"></i><i style="flex:${Math.max(0, f[3] - f[4])}"></i></span><span class="zm-n">${pc(f)}%</span></div>`).join("")}</div>`;
+    return `<div class="zf-fwgrid">${xs.map((f) => `<div class="zf-fwc"><div class="ck-row"><b>${esc(f[0])}</b><span class="ck-sp"></span><b class="zm-n">${pc(f)}%</b></div><span class="ck-muted zf-t">${esc(f[1])}</span><span class="zf-pbar"><i><b style="width:${pc(f)}%"></b></i></span><span class="ck-muted">${f[4]} of ${f[3]} satisfied</span></div>`).join("")}</div>`;
+  }
+  // Adding evidence: the auditor's open requests waiting on evidence.
+  const openReq = () => (B().requests || []).filter((r) => r[5] === "pending");
+  function addEvidence(v) {
+    const r = openReq()[0]; if (!r) return "";
+    const head = `<div class="zf-reqh">${code(r[1])}<b>${esc(r[3])}</b></div>`;
+    if (v === "rows") return `<div class="zf-reqrows">${openReq().slice(0, 4).map((x) => `<div>${code(x[1])}<span class="zf-t">${esc(x[3])}</span>${who(x[4])}${btn("Upload", "secondary", "plus", "sm")}</div>`).join("")}</div>`;
+    if (v === "dialog") return `<div class="zf-dlg"><div class="zf-dlg-h"><b>Upload evidence</b>${iconBtn("x", "Close")}</div><div class="zf-dlg-b">${head}<label class="zf-lab">File</label><span class="ck-input">${ic("clip")}<span class="ck-muted">Choose a file</span></span><label class="zf-lab">Kind</label>${K.select(r[7])}</div><div class="zf-dlg-f">${btn("Cancel", "secondary", "", "sm")}${btn("Upload evidence", "primary", "", "sm")}</div></div>`;
+    if (v === "inline") return `<div class="zf-inline-up">${head}<div class="ck-row">${btn("Choose file", "secondary", "clip", "sm")}<span class="ck-muted">or paste a link</span></div></div>`;
+    return `<div class="zf-drop">${head}<div class="zf-dropz">${ic("plus")}<b>Drop files here</b><span class="ck-muted">or ${link("browse")} · ${esc(r[7])} asked for</span></div></div>`;
+  }
+  // Policies: the -1 controls' policy documents, their state and next review.
+  const POLST = { accepted: ["ok", "Approved"], pending: ["warn", "In review"], needs_revision: ["bad", "Sent back"] };
+  const pols = () => (B().pol || []).filter((p) => p[5]);
+  function policies(v, n) {
+    const xs = pols().slice(0, n || 99), st = (p) => chip(...POLST[p[5]]);
+    if (v === "cards") return `<div class="zf-polcards">${xs.map((p) => `<div class="zf-polcard">${ic("doc")}<b>${esc(p[1])} policy</b><span class="ck-muted">${esc(p[0])}${p[6] ? ` · ${esc(p[6])}` : ""}</span><div class="ck-row">${st(p)}<span class="ck-sp"></span><span class="ck-muted">Review ${esc(dd(p[8]))}</span></div></div>`).join("")}</div>`;
+    if (v === "list") return `<div class="zf-pollist">${xs.map((p) => `<div>${ic("doc")}<span class="zf-t"><b>${esc(p[1])}</b> <span class="ck-muted">${esc(p[0])}</span></span>${st(p)}</div>`).join("")}</div>`;
+    return table([{ t: "Policy" }, { t: "Control", w: "90px" }, { t: "State", w: "130px" }, { t: "Version", w: "130px" }, { t: "Approved", w: "110px" }, { t: "Next review", w: "120px" }],
+      xs.map((p) => [link(p[1]), code(p[0]), st(p), p[6] ? esc(p[6]) : muted("Not recorded"), esc(dd(p[7])), esc(dy(p[8]))]));
+  }
+  // Getting started: the recorded checklist.
+  function started(v) {
+    const S = B().gs || [], all = S.flatMap((s) => s.groups.flatMap((g) => g.items)), done = all.filter((x) => x[1]).length;
+    const it = (x) => `<div class="zf-gsi${x[1] ? " on" : ""}"><span class="zw-mk ${x[1] ? "zw-mk-completed" : ""}">${x[1] ? ic("check") : ""}</span><span>${esc(x[0])}</span>${x[1] ? "" : `<span class="ck-sp"></span>${link(x[3] || "Start")}`}</div>`;
+    const head = `<div class="zw-head"><span><b class="zm-n">${done} of ${all.length}</b> done</span><i class="zw-bar"><b style="width:${(100 * done) / Math.max(1, all.length)}%"></b></i></div>`;
+    if (v === "steps") return `<ol class="zf-gssteps">${S.map((s, k) => { const its = s.groups.flatMap((g) => g.items), d = its.filter((x) => x[1]).length; return `<li class="${d === its.length ? "done" : d ? "on" : ""}"><span class="zw-num">${k + 1}</span><div><b>${esc(s.label)}</b><span class="ck-muted">${d} of ${its.length} done</span></div></li>`; }).join("")}</ol>${S[0].groups.flatMap((g) => g.items).map(it).join("")}`;
+    if (v === "cards") return `<div class="zf-gscards">${S.map((s) => { const its = s.groups.flatMap((g) => g.items), d = its.filter((x) => x[1]).length; return `<div class="zf-gscard"><b>${esc(s.label)}</b><span class="ck-muted">${esc(s.line)}</span><span class="zf-pbar"><i><b style="width:${(100 * d) / its.length}%"></b></i></span><span class="ck-muted">${d} of ${its.length}</span></div>`; }).join("")}</div>`;
+    return `${head}${S.map((s) => `<div class="zf-gsg"><b>${esc(s.label)}</b>${s.groups.flatMap((g) => g.items).map(it).join("")}</div>`).join("")}`;
+  }
+
+  // ═══ Readiness, renewals and audits ═══
+  // A control's readiness: requirement, evidence and assessment, from its recorded status and objectives.
+  const steps3 = (st) => { const has = (a) => a.includes(st); return [["Requirement", !has(["no_requirement"])], ["Evidence", !has(["no_requirement", "no_evidence"])], ["Assessed", has(["satisfied", "partially_satisfied", "other_than_satisfied"])]]; };
+  function readiness(v, c) {
+    const s3 = steps3(c[2]);
+    if (v === "chips") return `<span class="zf-r3c">${s3.map(([t, ok]) => chip(ok ? "ok" : "none", t, ok ? "check" : "")).join("")}</span>`;
+    if (v === "bar") return `<span class="zf-pbar zf-r3bar"><i><b style="width:${c[4] ? (100 * c[3]) / c[4] : 0}%"></b></i><span class="ck-muted">${c[3]} of ${c[4]} objectives</span></span>`;
+    if (v === "words") return `<span class="ck-muted">${esc(DET[c[2]] || c[2])}${c[6] ? ` · ${esc(c[6])}` : ""}</span>`;
+    return `<span class="zf-r3">${s3.map(([t, ok]) => `<span class="zf-r3m${ok ? " on" : ""}" title="${esc(t)}: ${ok ? "yes" : "not yet"}">${ic(t === "Requirement" ? "list" : t === "Evidence" ? "clip" : "check")}</span>`).join("")}</span>`;
+  }
+  function readyTable(v, n) {
+    const xs = (B().ctrl || []).slice(0, n || 99);
+    return table([{ t: "Control" }, { t: "Readiness", w: v === "bar" ? "220px" : "260px" }, { t: "Control status", w: "190px" }, { t: "Requirement", w: "120px" }],
+      xs.map((c) => [`${code(c[0])} ${esc(c[1])}`, readiness(v, c), status(DET[c[2]] || c[2]), c[7] ? link(c[7]) : muted("None")]));
+  }
+  // Renewal dates: each policy's next review.
+  function renewDate(v, s) {
+    const n = days(s), soon = n <= 120;
+    if (v === "days") return `<span class="zf-renew">${esc(dy(s))}<span class="${soon ? "zf-warnt" : "ck-muted"}">in ${n} days</span></span>`;
+    if (v === "bar") return `<span class="zf-renewbar"><span>${esc(dd(s))}</span><i><b style="width:${Math.max(4, Math.min(100, 100 - (n / 183) * 100))}%" class="${soon ? "soon" : ""}"></b></i></span>`;
+    return `<span class="zf-renew">${esc(dy(s))}${soon ? chip("warn", "Due soon") : ""}</span>`;
+  }
+  function renewals(v) {
+    const xs = pols().slice().sort((a, b) => (a[8] < b[8] ? -1 : 1));
+    if (v === "calendar") {
+      const months = {}; xs.forEach((p) => { const m = iso(p[8]).slice(0, 7); (months[m] = months[m] || []).push(p); });
+      return `<div class="zf-cal">${Object.keys(months).sort().map((m) => `<div><b>${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}</b>${months[m].map((p) => `<span class="zf-calit"><span class="zf-cald">${new Date(p[8] + "T12:00:00Z").getUTCDate()}</span>${esc(p[1])}</span>`).join("")}</div>`).join("")}</div>`;
+    }
+    return table([{ t: "Policy" }, { t: "Control", w: "90px" }, { t: "Approved", w: "120px" }, { t: "Next review", w: v === "bar" ? "220px" : "230px" }], xs.map((p) => [link(p[1]), code(p[0]), esc(dd(p[7])), renewDate(v, p[8])]));
+  }
+  // A risk's rating: the recorded assessment, and the residual nobody has assessed.
+  const L3 = ["low", "moderate", "high"], LW = { low: "Low", moderate: "Moderate", high: "High" };
+  const grid3 = (lik, imp, empty) => `<div class="zf-g3">${L3.slice().reverse().map((l) => L3.map((i) => `<i class="zm-t${L3.indexOf(l) + L3.indexOf(i)}${!empty && l === lik && i === imp ? " on" : ""}${empty ? " off" : ""}"></i>`).join("")).join("")}</div>`;
+  function rating(v, r) {
+    if (!r) return "";
+    const sev = status(LW[r.sev] || (r.sev === "critical" ? "Critical" : r.sev));
+    if (v === "chip") return `<div class="zf-rate1">${sev}<span class="ck-muted">Likelihood ${esc(LW[r.lik])} · Impact ${esc(LW[r.imp])}</span></div>`;
+    if (v === "matrix") return `<div class="zf-rate">${grid3(r.lik, r.imp)}<div><b>Current</b>${sev}<span class="ck-muted">${esc(LW[r.lik])} likelihood, ${esc(LW[r.imp])} impact</span></div></div>`;
+    return `<div class="zf-rate2"><div class="zf-rate">${grid3(r.lik, r.imp)}<div><b>Inherent</b>${sev}<span class="ck-muted">${esc(LW[r.lik])} likelihood, ${esc(LW[r.imp])} impact</span></div></div><span class="zf-arrow">${ic("right")}</span><div class="zf-rate">${grid3("", "", true)}<div><b>Residual</b>${muted("Not assessed")}<span class="ck-muted">Assessed once the response is in place</span></div></div></div>`;
+  }
+  // An auditor's request: the assessor's recorded requests.
+  const RQST = { accepted: ["ok", "Accepted"], pending: ["warn", "Waiting on evidence"], needs_revision: ["bad", "Changes asked"] };
+  function auditReq(v, n) {
+    const xs = (B().requests || []).slice(0, n || 99), st = (r) => chip(...RQST[r[5]]);
+    if (v === "cards") return `<div class="zf-rqcards">${xs.map((r) => `<div class="zf-rqcard"><div class="ck-row">${code(r[1])}<span class="ck-sp"></span>${st(r)}</div><b>${esc(r[3])}</b><div class="ck-row">${who(r[4])}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(r[10]))}</span></div></div>`).join("")}</div>`;
+    if (v === "grouped") return Object.keys(RQST).map((k) => { const g = xs.filter((r) => r[5] === k); return g.length ? `<div class="zl-gh zl-gh-caps">${esc(RQST[k][1])}<span class="zm-n">${g.length}</span></div><div class="zf-pollist">${g.map((r) => `<div>${code(r[1])}<span class="zf-t">${esc(r[3])}</span>${who(r[4])}</div>`).join("")}</div>` : ""; }).join("");
+    return table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "State", w: "170px" }, { t: "Owner", w: "160px" }, { t: "Due", w: "90px" }], xs.map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, st(r), who(r[4]), esc(dd(r[10]))]));
+  }
+
+  // ═══ Working in the app ═══
+  const ISS = () => RL().ISS.slice().sort((a, b) => a.left - b.left);
+  const short = (t) => t.replace(/\s*\([A-Z]{2}-[\d()]+\)\s*$/, "");
+  const SEVW = { critical: "Critical", high: "High", moderate: "Moderate", low: "Low" };
+  // Editing one cell: the owner of the first issue, open.
+  const OWN = ["Ingrid Solberg", "Priya Raghavan", "Joel Barrantes", "Ray Colston"];
+  function cellEdit(v) {
+    const opts = OWN.map((n, k) => `<span class="zf-opt${k === 0 ? " on" : ""}">${avatar(n)}${k === 0 ? `<kbd>↵</kbd>` : ""}</span>`).join("");
+    if (v === "popover") return `<div class="zf-cell zf-cell-pop"><span class="zf-cellv">${muted("No owner")}</span><div class="zf-pop">${K.search("Find a person")}${opts}<span class="zf-opt">${muted("No owner")}</span></div></div>`;
+    if (v === "row") return `<div class="zf-rowedit">${K.select("High")}<span class="ck-input"><span class="ck-muted">No owner</span>${ic("chev")}</span><span class="ck-input"><span>Sep 6, 2026</span></span>${btn("Save", "primary", "", "sm")}${btn("Cancel", "secondary", "", "sm")}</div>`;
+    return `<div class="zf-cell zf-cell-drop"><span class="zf-cellv on">${muted("No owner")}${ic("chev")}</span><div class="zf-pop zf-pop-tight">${opts}</div></div>`;
+  }
+  // Saved views with their counts, counted from the recorded issues.
+  const views = () => { const I = RL().ISS; return [["All operational issues", I.length], ["Past remediate by", I.filter((x) => x.late).length], ["No owner", I.filter((x) => !x.owner).length], ["Critical or high", I.filter((x) => x.sev === "critical" || x.sev === "high").length]]; };
+  function savedViews(v, on) {
+    const xs = views(); on = on || xs[0][0];
+    if (v === "tabs") return `<div class="ck-tabs zf-vtabs">${xs.map(([t, n]) => `<span class="ck-tab${t === on ? " on" : ""}">${esc(t)}${K.count(n)}</span>`).join("")}<span class="ck-tab zf-vadd">${ic("plus")}</span></div>`;
+    if (v === "drop") return `<div class="ck-row">${K.select(`View: ${on}`)}<span class="ck-muted">${xs[0][1]} operational issues</span>${btn("Save view", "secondary", "", "sm")}</div>`;
+    return `<div class="zf-vside"><div class="zf-vsh">Views ${ic("plus")}</div>${xs.map(([t, n]) => `<span class="${t === on ? "on" : ""}">${ic("list")}${esc(t)}<span class="zm-n">${n}</span></span>`).join("")}</div>`;
+  }
+  // Notifications: the recorded inbox.
+  function inbox(v) {
+    const xs = B().inbox || [];
+    const item = (n) => `<div class="zf-nt${n.unread ? " unread" : ""}">${avatar(n.who).replace(/<\/span>([^<]*)<\/span>$/, "</span></span>")}<div><span><b>${esc(n.who)}</b> commented on <b>${esc(n.on)}</b></span><span class="ck-muted zf-t">${esc(n.text)}</span></div><span class="ck-muted">${esc(n.age)}</span></div>`;
+    if (v === "bell") return `<div class="zf-bellw"><span class="zf-bell">${ic("bell")}<i>${xs.filter((n) => n.unread).length}</i></span><div class="zf-bellpop"><div class="zf-bellh"><b>Notifications</b>${link("Mark all read")}</div>${xs.map(item).join("")}</div></div>`;
+    if (v === "panel") return `<div class="zf-npanel"><div class="zf-bellh"><b>Notifications</b>${iconBtn("x", "Close")}</div>${tabs([["Unread", xs.filter((n) => n.unread).length], ["All", xs.length]], "All")}${xs.map(item).join("")}</div>`;
+    return `<div class="zf-inbox"><div class="zf-inl">${xs.map(item).join("")}</div><div class="zf-inr"><b>${esc(xs[0] ? xs[0].on : "")}</b><div class="zf-cm">${avatar(xs[0] ? xs[0].who : "")}<span>${mention(pk("xment", "chip"), xs[0] ? xs[0].text : "")}</span></div>${K.search("Reply")}</div></div>`;
+  }
+  // Mentions in a comment.
+  function mention(v, text) {
+    return esc(text).replace(/@([A-Z][a-z]+ [A-Z][a-z]+)/g, (m, n) => (v === "plain" ? `@${n}` : v === "bold" ? `<b class="zf-mb">@${n}</b>` : `<span class="zf-mchip">${n}</span>`));
+  }
+  // A timeline: the Schedule's recorded tasks and gates.
+  function timeline(v) {
+    const T0 = (B().tasks || []), G = (B().gates || []);
+    const lo = new Date("2026-10-01T00:00:00Z"), hi = new Date("2027-06-15T00:00:00Z"), span = hi - lo, x = (s) => ((new Date(iso(s) + "T12:00:00Z") - lo) / span) * 100;
+    const TS = { completed: "ok", in_progress: "info", blocked: "bad", ready: "none", planned: "none", cancelled: "off" };
+    if (v === "list") return `<div class="zf-tlist">${[...T0.map((t) => [t.b, t.t, t.s, t.o]), ...G.map((g) => [g.due, `${g.t} · ${g.long}`, g.st, ""])].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, t, s, o]) => `<div><span class="zf-tdate">${esc(dd(d))}</span><span class="zf-tdot zf-${TS[s] || "info"}"></span><span class="zf-t">${esc(t)}</span>${o ? who(o) : chip("info", "Gate")}</div>`).join("")}</div>`;
+    if (v === "month") {
+      const nov = T0.filter((t) => iso(t.b).startsWith("2026-11") || iso(t.a).startsWith("2026-11"));
+      return `<div class="zf-month"><b>November 2026</b><div class="zf-mgrid">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<span class="zf-mh">${d}</span>`).join("")}${Array.from({ length: 6 }, () => "<span></span>").join("")}${Array.from({ length: 30 }, (_, k) => { const d = `2026-11-${String(k + 1).padStart(2, "0")}`; const ts = nov.filter((t) => iso(t.b) === d), gs = G.filter((g) => iso(g.due) === d); return `<span class="zf-md${d === "2026-11-17" ? " today" : ""}"><i>${k + 1}</i>${ts.map((t) => `<em class="zf-${TS[t.s]}">${esc(t.t.replace(/ —.*| \(.*/, ""))}</em>`).join("")}${gs.map((g) => `<em class="zf-gate">${esc(g.t)}</em>`).join("")}</span>`; }).join("")}</div></div>`;
+    }
+    const months = []; for (let d = new Date(lo); d < hi; d.setUTCMonth(d.getUTCMonth() + 1)) months.push([MON[d.getUTCMonth()], x(d)]);
+    return `<div class="zf-gantt"><div class="zf-gh"><span></span><div class="zf-gm">${months.map(([m, l]) => `<span style="left:${l}%">${m}</span>`).join("")}<i class="zf-today" style="left:${x(TODAY)}%"></i></div></div>
+      ${G.map((g) => `<div class="zf-gr"><span class="zf-t"><b>${esc(g.t)}</b> ${esc(g.long)}</span><div class="zf-gt"><i class="zf-diamond" style="left:${x(g.due)}%"></i><i class="zf-today" style="left:${x(TODAY)}%"></i></div></div>`).join("")}
+      ${T0.map((t) => `<div class="zf-gr"><span class="zf-t">${esc(t.t)}</span><div class="zf-gt"><b class="zf-bar zf-${TS[t.s]}" style="left:${x(t.a)}%;width:${Math.max(1, x(t.b) - x(t.a))}%"></b><i class="zf-today" style="left:${x(TODAY)}%"></i></div></div>`).join("")}</div>`;
+  }
+  // Keyboard hints.
+  const KEYS = [["Search and actions", "⌘ K"], ["Create", "C"], ["Assign owner", "A"], ["Change status", "S"], ["Open preview", "Space"], ["Next record", "J"], ["Previous record", "K"], ["Show shortcuts", "?"]];
+  function keys(v) {
+    if (v === "sheet") return `<div class="zf-keys"><div class="zf-bellh"><b>Keyboard shortcuts</b>${iconBtn("x", "Close")}</div>${KEYS.map(([t, k]) => `<div><span>${esc(t)}</span><span>${k.split(" ").map((x) => `<kbd>${esc(x)}</kbd>`).join("")}</span></div>`).join("")}</div>`;
+    const menu = [["Assign owner", "A", "user"], ["Change status", "S", "dot"], ["Add to assessment campaign", "", "plus"], ["Open record", "↵", "ext"]];
+    return `<div class="zf-menu">${menu.map(([t, k, i]) => `<div>${ic(i)}<span>${esc(t)}</span>${v === "none" || !k ? "" : `<kbd>${esc(k)}</kbd>`}</div>`).join("")}</div>`;
+  }
+  // What changed between Mission Computer version 1 and version 2.
+  const MCV = { "To review": ["warn", "To review"], "Not claimed": ["none", "Not claimed"] };
+  function diff(v) {
+    const xs = B().mc || [];
+    if (v === "inline") return `<div class="zf-diff zf-diff-u">${xs.map(([c, t, s]) => `<div class="del"><span>−</span>${code(c)} ${esc(t)} ${muted("Carried from version 1")}</div><div class="add"><span>+</span>${code(c)} ${esc(t)} ${chip(...MCV[s])}</div>`).join("")}</div>`;
+    if (v === "list") return `<div class="zf-pollist">${xs.map(([c, t, s]) => `<div>${code(c)}<span class="zf-t">${esc(t)}</span>${chip(...MCV[s])}</div>`).join("")}</div>`;
+    return `<div class="zf-diff zf-diff-s"><div class="zf-dh">Version 1</div><div class="zf-dh">Version 2</div>${xs.map(([c, t, s]) => `<div class="del">${code(c)} ${esc(t)}<span class="ck-muted">Carried</span></div><div class="add">${code(c)} ${esc(t)}${chip(...MCV[s])}</div>`).join("")}</div>`;
+  }
+  // Loading, a failed load, first run.
+  const COLS = [{ t: "Control", w: "110px" }, { t: "Operational issue" }, { t: "Severity", w: "120px" }, { t: "Owner", w: "150px" }];
+  function loading(v) {
+    if (v === "spinner") return `<div class="zf-spin"><i></i><span class="ck-muted">Loading operational issues</span></div>`;
+    if (v === "bar") return `<div class="zf-topbar"><i></i></div>${table(COLS, [])}`;
+    return table(COLS, Array.from({ length: 4 }, () => COLS.map(() => `<i class="zf-sk"></i>`)));
+  }
+  function failed(v) {
+    if (v === "inline") return table(COLS, [[`<span class="zf-errrow" style="grid-column:1/-1">${ic("alert")}Could not load operational issues. ${link("Retry")}</span>`, "", "", ""]]);
+    if (v === "page") return `<div class="zf-errpage">${ic("alert")}<b>Could not load operational issues</b><span class="ck-muted">The rows you had stay as they were. Try again in a moment.</span>${btn("Retry", "primary", "", "sm")}</div>`;
+    return `<div class="zf-alert">${ic("alert")}<span><b>Could not load operational issues.</b> The rows below are from the last read.</span><span class="ck-sp"></span>${btn("Retry", "secondary", "", "sm")}</div>`;
+  }
+  function firstRun(v) {
+    const pic = pk("dillus", "line");
+    const art = pic === "none" ? "" : `<span class="zf-ill zf-ill-${pic}">${ic("flag")}</span>`;
+    if (v === "check") return `<div class="zf-first zf-first-l"><b>No operational issues yet</b><span class="ck-muted">They come from assessment findings, imports and what you record.</span>${["Record an operational issue", "Import ACAS results", "Publish assessment results"].map((t) => `<div class="zf-gsi"><span class="zw-mk"></span><span>${esc(t)}</span></div>`).join("")}</div>`;
+    if (v === "plain") return `<div class="zf-first zf-first-p"><span class="ck-muted">No operational issues. ${link("Create operational issue")}</span></div>`;
+    return `<div class="zf-first">${art}<b>No operational issues yet</b><span class="ck-muted">Record what the program finds in operation, or import scanner results.</span>${btn("Create operational issue", "primary", "plus", "sm")}</div>`;
+  }
+
+  // ═══ The Board's rows ═══
+  const G1 = "Checks and sources", G2 = "Readiness, renewals and audits", G3 = "Working in the app";
+  const REQ100 = () => RL().RISKS.find((r) => r.title === "Risk arising from REQ-100");
+  PA.board.addRows([
+    { id: "tcheck", g: G1, t: "A check's result", rec: "vanta", scr: "zchecks", snip: T((k) => checks(k, 3)), o: [["vanta", "Passing, Needs attention, Failing (Vanta)"], ["drata", "A card with recent runs (Drata)"], ["ck", "Overdue, Due soon, OK (Canvas Kit)"], ["dot", "Dot and words (V3)"]] },
+    { id: "tsrc", g: G1, t: "Connected sources", rec: "cards", scr: "zsources", snip: T((k) => sources(k)), o: [["cards", "A card a source (Vanta)"], ["table", "A table (Drata)"], ["list", "A list (Canvas Kit)"], ["tiles", "Logo tiles (new)"]] },
+    { id: "tfw", g: G1, t: "Progress by control family", rec: "cards", scr: "zfw", snip: T((k) => families(k, 4)), o: [["cards", "Cards with a bar (Vanta)"], ["rings", "Rings (Drata)"], ["table", "A table with bars (Canvas Kit)"], ["list", "A compact list (new)"]] },
+    { id: "tup", g: G1, t: "Adding evidence", rec: "drop", scr: "zupload", snip: T((k) => addEvidence(k)), o: [["drop", "A drop zone (Vanta)"], ["rows", "Upload on each request (Drata)"], ["dialog", "A dialog (Canvas Kit)"], ["inline", "A button and a link (V3)"]] },
+    { id: "tpol", g: G1, t: "Policies", rec: "table", scr: "zpol", snip: T((k) => policies(k, 3)), o: [["table", "A table with review dates (Drata)"], ["cards", "Cards (Vanta)"], ["list", "A list (Canvas Kit)"]] },
+    { id: "tgs", g: G1, t: "Getting started", rec: "check", scr: "zgs", snip: T((k) => started(k)), o: [["check", "One checklist with progress (Vanta)"], ["steps", "Numbered sections (Drata)"], ["cards", "A card a section (new)"]] },
+    { id: "rready", g: G2, t: "A control's readiness", rec: "marks", scr: "zready", snip: T((k) => readyTable(k, 3)), o: [["marks", "Three marks (Drata)"], ["chips", "Three chips (new)"], ["bar", "Objectives bar (Canvas Kit)"], ["words", "Status and next step (V3)"]] },
+    { id: "rrenew", g: G2, t: "Renewal dates", rec: "badge", scr: "zrenew", snip: T((k) => renewals(k)), o: [["badge", "Date and Due soon (Canvas Kit)"], ["days", "Days left (Drata)"], ["bar", "Time left as a bar (new)"], ["calendar", "By month (Vanta)"]] },
+    { id: "rrisk", g: G2, t: "A risk's rating", rec: "pair", scr: "zriskr", snip: T((k) => rating(k, REQ100())), o: [["pair", "Inherent and residual (Drata)"], ["matrix", "One grid (Vanta)"], ["chip", "Severity and words (V3)"]] },
+    { id: "raudit", g: G2, t: "An auditor's request", rec: "table", scr: "zaudit", snip: T((k) => auditReq(k, 3)), o: [["table", "A table (Drata)"], ["cards", "Cards (Vanta)"], ["grouped", "Grouped by state (Canvas Kit)"]] },
+    { id: "rdash", g: G2, t: "Arranging a dashboard", rec: "fixed", scr: "zdash", snip: T((k) => `<div class="zf-dashmini${k === "edit" ? " edit" : ""}${k === "one" ? " one" : ""}">${["Next steps", "Headline numbers", "By severity", "By month"].map((t) => `<div>${k === "edit" ? `<span class="zf-grip">⋮⋮</span>` : ""}${esc(t)}</div>`).join("")}${k === "edit" ? `<div class="zf-addw">${ic("plus")}Add widget</div>` : ""}</div>`),
+      o: [["fixed", "Fixed layout (Canvas Kit)"], ["edit", "Move and add widgets (Drata)"], ["one", "One column (V3)"]] },
+    { id: "xedit", g: G3, t: "Editing a cell", rec: "drop", scr: "zviews", snip: T((k) => cellEdit(k)), o: [["drop", "A list under the cell (Linear)"], ["popover", "A popover with search (Notion)"], ["row", "The whole row edits (v1)"]] },
+    { id: "xviews", g: G3, t: "Saved views", rec: "side", scr: "zviews", snip: T((k) => savedViews(k)), o: [["side", "In the side list (Linear)"], ["tabs", "As tabs (Notion)"], ["drop", "A dropdown (Jira)"]] },
+    { id: "xnote", g: G3, t: "Notifications", rec: "inbox", scr: "zinbox", snip: T((k) => inbox(k)), o: [["inbox", "An inbox page (Linear)"], ["bell", "Under the bell (GitHub)"], ["panel", "A side panel (new)"]] },
+    { id: "xtime", g: G3, t: "A timeline", rec: "gantt", scr: "ztime", snip: T((k) => timeline(k)), o: [["gantt", "Bars over months (Linear)"], ["list", "Dated list (GitHub)"], ["month", "A month (Notion)"]] },
+    { id: "xkeys", g: G3, t: "Keyboard hints", rec: "menu", scr: "zkeys", snip: T((k) => keys(k)), o: [["menu", "Keys in menus (Linear)"], ["sheet", "A shortcut sheet (GitHub)"], ["none", "None (v1)"]] },
+    { id: "xment", g: G3, t: "Mentions", rec: "chip", scr: "zinbox", snip: T((k) => `<div class="zf-cm">${avatar("Nadia Fournier")}<span>${mention(k, (B().inbox || [{ text: "" }])[0].text)}</span></div>`), o: [["chip", "A chip (Linear)"], ["bold", "Bold (GitHub)"], ["plain", "Plain text (v1)"]] },
+    { id: "xdiff", g: G3, t: "What changed between versions", rec: "split", scr: "zdiff", snip: T((k) => diff(k)), o: [["split", "Side by side (GitHub)"], ["inline", "One column (GitHub)"], ["list", "A list of changes (Notion)"]] },
+    { id: "xload", g: G3, t: "Loading", rec: "skeleton", scr: "zstates", snip: T((k) => loading(k)), o: [["skeleton", "Skeleton rows (Linear)"], ["bar", "A bar along the top (GitHub)"], ["spinner", "A spinner (v1)"]] },
+    { id: "xerr", g: G3, t: "A failed load", rec: "banner", scr: "zstates", snip: T((k) => failed(k)), o: [["banner", "An alert over the rows (Canvas Kit)"], ["inline", "In the table (Notion)"], ["page", "In place of the page (v1)"]] },
+    { id: "xfirst", g: G3, t: "First run", rec: "art", scr: "zstates", snip: T((k) => firstRun(k)), o: [["art", "A picture and one action (Vanta)"], ["check", "What to do first (Drata)"], ["plain", "One line (V3)"]] },
+  ]);
+
+  // ═══ Screens ═══
+  const G = "Checks, renewals and working";
+  const page = (on, trail, title, actions, body) => frame(on, `${crumbs(trail)}${ph(title, actions)}${body}`);
+  PA.dirba.add("zchecks", "Checks", () => { const xs = B().checks || []; const c = (s) => xs.filter((x) => x.state === s).length; const v = pk("tcheck", "vanta");
+    return page("Controls", ["Programs", "WS-X90", "Checks"], "Checks", btn("Create check", "primary", "plus", "sm"),
+      `<div class="zm-strow">${[["overdue", "Failing"], ["soon", "Needs attention"], ["ok", "Passing"]].map(([s]) => `<div class="zm-st zm-st-sub"><span>${ckState(v, { state: s })}</span><b class="zm-n">${c(s)}</b><span class="ck-muted">of ${xs.length} checks</span></div>`).join("")}</div>${checks(v)}`); }, G);
+  PA.dirba.add("zsources", "Connected sources", () => page("Evidence", ["Workspace", "Settings", "Integrations"], "Integrations", "", `${muted("Example marks a source the workspace does not hold.")}${sources(pk("tsrc", "cards"))}`), G);
+  PA.dirba.add("zfw", "Progress by control family", () => { const f = B().fams || []; const s = f.reduce((a, x) => a + x[4], 0), n = f.reduce((a, x) => a + x[3], 0);
+    return page("Controls", ["Programs", "WS-X90", "Controls"], "Progress by control family", "", `<div class="zm-strow"><div class="zm-st zm-st-sub"><span>Satisfied</span><b class="zm-n">${s}</b><span class="ck-muted">of ${n} in the baseline, these ${f.length} families</span></div></div>${families(pk("tfw", "cards"))}`); }, G);
+  PA.dirba.add("zupload", "Adding evidence", () => page("Evidence", ["Programs", "WS-X90", "Assessments", "Requests"], "Evidence requests", "", `<div class="zm-grid zm-grid-w">${card("Waiting on evidence", table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "Owner", w: "160px" }], openReq().map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, who(r[4])])))}${card("Add evidence", addEvidence(pk("tup", "drop")))}</div>`), G);
+  PA.dirba.add("zpol", "Policies", () => page("Documents", ["Programs", "WS-X90", "Documents"], "Policies", btn("Create policy", "primary", "plus", "sm"), policies(pk("tpol", "table"))), G);
+  PA.dirba.add("zgs", "Getting started", () => page("Overview", ["Workspace", "Getting started"], "Getting started", "", card("Set up WS-X90", started(pk("tgs", "check")))), G);
+  PA.dirba.add("zready", "Controls with readiness", () => page("Controls", ["Programs", "WS-X90", "Controls"], "Controls", btn("Export", "secondary", "", "sm"), readyTable(pk("rready", "marks"))), G);
+  PA.dirba.add("zrenew", "Policy renewals", () => page("Documents", ["Programs", "WS-X90", "Documents"], "Renewals", "", renewals(pk("rrenew", "badge"))), G);
+  PA.dirba.add("zriskr", "A risk's rating", () => { const r = REQ100(); if (!r) return frame("Risks", ph("Risk"));
+    return page("Risks", ["Programs", "WS-X90", "POA&M & risk"], r.title, btn("Assess risk", "primary", "", "sm"), `${card("Rating", rating(pk("rrisk", "pair"), r))}${card("Threat", `<p class="zf-p">${esc(r.threat)}</p>`)}`); }, G);
+  PA.dirba.add("zaudit", "Auditor requests", () => page("Assessments", ["Programs", "WS-X90", "Assessments"], "Requests from the assessor", btn("Create request", "primary", "plus", "sm"), auditReq(pk("raudit", "table"))), G);
+  PA.dirba.add("zviews", "Saved views and editing a cell", () => {
+    const v = pk("xviews", "side"), xs = ISS().slice(0, 8), ed = pk("xedit", "drop");
+    const rows = xs.map((i, k) => [i.from && i.from[0] ? code(i.from[0][0]) : muted("None"), link(short(i.title)), status(SEVW[i.sev]), k === 0 ? cellEdit(ed) : who(i.owner)]);
+    const tbl = `<div class="zf-edtable">${table([{ t: "Control", w: "110px" }, { t: "Operational issue" }, { t: "Severity", w: "120px" }, { t: "Owner", w: "230px" }], rows)}</div>`;
+    const body = v === "side" ? `<div class="zl-wside">${savedViews(v)}<div class="ck-stack">${K.search("Find operational issues")}${tbl}</div></div>` : `${savedViews(v)}${K.search("Find operational issues")}${tbl}`;
+    return page("Findings", ["Programs", "WS-X90", "Findings"], "Operational issues", btn("Create operational issue", "primary", "plus", "sm"), body); }, G);
+  PA.dirba.add("zinbox", "Notifications", () => { const v = pk("xnote", "inbox");
+    if (v === "inbox") return page("Overview", ["Workspace", "Inbox"], "Inbox", "", inbox(v));
+    const base = frame("Overview", `${crumbs(["Workspace", "Home"])}${ph("Home")}${card("My work", `<div class="zm-strow">${(B().ptasks || []).map((t) => `<div class="zm-st zm-st-sub"><span>${esc(t[1])}</span><b class="zm-n">${esc(dd(t[4]))}</b><span class="ck-muted">${esc(t[5])}</span></div>`).join("")}</div>`)}`);
+    return v === "panel" ? withPanel(base, `<aside class="ck-spanel dir-panel zf-npw">${inbox(v)}</aside>`) : base.replace("</main>", `${inbox(v)}</main>`); }, G);
+  PA.dirba.add("ztime", "Schedule timeline", () => page("Overview", ["Programs", "WS-X90", "Schedule"], "Schedule", btn("Create task", "primary", "plus", "sm"), timeline(pk("xtime", "gantt"))), G);
+  PA.dirba.add("zkeys", "Keyboard hints and mentions", () => page("Findings", ["Programs", "WS-X90", "Findings"], "Unmet requirement REQ-100", "", `<div class="zm-grid">${card("Row actions", keys(pk("xkeys", "menu") === "sheet" ? "menu" : pk("xkeys", "menu")))}${pk("xkeys", "menu") === "sheet" ? card("", keys("sheet")) : ""}${card("Comments", (B().inbox || []).map((n) => `<div class="zf-cm">${avatar(n.who)}<span>${mention(pk("xment", "chip"), n.text)}</span></div>`).join("") + `<div class="zf-comp">${mention(pk("xment", "chip"), "@Priya Raghavan can you take this one?")}</div>`)}</div>`), G);
+  PA.dirba.add("zdiff", "What changed in version 2", () => page("System", ["Library", "Components", "Mission Computer"], "Mission Computer · version 2", btn("Take version 2", "primary", "", "sm"), card("Controls that change from version 1", diff(pk("xdiff", "split")))), G);
+  PA.dirba.add("zstates", "Loading, failure and first run", () => page("Findings", ["Programs", "WS-X90", "Findings"], "Operational issues", "", `<div class="zf-states">${card("While it loads", loading(pk("xload", "skeleton")))}${card("When it fails", failed(pk("xerr", "banner")))}${card("Before there is any", firstRun(pk("xfirst", "art")))}</div>`), G);
+
+  // Arranging a dashboard (rdash) is drawn on the Findings overview by mod-zzzz-v9-full.css, from the frame's data-x-rdash.
 })();
 
 // ——— module mod-zzzz-v9-more.js ———

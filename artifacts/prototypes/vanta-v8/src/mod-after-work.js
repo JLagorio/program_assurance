@@ -829,4 +829,6 @@
       ${field("What was wrong", `<div class="ak-input tall">Say what the draft got wrong, such as a requirement it should not cite.</div>`, OPT)}
       <span class="a-work-chk" role="checkbox" tabindex="0" aria-checked="true" data-aw-opt>${AK.check(true)}<span><b>Remember for the next run</b><small>The agent avoids it next time.</small></span></span>`, footer: foot("Reject") };
   };
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { gates: GATES, inbox: INBOX, tasks: TASKS, snap: SNAP, gs: GS });
 })();

@@ -71,3 +71,35 @@
 .ck-app.dir .zn-kv dd { margin: 0; display: flex; gap: var(--cnvs-sys-space-x2); align-items: center; }
 
 .bd-v .zn-sam .zn-h { font-size: var(--cnvs-base-font-size-100); line-height: var(--cnvs-base-line-height-150); }
+/* Light or dark: the kit's system colours redrawn dark on the mockup itself. */
+.ck-app.dir[data-x-dtheme="dark"] { color-scheme: dark;
+  --cnvs-base-palette-neutral-0: oklch(0.225 0.012 262); --cnvs-base-palette-slate-25: oklch(0.185 0.012 262); --cnvs-base-palette-slate-50: oklch(0.205 0.012 262); --cnvs-base-palette-slate-100: oklch(0.29 0.012 262); --cnvs-base-palette-slate-200: oklch(0.33 0.012 262); --cnvs-base-palette-slate-300: oklch(0.39 0.012 262);
+  --cnvs-base-palette-red-25: oklch(0.27 0.05 25); --cnvs-base-palette-green-25: oklch(0.27 0.045 150); --cnvs-base-palette-blue-25: oklch(0.27 0.05 256); --cnvs-base-palette-blue-100: oklch(0.33 0.07 256); --cnvs-base-palette-indigo-100: oklch(0.33 0.07 275); --cnvs-base-palette-indigo-800: oklch(0.85 0.08 275);
+  --cnvs-sys-color-surface-default: oklch(0.225 0.012 262); --cnvs-sys-color-surface-raised: oklch(0.25 0.012 262); --cnvs-sys-color-surface-navigation: oklch(0.2 0.012 262);
+  --cnvs-sys-color-surface-alt-default: oklch(0.265 0.012 262); --cnvs-sys-color-surface-alt-strong: oklch(0.31 0.014 262);
+  --cnvs-sys-color-surface-success-default: oklch(0.31 0.06 150); --cnvs-sys-color-surface-warning-default: oklch(0.32 0.06 75); --cnvs-sys-color-surface-danger-default: oklch(0.3 0.07 25); --cnvs-sys-color-surface-info-default: oklch(0.3 0.06 256);
+  --cnvs-sys-color-fg-default: oklch(0.9 0.006 262); --cnvs-sys-color-fg-strong: oklch(0.94 0.005 262); --cnvs-sys-color-fg-stronger: oklch(0.97 0.004 262); --cnvs-sys-color-fg-muted-default: oklch(0.72 0.01 262); --cnvs-sys-color-fg-muted-strong: oklch(0.8 0.01 262); --cnvs-sys-color-fg-disabled: oklch(0.52 0.01 262);
+  --cnvs-sys-color-fg-success-strong: oklch(0.83 0.13 150); --cnvs-sys-color-fg-caution-default: oklch(0.86 0.12 80); --cnvs-sys-color-fg-danger-strong: oklch(0.8 0.12 25); --cnvs-sys-color-fg-critical-default: oklch(0.74 0.16 25); --cnvs-sys-color-fg-info-strong: oklch(0.83 0.1 256);
+  --cnvs-sys-color-fg-link-default: oklch(0.74 0.13 256); --cnvs-sys-color-fg-primary-default: oklch(0.76 0.12 256); --cnvs-sys-color-icon-default: oklch(0.86 0.006 262); --cnvs-sys-color-icon-soft: oklch(0.7 0.01 262); --cnvs-sys-color-icon-primary-default: oklch(0.76 0.12 256); --cnvs-sys-color-icon-info-default: oklch(0.76 0.12 256);
+  --cnvs-sys-color-border-default: oklch(1 0 0 / 0.13); --cnvs-sys-color-border-divider: oklch(0.32 0.012 262); --cnvs-sys-color-border-container: oklch(0.36 0.012 262); --cnvs-sys-color-border-input-default: oklch(1 0 0 / 0.3); --cnvs-sys-color-border-contrast-default: oklch(0.9 0 0);
+  --cnvs-sys-depth-1: 0 1px 2px rgb(0 0 0 / 0.5); --cnvs-sys-depth-2: 0 6px 18px rgb(0 0 0 / 0.55);
+  background: var(--cnvs-base-palette-slate-25); color: var(--cnvs-sys-color-fg-default); }
+.ck-app.dir[data-x-dtheme="dark"] .ck-btn-secondary { background: transparent; color: var(--cnvs-sys-color-fg-strong); }
+.ck-app.dir[data-x-dtheme="dark"] .ck-code { background: var(--cnvs-sys-color-surface-alt-strong); color: var(--cnvs-sys-color-fg-strong); }
+/* Accent strength */
+.ck-app.dir[data-x-daccent="quiet"] { --cnvs-base-palette-blue-600: oklch(0.3 0.02 262); --cnvs-base-palette-blue-500: oklch(0.42 0.02 262); --cnvs-sys-color-fg-primary-default: oklch(0.3 0.02 262); --cnvs-sys-color-icon-primary-default: oklch(0.36 0.02 262); --cnvs-sys-color-fg-link-default: oklch(0.52 0.18 256); }
+.ck-app.dir[data-x-daccent="quiet"][data-x-dtheme="dark"] { --cnvs-base-palette-blue-600: oklch(0.92 0.005 262); --cnvs-sys-color-fg-inverse: oklch(0.2 0.01 262); --cnvs-sys-color-fg-primary-default: oklch(0.92 0.005 262); }
+.ck-app.dir[data-x-daccent="bold"] { --cnvs-base-palette-blue-600: oklch(0.5 0.25 268); --cnvs-base-palette-blue-500: oklch(0.58 0.24 268); --cnvs-base-palette-blue-700: oklch(0.44 0.23 268); --cnvs-sys-color-fg-primary-default: oklch(0.5 0.25 268); --cnvs-sys-color-fg-link-default: oklch(0.5 0.25 268); --cnvs-sys-color-icon-primary-default: oklch(0.5 0.25 268); --cnvs-sys-color-surface-info-default: oklch(0.94 0.04 268); }
+/* Chart colours: the --zm-* hues every chart, board and checklist reads */
+.ck-app.dir[data-x-dchart="vanta"] { --zm-critical: oklch(0.58 0.17 20); --zm-high: oklch(0.7 0.14 45); --zm-moderate: oklch(0.83 0.12 85); --zm-low: oklch(0.8 0.03 250); --zm-open: oklch(0.8 0.03 250); --zm-prog: oklch(0.66 0.12 280); --zm-done: oklch(0.7 0.12 160); }
+.ck-app.dir[data-x-dchart="drata"] { --zm-critical: oklch(0.55 0.24 20); --zm-high: oklch(0.66 0.22 38); --zm-moderate: oklch(0.8 0.18 80); --zm-low: oklch(0.65 0.15 245); --zm-open: oklch(0.7 0.05 250); --zm-prog: oklch(0.58 0.22 260); --zm-done: oklch(0.65 0.18 150); }
+.ck-app.dir[data-x-dchart="mono"] { --zm-critical: oklch(0.32 0.12 262); --zm-high: oklch(0.45 0.14 262); --zm-moderate: oklch(0.62 0.11 262); --zm-low: oklch(0.82 0.05 262); --zm-open: oklch(0.82 0.05 262); --zm-prog: oklch(0.58 0.12 262); --zm-done: oklch(0.38 0.13 262); }
+.ck-app.dir[data-x-dchart="safe"] { --zm-critical: #d55e00; --zm-high: #e69f00; --zm-moderate: #f0e442; --zm-low: #56b4e9; --zm-open: #999999; --zm-prog: #0072b2; --zm-done: #009e73; }
+/* Focus ring: drawn on the sample's focused control and on anything focused in a mockup */
+.ck-app.dir { --zn-fo: 2px solid var(--cnvs-base-palette-blue-500); --zn-foo: 2px; --zn-fs: none; }
+.ck-app.dir[data-x-dfocus="thick"] { --zn-fo: 3px solid var(--cnvs-base-palette-blue-700); --zn-foo: 2px; }
+.ck-app.dir[data-x-dfocus="inset"] { --zn-fo: 2px solid var(--cnvs-base-palette-blue-600); --zn-foo: -2px; }
+.ck-app.dir[data-x-dfocus="glow"] { --zn-fo: 1px solid var(--cnvs-base-palette-blue-500); --zn-foo: 0; --zn-fs: 0 0 0 4px oklch(0.62 0.2 256 / 0.3); }
+.ck-app.dir .zn-focus > .ck-btn, .ck-app.dir :focus-visible { outline: var(--zn-fo); outline-offset: var(--zn-foo); box-shadow: var(--zn-fs); }
+.ck-app.dir .zn-focus { display: inline-flex; }
+.ck-app.dir[data-x-dtheme="dark"] .ck-av { color: var(--cnvs-sys-color-fg-info-strong); }

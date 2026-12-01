@@ -1021,4 +1021,6 @@
   M["a-docs-reqif"] = () => (M["plat-reqif"] ? M["plat-reqif"]() : { title: "Import requirements", body: `<div class="ak-drop">${AK.i("upload")}Choose a ReqIF, CSV or Excel file, or paste rows</div>`, footer: foot("Import requirements") });
 
   nav("after-evidence-index", "after-evidence-record", "after-policies-index", "after-policy-record", ...PE_R, "after-integrations-gallery", "after-integration-drawer", "after-evidence-sources", "after-evidence-sources-errors");
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { pol: POL, polEx: POL_EX, ints: INT, ev: allNow, ack: GROUPS_ACK });
 })();
