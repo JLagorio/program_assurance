@@ -37,7 +37,44 @@
       const side = document.createElement("div"); side.className = "zs-side";
       const left = document.createElement("div"); left.className = "zs-main"; grid.before(side); left.append(grid); side.append(left, first);
     }
+    wire(main, id);
     return `<section class="ck-app dir v10-ov"${attrs(P)} aria-label="Overview">${main.innerHTML}</section>`;
+  }
+  // Each next step does what it says in the working app: it opens its list on exactly the records it counts (the same kit
+  // views the program Overview's counts set), or the record it names. A step this copy has no target for stays plain text.
+  const sv = (r, key, view) => ({ r, set: [key, view] });
+  // the campaign a step names opens its own record
+  const CAMP = [[/expanded control set/i, "exp"], [/continuous monitoring/i, "conmon"], [/initial authorization/i, "init"], [/cooperative vulnerability/i, "cy-cvi"],
+    [/adversarial cybersecurity/i, "cy-acd"], [/\bCVPA\b/, "cy-cvpa"], [/adversarial assessment/i, "cy-aa"]];
+  const campaign = (t) => { const c = CAMP.find(([re]) => re.test(t)); return c ? { r: "assessment--" + c[1] } : { r: "assessments" }; };
+  const STEPS = {
+    ssys: { "Review version": () => sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }), "Open source": () => ({ r: "evidence-sources" }) },
+    sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
+      "Add to assessment campaign": () => sv("controls", "ctl.view", { chip: "notassessed" }) },
+    sreq: { "Link evidence": () => sv("requirements", "req.view", { rail: "eng", chip: "noev", q: "" }), "Allocate requirements": () => sv("requirements", "req.view", { rail: "eng", chip: "noalloc", q: "" }),
+      "Open them": () => sv("findings", "fnd.view", { chip: "open" }) },
+    sevi: { "Review evidence": () => sv("evidence", "evd.view", { rail: "", chip: "pending" }), "Open them": () => sv("evidence", "evd.view", { rail: "", chip: "revise" }),
+      "Renew evidence": () => ({ r: "assessment--chk-expiring" }) },
+    sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
+      "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
+    sasm: { "Open assessment findings": () => sv("assessments", "asm.view", { att: "failing" }),
+      "Open campaign": (t) => campaign(t), "Open plan": (t) => campaign(t) },
+    zdash: { "Open them": () => sv("findings", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings", "fnd.view", { chip: "noowner" }), "Open plan": () => sv("findings", "fnd.view", { chip: "poam" }) },
+    srsk: { "Assign owner": () => sv("risks", "rsk.view", { chip: "noowner" }),
+      "Open them": (t) => (/critical/.test(t) ? sv("risks", "rsk.view", { chip: "open", sev: "critical" }) : sv("risks", "rsk.view", { chip: "late" })) },
+    sauth: { "Open gate": (t) => ({ r: /\bCDR\b/.test(t) ? "rec--a-work-gate--cdr" : "rec--a-work-gate--pdr" }), "Open checks": () => ({ r: "checks" }) },
+  };
+  function wire(main, id) {
+    const map = STEPS[id] || {};
+    main.querySelectorAll(".zw-next > *").forEach((li) => {
+      const b = li.querySelector(".ck-btn, .ck-link, a"); if (!b) return;
+      const label = b.textContent.trim(), f = map[label]; if (!f) return;
+      const arg = f(li.textContent.replace(/\s+/g, " ").trim()); if (!arg) return;
+      const n = document.createElement("button"); n.type = "button"; n.className = b.className; n.innerHTML = b.innerHTML;
+      b.replaceWith(n);
+      const a = PA.v3k.a("ov.go", Object.assign({ q: null }, arg)); const t = document.createElement("template"); t.innerHTML = `<i${a}></i>`;
+      [...t.content.firstChild.attributes].forEach((x) => n.setAttribute(x.name, x.value));
+    });
   }
   // Put it above the list: in place of the cards the page had there, before the toolbar (after the tabs where there is none).
   function place(html, ov) {

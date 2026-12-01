@@ -124,3 +124,7 @@
 .v10-pa > .k3-menu-l { inset-inline-end: 0; inset-inline-start: auto; left: auto; min-width: 200px; }
 .v10-pa .k3-menu-i { text-decoration: none; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { #panel .k3-pn > .k3-pn-h, #panel .k3-pn > .k3-pn-h h4 { transition: none; } }
+
+/* ——— A section overview's next steps are working buttons ——— */
+.v10-ov button.ck-btn { font-family: inherit; cursor: pointer; }
+.v10-ov button.ck-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
