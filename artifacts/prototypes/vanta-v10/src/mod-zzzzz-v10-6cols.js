@@ -38,13 +38,13 @@
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
   }
   function hide(t) {
-    const s = stOf(t); [...t.rows].forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > 1) return; [...r.cells].forEach((c, i) => { c.hidden = s.hidden.has(i); }); });
+    const s = stOf(t); [...t.rows].forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > 1) return; [...r.cells].forEach((c, i) => { const h = s.hidden.has(i); if (c.hidden !== h) c.hidden = h; }); });
   }
   function paint(t) {
     const s = stOf(t);
     [...t.tHead.rows[0].cells].forEach((th, i) => {
       const on = s.col === i; th.setAttribute("aria-sort", on ? (s.dir > 0 ? "ascending" : "descending") : "none");
-      const a = th.querySelector(".v10-tha"); if (a) a.innerHTML = on ? (s.dir > 0 ? UP : DOWN) : "";
+      const a = th.querySelector(".v10-tha"), w = on ? (s.dir > 0 ? "up" : "down") : ""; if (a && a.getAttribute("data-s") !== w) { a.setAttribute("data-s", w); a.innerHTML = w === "up" ? UP : w === "down" ? DOWN : ""; }
     });
   }
   const apply = (t) => { order(t); hide(t); paint(t); };

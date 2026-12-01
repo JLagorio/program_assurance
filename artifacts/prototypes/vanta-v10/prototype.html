@@ -57866,7 +57866,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const famsAll = () => { const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; }); const by = {}; ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { const r = by[c.f] || (by[c.f] = [c.f, nm[c.f] || c.f, 0, 0, 0]); r[2]++; r[3]++; if (c.cs === "satisfied") r[4]++; }); return Object.values(by); };
   // ——— Controls ———
   function controls() {
-    const S = PA.SSP.counts, cs = S.controlStatus, n = Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = famsAll(), C = B().ctrl || [];
+    // the live register's counts (they follow tailoring and status changes), else the SSP's as recorded
+    const L = PA.v3 && PA.v3.fact ? PA.v3.fact("controls") : null, S = PA.SSP.counts;
+    const cs = L && L.total ? { satisfied: L.satisfied, partially_satisfied: L.partially_satisfied, other_than_satisfied: L.other_than_satisfied, not_assessed: L.not_assessed, no_evidence: L.no_evidence, no_requirement: L.no_requirement } : S.controlStatus;
+    const n = L && L.total ? L.total : Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = famsAll(), C = B().ctrl || [];
     const short = cs.partially_satisfied + cs.other_than_satisfied;
     const famCard = card("Satisfied by control family", `<div class="zs-fam">${F.slice().sort((a, b) => b[3] - a[3]).slice(0, 8).map(([c, nm, , inb, sat]) => `<div><span>${code(c)} ${esc(nm)}</span><i><b style="width:${pct(sat, inb)}%"></b></i><span class="zm-n">${sat} of ${inb}</span></div>`).join("")}</div><span class="ck-muted">The eight families with the most controls in WS-X90's baseline.</span>`);
     return section({ on: "Controls", crumbs: ["Programs", "WS-X90", "Controls"], title: "Controls",
@@ -58621,13 +58624,13 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
   }
   function hide(t) {
-    const s = stOf(t); [...t.rows].forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > 1) return; [...r.cells].forEach((c, i) => { c.hidden = s.hidden.has(i); }); });
+    const s = stOf(t); [...t.rows].forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > 1) return; [...r.cells].forEach((c, i) => { const h = s.hidden.has(i); if (c.hidden !== h) c.hidden = h; }); });
   }
   function paint(t) {
     const s = stOf(t);
     [...t.tHead.rows[0].cells].forEach((th, i) => {
       const on = s.col === i; th.setAttribute("aria-sort", on ? (s.dir > 0 ? "ascending" : "descending") : "none");
-      const a = th.querySelector(".v10-tha"); if (a) a.innerHTML = on ? (s.dir > 0 ? UP : DOWN) : "";
+      const a = th.querySelector(".v10-tha"), w = on ? (s.dir > 0 ? "up" : "down") : ""; if (a && a.getAttribute("data-s") !== w) { a.setAttribute("data-s", w); a.innerHTML = w === "up" ? UP : w === "down" ? DOWN : ""; }
     });
   }
   const apply = (t) => { order(t); hide(t); paint(t); };
