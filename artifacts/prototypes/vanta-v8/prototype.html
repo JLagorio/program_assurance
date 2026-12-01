@@ -52926,7 +52926,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       ["Assessors", who("D. Okafor", `<span class="ck3-mini">${ic("chat")}</span>`)],
       ["Reviewers", `${who("Ingrid Solberg", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
       ["Labels", `<div class="ck3-tags">${tag("AC · Access Control")}${tag("High baseline")}${tag("Shared")}${tag("Remote access")}</div>`],
-      ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:40%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 5 criteria met</span></div>`],
+      ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
       ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span class="ck-muted">No POA&amp;M item yet</span></div>`],
     ],
     people: ["Priya Raghavan", "D. Okafor", "Ingrid Solberg", "Marcus Ryde", "Victor Amsel"],
@@ -52974,10 +52974,10 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       tabs: [["Overview", null, "bullets"], ["Controls", 560, "shield"], ["Requirements", 654, "list"], ["Evidence", 368, "clip"], ["Findings", 174, "flag"], ["Risks", 40, "alert"], ["Team", 14, "user"]], on: "Overview",
     };
     const box = ready({
-      tone: "cau", icon: "warnc", title: "PDR is not ready to decide", sub: "2 of 5 gate criteria met · due Nov 24, in 7 days",
+      tone: "cau", icon: "warnc", title: "PDR is not ready to decide", sub: "2 of 4 gate criteria met · due Nov 24, in 7 days",
       action: `<span class="ck3-split">${btn("Open the PDR gate", "secondary", null, "sm")}<span class="ck3-split-c">${ic("chev")}</span></span>`,
-      cells: [["Criteria", "3 open", [[2, "pos"], [1, "crit"], [2, "neu"]], true, true], ["Comments", "4 unresolved", [[5, "info"], [4, "cau"]]], ["Sign-offs", "ISSM ✓ · AO —", [[1, "pos"], [1, "stripe"]]]],
-      groups: [["3 open criteria", [["fail", "Critical risks have a response with a date", "A password on its own reaches WS-X90 at the flightline · response due Dec 13", "Open risk"], ["warn", "Controls satisfied, 41% (target 60%)", "230 of 560 · up 6 points since Nov 1", "Open Control status"], ["wait", "Design documents reviewed", "SSP revision 4 is in review with 2 sections left", "Open SSP"]], true], ["2 met criteria", [], false]],
+      cells: [["Criteria", "2 open", [[2, "pos"], [1, "cau"], [1, "neu"]], true, true], ["Comments", "4 unresolved", [[5, "info"], [4, "cau"]]], ["Sign-offs", "ISSM ✓ · AO —", [[1, "pos"], [1, "stripe"]]]],
+      groups: [["2 open criteria", [["warn", "AR.7 Security aspects of system elements, their interactions, and their interfaces are defined", "System Architecture Definition · in progress", "Open criterion"], ["wait", "SR.6 Traceability of the security aspects of system requirements and constraints to stakeholder requirements is established", "System Requirements Definition · not started", "Open criterion"]], true], ["2 met criteria", [], false]],
     });
     const tl = `<div class="ck3-tl">
       ${ev("check", `<b>Ingrid Solberg</b> accepted 12 evidence versions`, "Nov 17")}
@@ -52993,7 +52993,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       secs: [
         ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Ingrid Solberg", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
         ["Labels", `<div class="ck3-tags">${tag("Impact High")}${tag("Increment 2")}${tag("Mission system")}${tag("Customer A")}</div>`],
-        ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:40%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 5 criteria met</span></div>`],
+        ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
         ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 4</span></span></div>`],
       ],
       people: ["R. Calloway", "Joel Barrantes", "Ingrid Solberg", "D. Okafor", "Priya Raghavan", "Marcus Ryde", "Victor Amsel"],
@@ -54267,7 +54267,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
 
   // ——— 6. Evidence register ———
-  const EVI = [["Authorized internal-connection register and switch enforcement state", "Dataset", "REQ-518", "Nov 15", "Priya Raghavan"], ["Destruction certificates for six retired units", "Document", "REQ-435", "Nov 15", "Victor Amsel"], ["Maintenance session teardown verification test report", "Test record", "REQ-386", "Nov 15", "Joel Barrantes"], ["Pinned toolchain record export", "Dataset", "REQ-186", "Nov 15", ""], ["Protected information location map and location-change log", "Document", "REQ-592", "Nov 15", "Priya Raghavan"], ["Time source comparison test report", "Test record", "REQ-248", "Nov 15", "Ingrid Solberg"], ["REQ-127 configuration export, AU-9(3)", "Dataset", "REQ-127", "Nov 14", ""], ["REQ-523 configuration export, SC-7(21)", "Dataset", "REQ-523", "Nov 14", "Ingrid Solberg"]];
+  const EVI = [["Authorized internal-connection register and switch enforcement state", "Dataset", "REQ-518", "Nov 15", "Priya Raghavan"], ["Destruction certificates for six retired units", "Document", "REQ-435", "Nov 15", "Victor Amsel"], ["Maintenance session teardown verification test report", "Test record", "REQ-386", "Nov 15", "Joel Barrantes"], ["Pinned toolchain record export", "Dataset", "REQ-186", "Nov 15", "Joel Barrantes"], ["Protected information location map and location-change log", "Document", "REQ-592", "Nov 15", "Priya Raghavan"], ["Time source comparison test report", "Test record", "REQ-248", "Nov 15", "Ingrid Solberg"], ["REQ-127 configuration export, AU-9(3)", "Dataset", "REQ-127", "Nov 14", ""], ["REQ-523 configuration export, SC-7(21)", "Dataset", "REQ-523", "Nov 14", "Ingrid Solberg"]];
   function evidence() {
     const t = two()
       ? table([{ t: "Evidence" }, { t: "Last version", w: "130px" }, { t: "Owner", w: "200px" }], EVI.map(([t0, k, r, d, o]) => [t2(esc(t0), `${esc(k)} · ${esc(r)}`), esc(d), who(o)]), { foot: pager(1, 25, 368) })
@@ -54304,7 +54304,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       ${tabs(withTalkTab([["Overview"], ["Evidence", 1], ["Risks", 0]]), "Overview")}
       ${cols(`<div class="ck-stack">
           ${card("What the assessor found", `<p class="dir-prose">AC-17(04)(a)[03] is not met: a privileged command from the ground data link was admitted outside a scheduled maintenance window during the November 14 test.</p>`)}
-          ${card("Objectives", table([{ t: "Objective", w: "200px" }, { t: "Determination" }], [[code("AC-17(04)(a)[01]"), status("Satisfied")], [code("AC-17(04)(a)[02]"), status("Satisfied")], [code("AC-17(04)(a)[03]"), status("Other than satisfied")], [code("AC-17(04)(b)[01]"), status("Satisfied")], [code("AC-17(04)(b)[02]"), status("Satisfied")]]), count(5))}
+          ${card("Objectives", table([{ t: "Objective", w: "200px" }, { t: "Determination" }], [[code("AC-17(04)(a)[01]"), status("Satisfied")], [code("AC-17(04)(a)[02]"), status("Satisfied")], [code("AC-17(04)(a)[03]"), status("Other than satisfied")], [code("AC-17(04)(a)[04]"), status("Satisfied")], [code("AC-17(04)(b)"), status("Satisfied")]]), count(5))}
           ${card("Remediation", `<div class="dir-empty"><b>No remediation item</b>${btn("Create remediation item", "secondary", "plus", "sm")}</div>`)}
           ${card("Risks", `<div class="dir-empty"><b>No risk recorded</b>${btn("Create risk", "secondary", "plus", "sm")}</div>`)}
         </div>`, "Finding details", [["Determination", status("Partially satisfied")], ["Control", link("AC-17(4)")], ["Results", status("Draft")], ["Campaign", link("Expanded control set assessment")], ["Assessor", who("D. Okafor")], ["Judged", "Nov 14"]])}`;

@@ -147,7 +147,7 @@
       ["Assessors", who("D. Okafor", `<span class="ck3-mini">${ic("chat")}</span>`)],
       ["Reviewers", `${who("Ingrid Solberg", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
       ["Labels", `<div class="ck3-tags">${tag("AC · Access Control")}${tag("High baseline")}${tag("Shared")}${tag("Remote access")}</div>`],
-      ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:40%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 5 criteria met</span></div>`],
+      ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
       ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span class="ck-muted">No POA&amp;M item yet</span></div>`],
     ],
     people: ["Priya Raghavan", "D. Okafor", "Ingrid Solberg", "Marcus Ryde", "Victor Amsel"],
@@ -195,10 +195,10 @@
       tabs: [["Overview", null, "bullets"], ["Controls", 560, "shield"], ["Requirements", 654, "list"], ["Evidence", 368, "clip"], ["Findings", 174, "flag"], ["Risks", 40, "alert"], ["Team", 14, "user"]], on: "Overview",
     };
     const box = ready({
-      tone: "cau", icon: "warnc", title: "PDR is not ready to decide", sub: "2 of 5 gate criteria met · due Nov 24, in 7 days",
+      tone: "cau", icon: "warnc", title: "PDR is not ready to decide", sub: "2 of 4 gate criteria met · due Nov 24, in 7 days",
       action: `<span class="ck3-split">${btn("Open the PDR gate", "secondary", null, "sm")}<span class="ck3-split-c">${ic("chev")}</span></span>`,
-      cells: [["Criteria", "3 open", [[2, "pos"], [1, "crit"], [2, "neu"]], true, true], ["Comments", "4 unresolved", [[5, "info"], [4, "cau"]]], ["Sign-offs", "ISSM ✓ · AO —", [[1, "pos"], [1, "stripe"]]]],
-      groups: [["3 open criteria", [["fail", "Critical risks have a response with a date", "A password on its own reaches WS-X90 at the flightline · response due Dec 13", "Open risk"], ["warn", "Controls satisfied, 41% (target 60%)", "230 of 560 · up 6 points since Nov 1", "Open Control status"], ["wait", "Design documents reviewed", "SSP revision 4 is in review with 2 sections left", "Open SSP"]], true], ["2 met criteria", [], false]],
+      cells: [["Criteria", "2 open", [[2, "pos"], [1, "cau"], [1, "neu"]], true, true], ["Comments", "4 unresolved", [[5, "info"], [4, "cau"]]], ["Sign-offs", "ISSM ✓ · AO —", [[1, "pos"], [1, "stripe"]]]],
+      groups: [["2 open criteria", [["warn", "AR.7 Security aspects of system elements, their interactions, and their interfaces are defined", "System Architecture Definition · in progress", "Open criterion"], ["wait", "SR.6 Traceability of the security aspects of system requirements and constraints to stakeholder requirements is established", "System Requirements Definition · not started", "Open criterion"]], true], ["2 met criteria", [], false]],
     });
     const tl = `<div class="ck3-tl">
       ${ev("check", `<b>Ingrid Solberg</b> accepted 12 evidence versions`, "Nov 17")}
@@ -214,7 +214,7 @@
       secs: [
         ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Ingrid Solberg", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
         ["Labels", `<div class="ck3-tags">${tag("Impact High")}${tag("Increment 2")}${tag("Mission system")}${tag("Customer A")}</div>`],
-        ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:40%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 5 criteria met</span></div>`],
+        ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
         ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 4</span></span></div>`],
       ],
       people: ["R. Calloway", "Joel Barrantes", "Ingrid Solberg", "D. Okafor", "Priya Raghavan", "Marcus Ryde", "Victor Amsel"],
