@@ -34,10 +34,13 @@
       return Object.assign({}, r, { title: f.title, sev: f.sev, due, owner: f.owner || "", late: !!E3.CHIPF.late(f), left, from: r.from || (f.control ? [[f.control]] : []) }); }) : A.ISS;
     const months = {}; I.forEach((i) => { const m = iso(i.due).slice(0, 7); months[m] = (months[m] || 0) + 1; });
     const ms = Object.keys(months).sort().map((m) => [`${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`, months[m], m]);
+    // a plan's milestones as the working plan holds them (one reached or added in the app), each keeping its recorded fields
+    const live = E3 && E3.msOf && PA.v3 && PA.v3.wsx(), msNow = (p) => (live ? E3.msOf(p).map((m, i) => Object.assign({ seq: i + 1 }, (p.ms || []).find((x) => String(x.seq) === m.key) || {}, { title: m.title, status: m.status })) : p.ms);
+    const POAM = A.POAM.map((p) => Object.assign({}, p, { ms: msNow(p) }));
     const req = I.find((x) => x.title === "Unmet requirement REQ-100");
-    const plan = req ? A.POAM.find((p) => p.title === req.poam) : null;
-    return { A, I, R: A.RISKS, P: A.POAM, sev: by(I, "sev", SEVS), rsev: by(A.RISKS, "sev", SEVS), pst: by(A.POAM, "status", PST), late: I.filter((x) => x.late).length,
-      noOwner: I.filter((x) => !x.owner).length, ms, plan, msAll: A.POAM.reduce((n, p) => n + p.ms.length, 0), msDone: A.POAM.reduce((n, p) => n + p.ms.filter((m) => m.status === "completed").length, 0) };
+    const plan = req ? POAM.find((p) => p.title === req.poam) : null;
+    return { A, I, R: A.RISKS, P: POAM, sev: by(I, "sev", SEVS), rsev: by(A.RISKS, "sev", SEVS), pst: by(A.POAM, "status", PST), late: I.filter((x) => x.late).length,
+      noOwner: I.filter((x) => !x.owner).length, ms, plan, msAll: POAM.reduce((n, p) => n + p.ms.length, 0), msDone: POAM.reduce((n, p) => n + p.ms.filter((m) => m.status === "completed").length, 0) };
   };
 
   // ——— Charts and numbers ———

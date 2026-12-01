@@ -20,7 +20,7 @@
 .ck-app.dir .zm-c-st-other_than_satisfied, .ck-app.dir .zm-c-im-not_implemented, .ck-app.dir .zm-c-e-needs_revision, .ck-app.dir .zm-c-d-needs_revision, .ck-app.dir .zm-c-c-overdue { background: var(--zs-bad); }
 .ck-app.dir .zm-c-st-not_assessed, .ck-app.dir .zm-c-im-planned, .ck-app.dir .zm-c-e-pending, .ck-app.dir .zm-c-d-pending { background: var(--zs-wait); }
 .ck-app.dir .zm-c-st-no_evidence { background: var(--zs-dim); }
-.ck-app.dir .zm-c-st-no_requirement, .ck-app.dir .zm-c-none, .ck-app.dir .zm-c-d-none, .ck-app.dir .zm-c-n-0 { background: var(--zs-none); }
+.ck-app.dir .zm-c-st-no_requirement, .ck-app.dir .zm-c-none, .ck-app.dir .zm-c-d-none, .ck-app.dir .zm-c-d-draft, .ck-app.dir .zm-c-n-0 { background: var(--zs-none); }
 .ck-app.dir .zm-c-n-1, .ck-app.dir .zm-c-s-hardware, .ck-app.dir .zm-c-k-testrecord { background: var(--cnvs-base-palette-blue-600); }
 .ck-app.dir .zm-c-n-2, .ck-app.dir .zm-c-s-subsystem, .ck-app.dir .zm-c-k-document { background: var(--cnvs-base-palette-teal-500, #1a9e8f); }
 .ck-app.dir .zm-c-n-3, .ck-app.dir .zm-c-s-software, .ck-app.dir .zm-c-k-dataset { background: var(--cnvs-base-palette-purple-500, #7d58c6); }
@@ -30,7 +30,7 @@
 .ck-app.dir .zm-s-st-other_than_satisfied, .ck-app.dir .zm-s-im-not_implemented, .ck-app.dir .zm-s-e-needs_revision, .ck-app.dir .zm-s-d-needs_revision, .ck-app.dir .zm-s-c-overdue { stroke: var(--zs-bad); }
 .ck-app.dir .zm-s-st-not_assessed, .ck-app.dir .zm-s-im-planned, .ck-app.dir .zm-s-e-pending, .ck-app.dir .zm-s-d-pending { stroke: var(--zs-wait); }
 .ck-app.dir .zm-s-st-no_evidence { stroke: var(--zs-dim); }
-.ck-app.dir .zm-s-st-no_requirement, .ck-app.dir .zm-s-none, .ck-app.dir .zm-s-d-none, .ck-app.dir .zm-s-n-0 { stroke: var(--zs-none); }
+.ck-app.dir .zm-s-st-no_requirement, .ck-app.dir .zm-s-none, .ck-app.dir .zm-s-d-none, .ck-app.dir .zm-s-d-draft, .ck-app.dir .zm-s-n-0 { stroke: var(--zs-none); }
 .ck-app.dir .zm-s-n-1, .ck-app.dir .zm-s-s-hardware, .ck-app.dir .zm-s-k-testrecord { stroke: var(--cnvs-base-palette-blue-600); }
 .ck-app.dir .zm-s-n-2, .ck-app.dir .zm-s-s-subsystem, .ck-app.dir .zm-s-k-document { stroke: var(--cnvs-base-palette-teal-500, #1a9e8f); }
 .ck-app.dir .zm-s-n-3, .ck-app.dir .zm-s-s-software, .ck-app.dir .zm-s-k-dataset { stroke: var(--cnvs-base-palette-purple-500, #7d58c6); }

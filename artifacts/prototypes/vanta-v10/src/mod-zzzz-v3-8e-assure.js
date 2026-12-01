@@ -407,7 +407,7 @@
 
   // The rest of the module (assessments, risks, authorization, folding) registers below; these are filled in there.
   let assessmentById = () => null, respWord = () => "";
-  PA.v3e = { findings, findingById, planOfFinding, riskOfFinding, findingsOf, findingsOn, risksOfCtl, findingsPage, filtered, CHIPF, isOpen, regs, get, set, mapSet, riskList, poamList, hooks: (o) => { if (o.assessmentById) assessmentById = o.assessmentById; if (o.respWord) respWord = o.respWord; },
+  PA.v3e = { findings, findingById, planOfFinding, msOf, riskOfFinding, findingsOf, findingsOn, risksOfCtl, findingsPage, filtered, CHIPF, isOpen, regs, get, set, mapSet, riskList, poamList, hooks: (o) => { if (o.assessmentById) assessmentById = o.assessmentById; if (o.respWord) respWord = o.respWord; },
     u: { nameT, recGo, ctlRoute, ctlRow, compRow, clip, stepBtn, stepLine, sevCell, planCell, md, mdy, iso, days, addDays, plural, mu, NONE, parse, txt, uniq, cur, safe, memo, stat, old, off, people, ownerOpts, sevPill, detPill, SEVW, SEVN, DETW, SHORT, ctlTitle, inBaseline, compName, compLink, compsOfCtl, ctlOpen, findingRow, FCOLS, FCOLS_ALL, RCOLS, ownCell, sevCol, stateWord, sortF, riskRow, riskForm, createRisk, pager, view, setView, matchQ, publicFinding, asmName, whereOf, hasPlan, ownPlan, RESP, LEVELS, SEVOF, nextId, PER, TODAY, ME, LEAD, ASSESSOR, AO, ISSO, ISSM } };
 
   V3.S(/^findings(-(vulns|assets|assessment|deactivated|history))?$/, (orig, route) => findingsPage(/-(vulns|assessment)$/.test(route) ? route : "findings"));

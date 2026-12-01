@@ -127,16 +127,19 @@
 
   // ——— Documents ———
   function documents() {
-    const P = B().pol || [], X2 = B().polEx || [], n = P.length;
+    // a policy written in the working register (V3's doc.made) joins as a draft, or in review once submitted
+    const K3 = PA.v3k, mine = K3 && K3.get && PA.v3.wsx && PA.v3.wsx() ? (K3.get("doc.made", []) || []).filter((d) => d.kind === "policy") : [];
+    const P = mine.map((d) => ["", d.title, "", "", d.title, d.state === "review" ? "pending" : "draft", "", "", "", d.by || ""]).concat(B().pol || []), X2 = B().polEx || [], n = P.length;
+    const PL = POLS.slice(0, 3).concat(cnt(P, (p) => p[5] === "draft") ? [["draft", "Draft"]] : [], POLS.slice(3));
     const st = (p) => p[5] || "", ok = cnt(P, (p) => st(p) === "accepted"), back = cnt(P, (p) => st(p) === "needs_revision"), none = cnt(P, (p) => !st(p));
     const plans = card("Plans", `<div class="zs-plans">${X2.map(([c, nm, , s, ver, , nextRev]) => `<div>${code(c)}<span>${esc(nm)}</span>${EX}<span class="ck-sp"></span>${status(word(POLS, s))}<span class="ck-muted">${esc(ver)} · review ${esc(dd(nextRev))}</span></div>`).join("")}</div>`);
     return section({ on: "Documents", crumbs: ["Programs", "WS-X90", "Documents"], title: "Policies and plans", action: btn("Add document", "primary", "plus", "sm"),
-      stats: [[n, "Policies", "one a control family", "doc"], [ok, "Approved", `of ${n}`, "check", n], [back, "Sent back", "for a new revision", "alert", n], [none, "No document", `of ${n} policies`, "info", n]],
+      stats: [[n, "Policies", mine.length ? `one a control family, ${mine.length} written here` : "one a control family", "doc"], [ok, "Approved", `of ${n}`, "check", n], [back, "Sent back", "for a new revision", "alert", n], [none, "No document", `of ${n} policies`, "info", n]],
       steps: [["alert", `${back} policies were sent back for a new revision`, "Open them"], ["doc", `${none} policies have no document recorded`, "Add document"], ["bell", `${cnt(P, (p) => String(p[8] || "").startsWith("2027-03"))} policies are due for review in March 2027`, "View them"]],
-      widgets: [Z.split(pk("cbreak", "bars"), "Policies by approval", split3(POLS, P, st, "d-"), "policies"), Z.due(pk("cdue", "cols"), months(P, (p) => p[8]), "Policies due for review by month"), plans],
+      widgets: [Z.split(pk("cbreak", "bars"), "Policies by approval", split3(PL, P, st, "d-"), "policies"), Z.due(pk("cdue", "cols"), months(P, (p) => p[8]), "Policies due for review by month"), plans],
       listTitle: "Policies", listN: n, shown: 8,
       list: rows([{ t: "Control", w: "90px" }, { t: "Policy" }, { t: "Version", w: "120px" }, { t: "Approval", w: "150px" }, { t: "Next review", w: "120px" }, { t: "Owner", w: "170px" }],
-        P.slice(0, 8).map((p) => [code(p[0]), link(p[4] || p[1]), p[6] ? esc(p[6]) : muted("Not recorded"), status(word(POLS, st(p))), p[8] ? esc(dd(p[8])) : muted("Not recorded"), p[9] ? avatar(p[9]) : muted("Not recorded")])) });
+        P.slice(0, 8).map((p) => [p[0] ? code(p[0]) : muted("None"), link(p[4] || p[1]), p[6] ? esc(p[6]) : muted("Not recorded"), status(word(PL, st(p))), p[8] ? esc(dd(p[8])) : muted("Not recorded"), p[9] ? avatar(p[9]) : muted("Not recorded")])) });
   }
 
   // ——— Assessments ———

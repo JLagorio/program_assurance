@@ -10877,7 +10877,7 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .ck-app.dir .zm-c-st-other_than_satisfied, .ck-app.dir .zm-c-im-not_implemented, .ck-app.dir .zm-c-e-needs_revision, .ck-app.dir .zm-c-d-needs_revision, .ck-app.dir .zm-c-c-overdue { background: var(--zs-bad); }
 .ck-app.dir .zm-c-st-not_assessed, .ck-app.dir .zm-c-im-planned, .ck-app.dir .zm-c-e-pending, .ck-app.dir .zm-c-d-pending { background: var(--zs-wait); }
 .ck-app.dir .zm-c-st-no_evidence { background: var(--zs-dim); }
-.ck-app.dir .zm-c-st-no_requirement, .ck-app.dir .zm-c-none, .ck-app.dir .zm-c-d-none, .ck-app.dir .zm-c-n-0 { background: var(--zs-none); }
+.ck-app.dir .zm-c-st-no_requirement, .ck-app.dir .zm-c-none, .ck-app.dir .zm-c-d-none, .ck-app.dir .zm-c-d-draft, .ck-app.dir .zm-c-n-0 { background: var(--zs-none); }
 .ck-app.dir .zm-c-n-1, .ck-app.dir .zm-c-s-hardware, .ck-app.dir .zm-c-k-testrecord { background: var(--cnvs-base-palette-blue-600); }
 .ck-app.dir .zm-c-n-2, .ck-app.dir .zm-c-s-subsystem, .ck-app.dir .zm-c-k-document { background: var(--cnvs-base-palette-teal-500, #1a9e8f); }
 .ck-app.dir .zm-c-n-3, .ck-app.dir .zm-c-s-software, .ck-app.dir .zm-c-k-dataset { background: var(--cnvs-base-palette-purple-500, #7d58c6); }
@@ -10887,7 +10887,7 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .ck-app.dir .zm-s-st-other_than_satisfied, .ck-app.dir .zm-s-im-not_implemented, .ck-app.dir .zm-s-e-needs_revision, .ck-app.dir .zm-s-d-needs_revision, .ck-app.dir .zm-s-c-overdue { stroke: var(--zs-bad); }
 .ck-app.dir .zm-s-st-not_assessed, .ck-app.dir .zm-s-im-planned, .ck-app.dir .zm-s-e-pending, .ck-app.dir .zm-s-d-pending { stroke: var(--zs-wait); }
 .ck-app.dir .zm-s-st-no_evidence { stroke: var(--zs-dim); }
-.ck-app.dir .zm-s-st-no_requirement, .ck-app.dir .zm-s-none, .ck-app.dir .zm-s-d-none, .ck-app.dir .zm-s-n-0 { stroke: var(--zs-none); }
+.ck-app.dir .zm-s-st-no_requirement, .ck-app.dir .zm-s-none, .ck-app.dir .zm-s-d-none, .ck-app.dir .zm-s-d-draft, .ck-app.dir .zm-s-n-0 { stroke: var(--zs-none); }
 .ck-app.dir .zm-s-n-1, .ck-app.dir .zm-s-s-hardware, .ck-app.dir .zm-s-k-testrecord { stroke: var(--cnvs-base-palette-blue-600); }
 .ck-app.dir .zm-s-n-2, .ck-app.dir .zm-s-s-subsystem, .ck-app.dir .zm-s-k-document { stroke: var(--cnvs-base-palette-teal-500, #1a9e8f); }
 .ck-app.dir .zm-s-n-3, .ck-app.dir .zm-s-s-software, .ck-app.dir .zm-s-k-dataset { stroke: var(--cnvs-base-palette-purple-500, #7d58c6); }
@@ -43910,7 +43910,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
 
   // The rest of the module (assessments, risks, authorization, folding) registers below; these are filled in there.
   let assessmentById = () => null, respWord = () => "";
-  PA.v3e = { findings, findingById, planOfFinding, riskOfFinding, findingsOf, findingsOn, risksOfCtl, findingsPage, filtered, CHIPF, isOpen, regs, get, set, mapSet, riskList, poamList, hooks: (o) => { if (o.assessmentById) assessmentById = o.assessmentById; if (o.respWord) respWord = o.respWord; },
+  PA.v3e = { findings, findingById, planOfFinding, msOf, riskOfFinding, findingsOf, findingsOn, risksOfCtl, findingsPage, filtered, CHIPF, isOpen, regs, get, set, mapSet, riskList, poamList, hooks: (o) => { if (o.assessmentById) assessmentById = o.assessmentById; if (o.respWord) respWord = o.respWord; },
     u: { nameT, recGo, ctlRoute, ctlRow, compRow, clip, stepBtn, stepLine, sevCell, planCell, md, mdy, iso, days, addDays, plural, mu, NONE, parse, txt, uniq, cur, safe, memo, stat, old, off, people, ownerOpts, sevPill, detPill, SEVW, SEVN, DETW, SHORT, ctlTitle, inBaseline, compName, compLink, compsOfCtl, ctlOpen, findingRow, FCOLS, FCOLS_ALL, RCOLS, ownCell, sevCol, stateWord, sortF, riskRow, riskForm, createRisk, pager, view, setView, matchQ, publicFinding, asmName, whereOf, hasPlan, ownPlan, RESP, LEVELS, SEVOF, nextId, PER, TODAY, ME, LEAD, ASSESSOR, AO, ISSO, ISSM } };
 
   V3.S(/^findings(-(vulns|assets|assessment|deactivated|history))?$/, (orig, route) => findingsPage(/-(vulns|assessment)$/.test(route) ? route : "findings"));
@@ -57135,10 +57135,13 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       return Object.assign({}, r, { title: f.title, sev: f.sev, due, owner: f.owner || "", late: !!E3.CHIPF.late(f), left, from: r.from || (f.control ? [[f.control]] : []) }); }) : A.ISS;
     const months = {}; I.forEach((i) => { const m = iso(i.due).slice(0, 7); months[m] = (months[m] || 0) + 1; });
     const ms = Object.keys(months).sort().map((m) => [`${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`, months[m], m]);
+    // a plan's milestones as the working plan holds them (one reached or added in the app), each keeping its recorded fields
+    const live = E3 && E3.msOf && PA.v3 && PA.v3.wsx(), msNow = (p) => (live ? E3.msOf(p).map((m, i) => Object.assign({ seq: i + 1 }, (p.ms || []).find((x) => String(x.seq) === m.key) || {}, { title: m.title, status: m.status })) : p.ms);
+    const POAM = A.POAM.map((p) => Object.assign({}, p, { ms: msNow(p) }));
     const req = I.find((x) => x.title === "Unmet requirement REQ-100");
-    const plan = req ? A.POAM.find((p) => p.title === req.poam) : null;
-    return { A, I, R: A.RISKS, P: A.POAM, sev: by(I, "sev", SEVS), rsev: by(A.RISKS, "sev", SEVS), pst: by(A.POAM, "status", PST), late: I.filter((x) => x.late).length,
-      noOwner: I.filter((x) => !x.owner).length, ms, plan, msAll: A.POAM.reduce((n, p) => n + p.ms.length, 0), msDone: A.POAM.reduce((n, p) => n + p.ms.filter((m) => m.status === "completed").length, 0) };
+    const plan = req ? POAM.find((p) => p.title === req.poam) : null;
+    return { A, I, R: A.RISKS, P: POAM, sev: by(I, "sev", SEVS), rsev: by(A.RISKS, "sev", SEVS), pst: by(A.POAM, "status", PST), late: I.filter((x) => x.late).length,
+      noOwner: I.filter((x) => !x.owner).length, ms, plan, msAll: POAM.reduce((n, p) => n + p.ms.length, 0), msDone: POAM.reduce((n, p) => n + p.ms.filter((m) => m.status === "completed").length, 0) };
   };
 
   // ——— Charts and numbers ———
@@ -57448,16 +57451,19 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ——— Documents ———
   function documents() {
-    const P = B().pol || [], X2 = B().polEx || [], n = P.length;
+    // a policy written in the working register (V3's doc.made) joins as a draft, or in review once submitted
+    const K3 = PA.v3k, mine = K3 && K3.get && PA.v3.wsx && PA.v3.wsx() ? (K3.get("doc.made", []) || []).filter((d) => d.kind === "policy") : [];
+    const P = mine.map((d) => ["", d.title, "", "", d.title, d.state === "review" ? "pending" : "draft", "", "", "", d.by || ""]).concat(B().pol || []), X2 = B().polEx || [], n = P.length;
+    const PL = POLS.slice(0, 3).concat(cnt(P, (p) => p[5] === "draft") ? [["draft", "Draft"]] : [], POLS.slice(3));
     const st = (p) => p[5] || "", ok = cnt(P, (p) => st(p) === "accepted"), back = cnt(P, (p) => st(p) === "needs_revision"), none = cnt(P, (p) => !st(p));
     const plans = card("Plans", `<div class="zs-plans">${X2.map(([c, nm, , s, ver, , nextRev]) => `<div>${code(c)}<span>${esc(nm)}</span>${EX}<span class="ck-sp"></span>${status(word(POLS, s))}<span class="ck-muted">${esc(ver)} · review ${esc(dd(nextRev))}</span></div>`).join("")}</div>`);
     return section({ on: "Documents", crumbs: ["Programs", "WS-X90", "Documents"], title: "Policies and plans", action: btn("Add document", "primary", "plus", "sm"),
-      stats: [[n, "Policies", "one a control family", "doc"], [ok, "Approved", `of ${n}`, "check", n], [back, "Sent back", "for a new revision", "alert", n], [none, "No document", `of ${n} policies`, "info", n]],
+      stats: [[n, "Policies", mine.length ? `one a control family, ${mine.length} written here` : "one a control family", "doc"], [ok, "Approved", `of ${n}`, "check", n], [back, "Sent back", "for a new revision", "alert", n], [none, "No document", `of ${n} policies`, "info", n]],
       steps: [["alert", `${back} policies were sent back for a new revision`, "Open them"], ["doc", `${none} policies have no document recorded`, "Add document"], ["bell", `${cnt(P, (p) => String(p[8] || "").startsWith("2027-03"))} policies are due for review in March 2027`, "View them"]],
-      widgets: [Z.split(pk("cbreak", "bars"), "Policies by approval", split3(POLS, P, st, "d-"), "policies"), Z.due(pk("cdue", "cols"), months(P, (p) => p[8]), "Policies due for review by month"), plans],
+      widgets: [Z.split(pk("cbreak", "bars"), "Policies by approval", split3(PL, P, st, "d-"), "policies"), Z.due(pk("cdue", "cols"), months(P, (p) => p[8]), "Policies due for review by month"), plans],
       listTitle: "Policies", listN: n, shown: 8,
       list: rows([{ t: "Control", w: "90px" }, { t: "Policy" }, { t: "Version", w: "120px" }, { t: "Approval", w: "150px" }, { t: "Next review", w: "120px" }, { t: "Owner", w: "170px" }],
-        P.slice(0, 8).map((p) => [code(p[0]), link(p[4] || p[1]), p[6] ? esc(p[6]) : muted("Not recorded"), status(word(POLS, st(p))), p[8] ? esc(dd(p[8])) : muted("Not recorded"), p[9] ? avatar(p[9]) : muted("Not recorded")])) });
+        P.slice(0, 8).map((p) => [p[0] ? code(p[0]) : muted("None"), link(p[4] || p[1]), p[6] ? esc(p[6]) : muted("Not recorded"), status(word(PL, st(p))), p[8] ? esc(dd(p[8])) : muted("Not recorded"), p[9] ? avatar(p[9]) : muted("Not recorded")])) });
   }
 
   // ——— Assessments ———
