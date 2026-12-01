@@ -158,9 +158,10 @@
   function risks() {
     // a reassessment made in the working register (V3's rassess) stands over the recorded likelihood, impact and severity
     const E3 = PA.v3e, ra = E3 && E3.get ? E3.get("rassess", {}) || {} : {}, SO = E3 && E3.u && E3.u.SEVOF;
-    const R = PA.riskLookup.all().RISKS.map((r) => { const o = ra[r.id]; if (!o || !(o.lik || o.imp)) return r; const lik = o.lik || r.lik, imp = o.imp || r.imp; return Object.assign({}, r, { lik, imp, sev: SO ? SO(lik, imp) : r.sev }); }), n = R.length;
+    const R = E3 && E3.risksNow && PA.v3.wsx() ? E3.risksNow() : PA.riskLookup.all().RISKS.map((r) => { const o = ra[r.id]; if (!o || !(o.lik || o.imp)) return r; const lik = o.lik || r.lik, imp = o.imp || r.imp; return Object.assign({}, r, { lik, imp, sev: SO ? SO(lik, imp) : r.sev }); }), n = R.length;
+    const isLate = E3 && E3.riskLate && E3.risksNow && PA.v3.wsx() ? E3.riskLate : (r) => r.due && Z.iso(r.due) < TODAY;
     const rsev = Z.SEVS.map(([k, l]) => [l, cnt(R, (r) => r.sev === k), k]);
-    const ch = cnt(R, (r) => r.sev === "critical" || r.sev === "high"), past = cnt(R, (r) => r.due && Z.iso(r.due) < TODAY), soon = cnt(R, (r) => r.due && Z.iso(r.due) >= TODAY && Z.iso(r.due) <= "2026-12-17");
+    const ch = cnt(R, (r) => r.sev === "critical" || r.sev === "high"), past = cnt(R, isLate), soon = cnt(R, (r) => r.due && Z.iso(r.due) >= TODAY && Z.iso(r.due) <= "2026-12-17");
     const tc = {}; R.forEach((r) => (r.tech || []).forEach(([id, nm]) => { tc[id] = tc[id] || [id, nm, 0]; tc[id][2]++; }));
     const tops = Object.values(tc).sort((a, b) => b[2] - a[2]).slice(0, 6);
     const techCard = card("ATT&CK techniques the risks name most", `<div class="zs-fam zs-tech">${tops.map(([id, nm, c]) => `<div><span>${code(id)} ${esc(nm)}</span><i><b style="width:${pct(c, tops[0][2])}%"></b></i><span class="zm-n">${c}</span></div>`).join("")}</div>`);

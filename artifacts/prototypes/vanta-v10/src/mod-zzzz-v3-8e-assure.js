@@ -753,6 +753,8 @@
   const findingsOfRisk = (id) => memo("rf:" + id, () => E.findings().filter((f) => { const r = E.riskOfFinding(f); return r && r.id === id && E.isOpen(f); }));
   const late = (r) => !!r.due && r.due < TODAY && !(r.acc && r.acc.state === "accepted");
   const CHIPR = { open: () => true, noowner: (r) => !r.owner, late, accept: (r) => !!r.acc && r.acc.state === "requested" };
+  // the register as it stands (reassessed, accepted, re-dated) and its overdue rule, for overviews drawn over it
+  Object.assign(PA.v3e || {}, { risksNow: () => risks(), riskLate: late });
   // ATT&CK techniques: v2's Threats page holds them (a closure of its module); the risks that name each are counted here.
   const techs = () => stat("techs", () => [...parse(S["threats"] ? U.old("threats") : "").querySelectorAll('tbody tr[data-panel="v7a-att"]')].map((tr) => { const c = [...tr.children]; return { code: tr.getAttribute("data-id"), name: txt(c[0].querySelector(".v7a-b")) || txt(c[0]).replace(tr.getAttribute("data-id"), ""), matrix: txt(c[1]), tactics: txt(c[2]), counter: txt(c[4]) }; })) || [];
   const techName = (code) => { const t = techs().find((x) => x.code === code); if (t) return t.name; for (const r of risks()) { const y = r.tech.find((x) => x[0] === code); if (y) return y[1]; } return ""; };

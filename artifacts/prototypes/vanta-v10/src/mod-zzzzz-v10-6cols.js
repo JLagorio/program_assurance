@@ -10,10 +10,17 @@
     FLT = ic('<path d="M2.5 3.5h11L9.5 8.5v4l-3 1.5v-5.5z"/>'), HIDE = ic('<path d="M2 8s2.5-4.5 6-4.5S14 8 14 8s-2.5 4.5-6 4.5S2 8 2 8z"/><path d="M3 13L13 3"/>'),
     SHOW = ic('<path d="M2 8s2.5-4.5 6-4.5S14 8 14 8s-2.5 4.5-6 4.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.8"/>'),
     DOTS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>';
-  const ST = new Map(); // register key → { col, dir, hidden: Set }
+  const ST = new Map(); // register key → { name, dir, hidN: Set of headings }; kept by heading, so a column that comes and goes
+  // (Evidence's Renew by, drawn once a renewal date is set) never moves a sort or a hidden column onto its neighbour
   const keyOf = (t) => location.hash.replace(/[?].*$/, "") + "|" + (t.getAttribute("aria-label") || [...t.tHead.rows[0].cells].map((c) => c.textContent).join("/"));
-  const stOf = (t) => { const k = keyOf(t); if (!ST.has(k)) ST.set(k, { col: -1, dir: 1, hidden: new Set() }); return ST.get(k); };
   const label = (th) => (th.querySelector(".v10-thl") || th).textContent.trim();
+  const heads = (t) => [...t.tHead.rows[0].cells].map(label);
+  // the state with today's indexes: col and hidden are where its headings stand in this drawing
+  const stOf = (t) => {
+    const k = keyOf(t); if (!ST.has(k)) ST.set(k, { name: "", dir: 1, hidN: new Set() }); const s = ST.get(k), hs = heads(t);
+    s.col = s.name ? hs.indexOf(s.name) : -1; s.hidden = new Set([...s.hidN].map((n) => hs.indexOf(n)).filter((i) => i >= 0)); return s;
+  };
+  const sortBy = (t, s, i, dir) => { s.name = i < 0 ? "" : heads(t)[i]; s.col = i; if (dir) s.dir = dir; };
   // a cell that pairs a value with a mark (a plan's day beside its milestone ring) sorts by the value alone
   const val = (tr, i) => { const c = tr.cells[i]; if (!c) return ""; const k = c.querySelector(".k3e-plan > .num"); return (k || c).textContent.replace(/\s+/g, " ").trim(); };
   // a day as the prototype prints it ("Dec 13" or "Dec 13, 2026"); a day with no year is in the prototype's year around today (Dec 1, 2026)
@@ -69,8 +76,8 @@
     list.addEventListener("click", (e) => {
       const b = e.target.closest(".v10-ddi"); if (!b) return; const a = b.getAttribute("data-act");
       close(a !== "filter" && a !== "hide");
-      if (a === "asc" || a === "desc") { s.col = i; s.dir = a === "asc" ? 1 : -1; } else if (a === "clear") s.col = -1;
-      else if (a === "hide") { s.hidden.add(i); if (s.col === i) s.col = -1; } else if (a === "show") s.hidden.clear();
+      if (a === "asc" || a === "desc") sortBy(t, s, i, a === "asc" ? 1 : -1); else if (a === "clear") sortBy(t, s, -1);
+      else if (a === "hide") { s.hidN.add(heads(t)[i]); if (s.col === i) sortBy(t, s, -1); } else if (a === "show") s.hidN.clear();
       else if (a === "filter" && f) { const dd = f.nextElementSibling; if (dd && dd.classList.contains("v10-dd")) dd.click(); else f.focus(); return; }
       apply(t); if (a === "hide") { const v = [...t.tHead.rows[0].cells].find((c) => !c.hidden && c.querySelector(".v10-thm")); if (v) v.querySelector(".v10-thm").focus(); }
     });
@@ -87,7 +94,7 @@
         if (th.hasAttribute("data-v10c") || !th.textContent.trim()) return; th.setAttribute("data-v10c", "");
         const name = th.textContent.trim(); th.classList.add("v10-th");
         th.innerHTML = `<span class="v10-thw"><button type="button" class="v10-ths" title="Sort by ${esc(name.toLowerCase())}"><span class="v10-thl">${th.innerHTML}</span><span class="v10-tha" aria-hidden="true"></span></button><button type="button" class="v10-thm" aria-haspopup="menu" aria-expanded="false" aria-label="Column options for ${esc(name)}" title="Column options">${DOTS}</button></span>`;
-        th.querySelector(".v10-ths").addEventListener("click", (e) => { e.stopPropagation(); const s = stOf(t); if (s.col !== i) { s.col = i; s.dir = 1; } else if (s.dir > 0) s.dir = -1; else s.col = -1; apply(t); });
+        th.querySelector(".v10-ths").addEventListener("click", (e) => { e.stopPropagation(); const s = stOf(t); if (s.col !== i) sortBy(t, s, i, 1); else if (s.dir > 0) s.dir = -1; else sortBy(t, s, -1); apply(t); });
         th.querySelector(".v10-thm").addEventListener("click", (e) => { e.stopPropagation(); if (open && open.btn === e.currentTarget) return close(); const r = e.currentTarget.getBoundingClientRect(); menu(t, th, i, { x: r.left, y: r.bottom + 6 }); });
         th.addEventListener("contextmenu", (e) => { e.preventDefault(); menu(t, th, i, { x: e.clientX, y: e.clientY }); });
       });
