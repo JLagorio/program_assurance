@@ -59,7 +59,7 @@
       "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
     sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
       "Open campaign": (t) => campaign(t), "Open plan": (t) => campaign(t) },
-    zdash: { "Open them": () => sv("findings", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings", "fnd.view", { chip: "noowner" }), "Open plan": () => sv("findings", "fnd.view", { chip: "poam" }) },
+    zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => sv("findings", "fnd.view", { chip: "poam" }) },
     srsk: { "Assign owner": () => sv("risks", "rsk.view", { chip: "noowner" }),
       "Open them": (t) => (/critical/.test(t) ? sv("risks", "rsk.view", { chip: "open", sev: "critical" }) : sv("risks", "rsk.view", { chip: "late" })) },
     sauth: { "Open gate": (t) => ({ r: /\bCDR\b/.test(t) ? "rec--a-work-gate--cdr" : "rec--a-work-gate--pdr" }), "Open checks": () => ({ r: "checks" }) },

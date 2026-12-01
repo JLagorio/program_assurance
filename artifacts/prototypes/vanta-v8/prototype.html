@@ -57125,7 +57125,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const short = (t) => t.replace(/\s*\([A-Z]{2}-[\d()]+\)\s*$/, "");
   const sevChip = (k) => status((SEVS.find((x) => x[0] === k) || [, k])[1]);
   const D = () => {
-    const A = all(), I = A.ISS;
+    const A = all(), E3 = PA.v3e;
+    // the working register's open operational issues (created, re-owned and closed in the app) where it is loaded, each with
+    // the register's own past-due rule; the recorded issues elsewhere
+    const I = E3 && E3.findings && E3.CHIPF && PA.v3 && PA.v3.wsx() ? E3.findings().filter((f) => f.kind === "issue" && E3.CHIPF.open(f)).map((f) => {
+      const r = A.ISS.find((x) => x.title === f.title) || {}; return { title: f.title, sev: f.sev, due: f.due || r.due || "", owner: f.owner || "", late: !!E3.CHIPF.late(f), poam: r.poam }; }) : A.ISS;
     const months = {}; I.forEach((i) => { const m = iso(i.due).slice(0, 7); months[m] = (months[m] || 0) + 1; });
     const ms = Object.keys(months).sort().map((m) => [`${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`, months[m], m]);
     const req = I.find((x) => x.title === "Unmet requirement REQ-100");
