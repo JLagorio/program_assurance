@@ -57,7 +57,17 @@
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
   // Each family of WS-X90's whole control baseline (PA.SSP.controls, 560): its controls and how many are satisfied.
-  const famsAll = () => { const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; }); const by = {}; ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { const r = by[c.f] || (by[c.f] = [c.f, nm[c.f] || c.f, 0, 0, 0]); r[2]++; r[3]++; if (c.cs === "satisfied") r[4]++; }); return Object.values(by); };
+  // On WS-X90 with the working register loaded, the baseline and each status are the register's (tailoring and results included).
+  const famsAll = () => {
+    const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; });
+    const by = {}, add = (f, sat) => { const r = by[f] || (by[f] = [f, nm[f] || f, 0, 0, 0]); r[2]++; r[3]++; if (sat) r[4]++; };
+    const SC = (PA.SSP && PA.SSP.controls) || [], F = PA.v3 && PA.v3.fact, base = F && PA.v3.wsx && PA.v3.wsx() && typeof PA.v3.facts.control === "function" ? F("baseline") : null;
+    if (base) {
+      const codes = new Set(SC.map((c) => c.c || c.code).concat(base.added || []));
+      codes.forEach((code) => { const c = F("control", code); if (c && c.inBaseline) add(c.family, c.status === "satisfied"); });
+    } else SC.forEach((c) => add(c.f, c.cs === "satisfied"));
+    return Object.values(by);
+  };
   // ——— Controls ———
   function controls() {
     // the live register's counts (they follow tailoring and status changes), else the SSP's as recorded
