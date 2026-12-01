@@ -44,7 +44,7 @@
     const tag = (i) => (i.real ? "" : EX);
     if (v === "table") return table([{ t: "Source" }, { t: "Reads" }, { t: "In use" }], xs.map((i) => [`<span class="zf-src"><span class="zf-logo">${esc(i.logo)}</span><b>${esc(i.name)}</b>${tag(i)}</span>`, `<span class="ck-muted zf-t">${esc(i.reads)}</span>`, use(i)]));
     if (v === "list") return `<div class="zf-srclist">${xs.map((i) => `<div><span class="zf-logo">${esc(i.logo)}</span><b>${esc(i.name)}</b>${tag(i)}<span class="ck-sp"></span>${use(i)}${ic("right")}</div>`).join("")}</div>`;
-    if (v === "tiles") return `<div class="zf-srctiles">${xs.map((i) => `<div class="${/^Not connected/.test(i.use) ? "off" : ""}"><span class="zf-logo">${esc(i.logo)}</span><span>${esc(i.name)}</span></div>`).join("")}</div>`;
+    if (v === "tiles") return `<div class="zf-srctiles">${xs.map((i) => `<div class="${/^Not connected/.test(i.use) ? "off" : ""}"><span class="zf-logo">${esc(i.logo)}</span><span>${esc(i.name)}</span>${tag(i)}</div>`).join("")}</div>`;
     return `<div class="zf-srccards">${xs.map((i) => `<div class="zf-srccard"><div class="ck-row"><span class="zf-logo zf-logo-l">${esc(i.logo)}</span><span class="ck-sp"></span>${/^Not connected/.test(i.use) ? btn("Connect", "secondary", "", "sm") : chip("ok", "In use", "check")}</div><b>${esc(i.name)}</b>${tag(i)}<span class="ck-muted zf-t">${esc(i.reads)}</span><span class="zf-use">${use(i)}</span></div>`).join("")}</div>`;
   }
   // Progress by control family: [code, name, controls, in baseline, satisfied, …, not in baseline].
