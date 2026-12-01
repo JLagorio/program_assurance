@@ -11521,10 +11521,19 @@ details.k3-menu > summary.v10-dots svg { width: 16px !important; height: 16px !i
 #panel .k3-pn > .k3-sec.v10-cs-p.v10-shut { padding-bottom: 12px; }
 #panel .v10-cs-p > .k3-sec-h { flex-wrap: nowrap; }
 #panel .v10-cs-p > .k3-sec-h h2 { font-size: 14px; line-height: 20px; }
-#panel .v10-cs-p > .k3-pk { margin: 0 -22px; border-inline: 0; border-bottom: 0; border-radius: 0; }
-#panel .v10-cs-p > .k3-pk .k3-table thead th { background: var(--canvas); }
-#panel .v10-cs-p > .k3-pk .k3-table tr > :first-child { padding-inline-start: 22px; }
-#panel .v10-cs-p > .k3-pk .k3-table tr > :last-child { padding-inline-end: 22px; }
+/* each related record is a small card of its own */
+#panel .v10-cs-p { padding-bottom: 14px; }
+#panel .v10-cs-p > .k3-pk { margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+#panel .v10-cs-p > .k3-pk .tablebox { overflow: visible; }
+#panel .v10-cs-p > .k3-pk table, #panel .v10-cs-p > .k3-pk tbody { display: block; width: 100%; }
+#panel .v10-cs-p > .k3-pk thead { display: none; }
+#panel .v10-cs-p > .k3-pk tbody { display: grid; gap: 8px; }
+#panel .v10-cs-p > .k3-pk tbody tr { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--canvas); transition: border-color .12s ease, background .12s ease; }
+#panel .v10-cs-p > .k3-pk tbody tr:hover { border-color: var(--line-strong); background: var(--canvas); }
+#panel .v10-cs-p > .k3-pk tbody td { display: block; padding: 0 !important; border: 0; max-width: none; min-width: 0; height: auto; }
+#panel .v10-cs-p > .k3-pk tbody td:first-child { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel .v10-cs-p > .k3-pk tbody td:not(:first-child) { flex: none; color: var(--ink-3); }
 .v10-cs-a { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong);
   font: 600 12.5px/1 var(--font); color: var(--ink-2); text-decoration: none; background: var(--canvas); }
 .v10-cs-a:hover { background: var(--band); color: var(--ink); }
