@@ -217,10 +217,12 @@
   function eyeHtml(tabsHtml) {
     const r = ROWS[eye.i], a = eye.champ, b = eye.queue[0];
     const name = (k) => (r.o.find((x) => x[0] === k) || [, k])[1];
+    // A drawn screen inside the button: its own buttons and selects become inert spans, so the button stays whole.
+    const inert = (html) => html.replace(/<(\/?)(button|select|option|optgroup)\b/g, "<$1span");
     const side = (n, k) => `<button type="button" class="bd-side" data-bd-eye="${n}" aria-label="${n}: ${esc(name(k))}">
         <span class="bd-side-h"><span class="bd-num">${n}</span><span class="bd-side-n">${esc(name(k))}</span></span>
         <span class="bd-side-s">${thumb(r, k, "bd-v-big")}</span>
-        <span class="ckba-fit bd-side-f" data-bd-fit>${screenOf(r.scr, mix({ [r.id]: k }))}</span></button>`;
+        <span class="ckba-fit bd-side-f" data-bd-fit>${inert(screenOf(r.scr, mix({ [r.id]: k })))}</span></button>`;
     return `<div class="main ba bd bd-eyes">${header("Before, v1, v2 and V3", `<span class="num">${eye.i + 1} of ${ROWS.length}</span><span id="bd-store">${store()}</span>`, "")}${tabsHtml}
       <div class="bd-eh"><h2 class="bd-h2" tabindex="-1" id="bd-eye-t">${esc(r.t)}</h2><span class="bd-eh-n">${eye.seen} of ${r.o.length}</span><span class="bd-sp"></span>
         <button type="button" class="btn sm" data-bd-eye="back"${eye.i ? "" : " disabled"}>Back</button><button type="button" class="btn sm" data-bd-eye="skip">Skip</button><button type="button" class="btn sm ink" data-bd-eye="exit">Done</button></div>
