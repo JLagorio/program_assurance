@@ -130,7 +130,12 @@
     K.SI["Approved and signed"] = ["pos", "check"];
     return page(s);
   };
-  DRAW.providers = (s) => { s.tb.primary = "Add provider"; return page(s); };
+  DRAW.providers = (s) => {
+    s.tb.primary = "Add provider";
+    s.banners = [["", "Example: F-16 Block 70 and the Squadron operations facility, their organizations, authorizations, expiry dates, inherited and hybrid counts and authorizing officials are invented. The Corporate identity provider and WS-X90's acceptances are the workspace's.", ""]];
+    const t = s.main.find((b) => b.k === "table"); if (t) t.rows = t.rows.map((r) => (/Corporate identity provider/.test(r[0]) ? r : [`${r[0]} __extag`].concat(r.slice(1))));
+    return page(s).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
+  };
   DRAW.connected = (s) => { s.tb.primary = "Add connected system"; return page(s); };
   DRAW.connections = (s) => { s.tb.primary = "Add connection"; const t = s.main[0]; t.rows = t.rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6]]); return page(s); };
   DRAW.syscomp = (s) => {
@@ -284,7 +289,7 @@
     const actions = `<span class="ck-avs">${["AB", "JB"].map((x) => `<span class="ck-av">${x}</span>`).join("")}</span>${btn("Share", "secondary")}${btn("Submit for review", "primary")}`;
     const body = `<div class="ck-ed"><nav class="ck-toc"><b>Contents</b>${toc.map(([t, p], i) => `<span class="ck-toc-i${i === 0 ? " on" : ""}"><span class="ck-muted">${i + 1}</span><span class="ck-ell">${esc(t)}</span><span class="ck-toc-n">${p}%</span></span>`).join("")}
         <dl class="ck-dl ck2-tocdl">${[["Structure", "NIST SP 800-34 Rev 1"], ["Answers", "CP-2"], ["On record", "Revision 3.1"], ["Owner", "AB Amara Bell"]].map(([k, v]) => `<dt>${k}</dt><dd>${cell(v, k)}</dd>`).join("")}</dl></nav>
-      <div><div class="ck-page"><h2>WS-X90 Contingency Plan</h2><p class="ck-muted">SYS-WSX90 · Revision 4 · Draft · NIST SP 800-34 Rev 1 · CP-2</p>
+      <div><div class="ck-banner">${ic("dot")}<div>Example: the collaborators, comments, AI drafts, revision 4 and its versions are invented. The roles, the structure and the SSP's text are WS-X90's.</div></div><div class="ck-page"><h2>WS-X90 Contingency Plan</h2><p class="ck-muted">SYS-WSX90 · Revision 4 · Draft · NIST SP 800-34 Rev 1 · CP-2</p>
         <h3>1 Introduction and scope</h3><p class="ck-prose">This plan returns WS-X90 Sentinel Mission System to mission-ready after a disruption, from one failed line-replaceable unit to the loss of a whole article. It follows NIST SP 800-34 Rev 1 and answers CP-2 and its enhancements in the WS-X90 baseline.</p>
         <div class="ck-banner">${ic("dot")}<div>From the SSP · Section 5 · Authorization boundary</div><span class="ck-sp"></span>${btn("Edit in the SSP", "tertiary", null, "sm")}</div>
         <h3>3 Roles and responsibilities</h3>${tbl(Object.assign(roles, { rows: roles.rows.slice(0, 5), foot: "" }))}</div></div>

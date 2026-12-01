@@ -126,7 +126,7 @@
       <p>Remote privileged access exists on two paths, both bounded. On the maintenance path the Maintenance Access Gateway (LRU-014) admits a privileged command from a Maintenance Laptop (LRU-019) only when:</p>
       <ul><li>the command is on the <b>approved remote-privileged list</b>;</li><li>the laptop presents a <b>current device attestation</b>;</li><li>the session falls inside a <b>scheduled maintenance window</b>.</li></ul>
       <h3>Where it is implemented</h3>
-      <table class="ck3-mt"><thead><tr><th>Component</th><th>Status</th><th>Evidence</th></tr></thead><tbody>${[["Maintenance Access Gateway", "Partially implemented", "1 · To revise"], ["Mission Computer", "Partially implemented", "—"], ["Platform Management Controller", "Partially implemented", "—"], ["Ground data link", "Partially implemented", "—"]].map(([a, s, e]) => `<tr><td><span class="ck-link">${esc(a)}</span></td><td>${status(s)}</td><td>${e === "—" ? muted("None") : esc(e)}</td></tr>`).join("")}</tbody></table>
+      <table class="ck3-mt"><thead><tr><th>Component</th><th>Status</th><th>Evidence</th></tr></thead><tbody>${[["Mission Computer", "Partially implemented", "—"], ["Protected Network Gateway", "Partially implemented", "—"], ["Maintenance Access Gateway", "Partially implemented", "1 · To revise"], ["Maintenance Laptop", "Partially implemented", "—"]].map(([a, s, e]) => `<tr><td><span class="ck-link">${esc(a)}</span></td><td>${status(s)}</td><td>${e === "—" ? muted("None") : esc(e)}</td></tr>`).join("")}</tbody></table>
       ${reacts([["👍", 2]])}</div></article>`;
   const timeline = `<div class="ck3-tl">
     ${ev("map", `<b>Priya Raghavan</b> mapped <span class="ck-link">REQ-470</span> to the whole control on the system`, "Oct 21", "REQ-470")}

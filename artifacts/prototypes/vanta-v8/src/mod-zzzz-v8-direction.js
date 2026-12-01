@@ -82,7 +82,7 @@
   // ——— AC-17(4), as recorded ———
   const AC = {
     steps: [["Requirement", "5 of 5 objectives", "done"], ["Evidence", "5 of 5 objectives", "done"], ["Assessed", "0 of 5 published", "now"], ["Satisfied", "", "todo"]],
-    comps: [["Maintenance Access Gateway", "Partially implemented", "1"], ["Mission Computer", "Partially implemented", "0"], ["Platform Management Controller", "Partially implemented", "0"], ["Ground data link", "Partially implemented", "0"]],
+    comps: [["Mission Computer", "Partially implemented", "0"], ["Protected Network Gateway", "Partially implemented", "0"], ["Maintenance Access Gateway", "Partially implemented", "1"], ["Maintenance Laptop", "Partially implemented", "0"]],
     details: () => [["Status", status("Not assessed")], ["Owner", who("")], ["Baseline", "NIST SP 800-53 Rev 5 High"], ["Responsibility", "This system"], ["Family", link("AC Access Control")], ["Determined by", blank("Not determined")], ["Next step", link("Open assessment campaign")]],
   };
 
