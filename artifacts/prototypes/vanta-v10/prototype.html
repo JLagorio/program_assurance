@@ -44377,10 +44377,10 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     const msState = (m) => (msDone(m) ? h.pill("ok", "Reached") : m.planned && iso(m.planned) < TODAY ? h.pill("bad", "Past its date") : m.status === "in_progress" ? h.pill("info", "Under way") : h.pill("none", "Planned"));
     const msTable = p && p.ms.length ? K.table({ label: "Milestones", cols: [{ label: "Milestone" }, { label: "Planned", cls: "nw", peek: true }, { label: "State", cls: "nw", peek: true }, { label: "", cls: "tight" }], rows: p.ms.map((m) => ({ cells: [K.name(m.title), m.planned ? `<span class="num">${esc(mdy(m.planned))}</span>` : NONE, msState(m), msAct(m)] })) }) : "";
     const planSec = p
-      ? K.section({ title: "Plan", count: p.total, actions: K.btn("Add milestone", { sm: true, act: "k3e.f.ms", arg: pf.id, icon: "plus" }), body: [
+      ? K.section({ title: "Plan", id: "finding-plan", count: p.total, actions: K.btn("Add milestone", { sm: true, act: "k3e.f.ms", arg: pf.id, icon: "plus" }), body: [
         K.facts([["Plan", esc(p.title)], p.text ? ["How", esc(p.text)] : null, ["Planned completion", `${p.planned ? `<span class="num${p.late ? " k3e-late" : ""}">${esc(mdy(p.planned))}</span>` : mu("No date")} ${K.actLink("Change planned date", "k3e.f.move", pf.id)}`], hist.length ? ["Moved", `${hist.length === 1 ? "Once" : hist.length + " times"}${mu(" · " + esc(hist[hist.length - 1].reason))}`] : null, ["Resources", `${p.resources ? esc(p.resources) : mu("None recorded")} ${K.actLink(p.resources ? "Edit" : "Add", "k3e.f.res", pf.id)}`], f.via ? ["Belongs to", K.link(clip((src || {}).title || "its operational issue", 60), recGo("k3e-finding", f.via))] : null]),
         msTable || `<div class="k3-none-row"><span>No milestone yet</span>${K.actLink("Add milestone", "k3e.f.ms", pf.id)}</div>`] })
-      : K.section({ title: "Plan", body: `<div class="k3-none-row"><span>No plan yet: with one, the finding is on the POA&amp;M</span>${f.state === "deact" || f.state === "fixed" ? "" : K.actLink("Create plan", "k3e.f.plan", f.id)}</div>` });
+      : K.section({ title: "Plan", id: "finding-plan", body: `<div class="k3-none-row"><span>No plan yet: with one, the finding is on the POA&amp;M</span>${f.state === "deact" || f.state === "fixed" ? "" : K.actLink("Create plan", "k3e.f.plan", f.id)}</div>` });
     const riskSec = K.related({ title: "Risk", count: r ? 1 : 0, add: r ? null : { label: "Create risk", act: "k3e.f.risk", arg: f.id }, more: r ? "" : K.btn("Link a risk", { sm: true, quiet: true, act: "k3e.f.rlink", arg: f.id }), cols: RCOLS, rows: r ? [riskRow(r)] : [], empty: "No risk rests on it yet" });
     const found = f.note || f.text || (f.cve ? `${f.cve.title}. CVSS ${f.cve.cvss || "—"}${f.cve.iava ? " · " + f.cve.iava : ""} · ${f.cve.status}.` : "") || (f.stig ? `${f.stig.stig} on ${f.stig.asset}: the rule is open.` : "");
     const foundSec = found ? K.section({ title: "What was found", body: `${f.text ? `<p class="k3e-p">${esc(f.text)}</p>` : ""}${f.note || !f.text ? `<p class="k3e-p">${esc(f.note || found)}</p>` : ""}` }) : "";
@@ -58439,6 +58439,12 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const CAMP = [[/expanded control set/i, "exp"], [/continuous monitoring/i, "conmon"], [/initial authorization/i, "init"], [/cooperative vulnerability/i, "cy-cvi"],
     [/adversarial cybersecurity/i, "cy-acd"], [/\bCVPA\b/, "cy-cvpa"], [/adversarial assessment/i, "cy-aa"]];
   const campaign = (t) => { const c = CAMP.find(([re]) => re.test(t)); return c ? { r: "assessment--" + c[1] } : { r: "assessments" }; };
+  // the plan a step names opens on its finding's record, at its Plan section (the issue that holds it, not a register)
+  const planStep = () => {
+    const E3 = PA.v3e, K = PA.v3k, f = E3 && E3.findings ? E3.findings().find((x) => x.kind === "issue" && x.title === "Unmet requirement REQ-100") : null;
+    const r = f && K && K.recRoute ? K.recRoute("k3e-finding", f.via || f.id) : "";
+    return r ? { r, q: { focus: "#finding-plan" } } : sv("findings", "fnd.view", { chip: "poam" });
+  };
   const STEPS = {
     ssys: { "Review version": () => sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }), "Open source": () => ({ r: "evidence-sources" }) },
     sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
@@ -58451,7 +58457,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
     sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
       "Open campaign": (t) => campaign(t), "Open plan": (t) => campaign(t) },
-    zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => sv("findings", "fnd.view", { chip: "poam" }) },
+    zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => planStep() },
     srsk: { "Assign owner": () => sv("risks", "rsk.view", { chip: "noowner" }),
       "Open them": (t) => (/critical/.test(t) ? sv("risks", "rsk.view", { chip: "open", sev: "critical" }) : sv("risks", "rsk.view", { chip: "late" })) },
     sauth: { "Open gate": (t) => ({ r: /\bCDR\b/.test(t) ? "rec--a-work-gate--cdr" : "rec--a-work-gate--pdr" }), "Open checks": () => ({ r: "checks" }) },
