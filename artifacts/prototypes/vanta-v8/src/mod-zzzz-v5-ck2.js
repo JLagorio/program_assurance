@@ -340,6 +340,7 @@
     const marks = ["Banner at top and bottom of every page", "Designation indicator on the first page of an export", "Portion marks on exported paragraphs", "Distribution statement D on exports", "Export-controlled (ITAR) warning, when set", "A classified upload is blocked and reported as spillage"];
     const main = `${crumbs(["Settings"])}<div class="ck-ph"><div class="ck-ph-t"><h1>Enclaves & markings</h1></div><div class="ck-ph-a">${btn("Add enclave", "primary", "plus")}</div></div>
       <p class="ck2-sub"><span>Workspaces separated by classification, and what each one allows.</span></p>
+      <div class="ck-banner">${ic("dot")}<div>A proposal: the enclaves, their rules and the marking preview are not recorded settings of this workspace.</div></div>
       ${card("Enclaves", `<div class="ck2-rows">${enc.map(([k, t, d, chat, here]) => setRow(t, d, `${status(k)}${here ? `<span class="ck-pill ck-pill-sm ck-pill-info">You are here</span>` : ""}<span class="ck2-swr">Chat ${sw(chat)}</span>`)).join("")}</div>`, count(3))}
       ${card("Markings", `<p class="ck-muted ck-p">What every page and export of the CUI enclave carries.</p><div class="ck2-rows">${marks.map((m) => setRow(m, "", sw(true))).join("")}</div><div class="ck2-cui">CUI</div>`)}`;
     return frame("Enclaves & markings", main, NAVS.settings[0], "settings");
