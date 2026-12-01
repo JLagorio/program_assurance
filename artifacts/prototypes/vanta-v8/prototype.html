@@ -54153,8 +54153,9 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
         <div class="ck-banner">${ic("dot")}<div><b>Renew before Mar 18, 2027</b>, in 121 days. Update the policy, or renew it as it stands.</div><span class="ck-sp"></span>${btn("Renew without changes", "tertiary", null, "sm")}${btn("Update and renew", "secondary", null, "sm")}</div>
         ${card("Revision 3.2", `<div class="ck2-rows"><div class="ck2-row ck2-row-t">${ic("doc")}${title2("WS-X90 access control policy and procedure baseline, LRU-020 signed export", "Document · collected Sep 18 by Wes Duarte · expires Mar 18, 2027")}<span class="ck-sp"></span>${btn("View", "tertiary", null, "sm")}</div></div>
           <div class="ck-banner ck-banner-cau">${ic("alert")}<div><b>Sent back for revision.</b> Shows the requirement not met on at least one of its components; resubmit once the finding is closed. Nadia Fournier, Assessor · Oct 24, 2026</div></div>`, status("Changes requested"))}
-        ${card("Approval", `<p class="ck-muted ck-p">Sent back at step 1. Upload a revision and submit it again.</p><ol class="ck2-approve"><li><span class="ck-step-n">1</span><div><b>Evidence review</b>${avatar("Nadia Fournier")}${muted("Assessor")}</div>${status("Changes requested")}${muted("Oct 24")}</li><li><span class="ck-step-n">2</span><div><b>ISSM</b>${avatar("Joel Barrantes")}${muted("ISSM")}</div>${status("Not started")}</li></ol>`, btn("Assign approvers and submit", "secondary", null, "sm"))}
-      </div><div class="ck-stack">${card("Details", dl([["Status", { html: status("Changes requested") }], ["Control", { html: `${code("AC-1")} ${status("Partially satisfied")}` }], ["Owner", "WD Wes Duarte"], ["Approver", { html: `${muted("—")}${btn("Assign", "tertiary", null, "sm")}` }], ["Renews", "Every 6 months"], ["Renew by", "Mar 18, 2027 · in 121 days"], ["Requirement", { html: `<span class="ck-link">REQ-436</span>` }], ["Acknowledged", { html: `${ring(0, 23)}` }]]))}</div></div>`;
+        <div class="ck-banner">${ic("dot")}<div>Example: the ISSM approval step and the acknowledgment count are invented. The document, its review, the reason and the date are WS-X90's.</div></div>
+        ${card("Approval", `<p class="ck-muted ck-p">Sent back at step 1. Upload a revision and submit it again.</p><ol class="ck2-approve"><li><span class="ck-step-n">1</span><div><b>Evidence review</b>${avatar("Nadia Fournier")}${muted("Assessor")}</div>${status("Changes requested")}${muted("Oct 24")}</li><li><span class="ck-step-n">2</span><div><b>ISSM</b>${avatar("Joel Barrantes")}${muted("ISSM")} <span class="zf-ex">Example</span></div>${status("Not started")}</li></ol>`, btn("Assign approvers and submit", "secondary", null, "sm"))}
+      </div><div class="ck-stack">${card("Details", dl([["Status", { html: status("Changes requested") }], ["Control", { html: `${code("AC-1")} ${status("Partially satisfied")}` }], ["Owner", "WD Wes Duarte"], ["Approver", { html: `${muted("—")}${btn("Assign", "tertiary", null, "sm")}` }], ["Renews", "Every 6 months"], ["Renew by", "Mar 18, 2027 · in 121 days"], ["Requirement", { html: `<span class="ck-link">REQ-436</span>` }], ["Acknowledged", { html: `${ring(0, 23)} <span class="zf-ex">Example</span>` }]]))}</div></div>`;
     return frame("Documents", main);
   };
   NOTES.policy = ["Sent back moves into Details as the Status (Changes requested), so the header holds the name and Upload revision, the one primary.", "Renewal is an info Banner with Update and renew and Renew without changes.", "The assessor's reason is a caution Banner inside the revision's card.", "Approval is a two-step list: who acts at each step, as an Avatar, and where it stands."];
@@ -54419,9 +54420,9 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
   const timeline = `<div class="ck3-tl">
     ${ev("map", `<b>Priya Raghavan</b> mapped <span class="ck-link">REQ-470</span> to the whole control on the system`, "Oct 21", "REQ-470")}
     ${ev("upload", `<b>Victor Amsel</b> uploaded version 2 of <span class="ck-link">Remote privileged command admission test report</span>`, "Nov 3", "v2")}
+    ${ev("edit", `<b>Nadia Fournier</b> sent the test report back for revision`, "Nov 11", "To revise")}
     ${cmt({ who: "D. Okafor", role: "Assessor", verb: "judged 5 objectives ·", when: "Nov 14", state: "Draft results", stateTone: "cau", body: `<p><b>Expanded control set assessment.</b> Four objectives are satisfied by the admission checks. <b>[03]</b> isn't: an out-of-window privileged command was logged and then admitted, so the maintenance window bounds the record rather than the access.</p>`,
       thread: thread("AC-17(04)(a)[03]", "the execution of privileged commands via remote access is authorized only …", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", 'Fair. <span class="ck-mention">@Victor Amsel</span> logging it isn\'t enough; the gateway has to refuse it.']], `<span class="ck-link">${ic("reply")} Reply</span><span class="ck-link">Resolve thread</span>`) })}
-    ${ev("edit", `<b>Ingrid Solberg</b> asked for changes to the test report`, "Nov 15", "To revise")}
     ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date? I'd rather not carry a known [03] gap into EMD without a plan.</p>`, rx: [["👀", 1]] })}
     ${cmt({ who: "Victor Amsel", role: "Evidence owner", when: "Nov 17", body: `<p>The report records what the run did: the off-list command and the failed-attestation laptop were refused, and the out-of-window command was logged and admitted.</p>`, rx: [["👍", 3]] })}
     ${ev("dot", `<b>The daily posture snapshot</b> counted AC-17(4) at Not assessed`, "Nov 18")}
@@ -54433,12 +54434,12 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     secs: [
       ["Owner", `<span><span class="ck-muted">No one · </span><span class="ck-link">assign yourself</span></span>`],
       ["Assessors", who("D. Okafor", `<span class="ck3-mini">${ic("chat")}</span>`)],
-      ["Reviewers", `${who("Ingrid Solberg", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
+      ["Reviewers", `${who("Nadia Fournier", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
       ["Labels", `<div class="ck3-tags">${tag("AC · Access Control")}${tag("High baseline")}${tag("Shared")}${tag("Remote access")}</div>`],
       ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span><span class="zf-ex">Example</span></div>`],
       ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span>${ic("check")}<span class="ck-link">Block out-of-window privileged commands at the maintenance gateway</span> <span class="ck-muted">· POA&amp;M item, Completed, 3 of 3 milestones</span></span></div>`],
     ],
-    people: ["Priya Raghavan", "D. Okafor", "Ingrid Solberg", "Marcus Ryde", "Victor Amsel"],
+    people: ["Priya Raghavan", "D. Okafor", "Nadia Fournier", "Marcus Ryde", "Victor Amsel"],
     acts: [["eye", "Watch this control"], ["map", "Map a requirement"], ["x", "Tailor out of the baseline", true], ["lock", "Lock conversation"]],
   });
 
@@ -54467,7 +54468,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       ${cmt({ who: "Victor Amsel", when: "Nov 17", body: `<p>The report records the out-of-window command as logged and admitted.</p>`, rx: [["👍", 3]] })}
       ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date?</p>`, rx: [["👀", 1]] })}
       ${cmt({ who: "D. Okafor", role: "Assessor", when: "Nov 14", noRx: true, body: "", thread: thread("AC-17(04)(a)[03]", "on objective [03]", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", "Fair. The gateway has to refuse it, not just log it."]]) })}
-      ${cmt({ who: "Ingrid Solberg", role: "ISSE", when: "Nov 15", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Ingrid Solberg", "To revise: the out-of-window command was admitted."]]) })}`;
+      ${cmt({ who: "Nadia Fournier", role: "Assessor", when: "Nov 11", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Nadia Fournier", "Sent back for revision: shows the requirement not met on at least one of its components; resubmit once the finding is closed."]]) })}`;
     const foot = `<div class="ck3-pc-c">${av("Ingrid Solberg")}<span class="ck3-pc-i"><span class="ck-muted">Add a comment</span></span></div>`;
     const main = `${head(C)}<div class="ck3-grid ck3-grid-narrow"><div class="ck3-col">${readyC(null)}${desc}</div></div>`;
     return withPanel(frame("Controls", main), panel("Comments", "chat", body, foot));
@@ -55755,8 +55756,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // ——— 3. Control record ———
   function control() {
     const evs = `${ev("check", "D. Okafor", `judged 5 objectives in ${link("Expanded control set assessment")}`, "Nov 14")}
-      ${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}
-      ${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}`;
+      ${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}
+      ${ev("edit", "Nadia Fournier", `sent ${link("Remote privileged command admission test report")} back for revision`, "Nov 11")}`;
     const c = pk("comments", "section");
     const main = `${crumbs(["Programs", "WS-X90", "Controls", "AC-17(4)"])}
       ${ph("Privileged Commands and Access", `${iconBtn("more", "Actions")}${btn("Open assessment campaign", "primary")}`)}
@@ -56292,7 +56293,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // ——— Notifications ———
   function notify() {
     const page = PA.dirba.draw("overview", X.picks());
-    const items = [["Marcus Ryde", "commented on", "AC-17(4)", "Nov 17", true], ["D. Okafor", "judged 5 objectives of", "AC-17(4)", "Nov 14", true], ["Ingrid Solberg", "asked for changes on", "Remote privileged command admission test report", "Nov 13"], ["Priya Raghavan", "edited the implementation of", "AC-17(4)", "Nov 12"]];
+    const items = [["Marcus Ryde", "commented on", "AC-17(4)", "Nov 17", true], ["D. Okafor", "judged 5 objectives of", "AC-17(4)", "Nov 14", true], ["Priya Raghavan", "edited the implementation of", "AC-17(4)", "Nov 12"], ["Nadia Fournier", "sent back for revision", "Remote privileged command admission test report", "Nov 11"]];
     const pop = `<div class="zp-pop zp-notes"><div class="zp-pop-h"><b>Notifications</b><span class="ck-sp"></span><span class="ck-link">Mark all read</span></div>${tabs([["For you", 2], ["All"]], "For you")}<div class="zp-nl">${items.map(([w, v, o, d, un]) => `<div class="zp-n${un ? " un" : ""}">${avatar(w).replace(/<\/span>[^<]*<\/span>$/, "</span></span>")}<div><span><b>${esc(w)}</b> ${esc(v)} ${link(o)}</span><span class="ck-muted">${esc(d)}</span></div>${un ? `<i class="zp-un"></i>` : ""}</div>`).join("")}</div></div>`;
     return overApp(page, `<div class="zp-notes-at">${pop}</div>`);
   }
@@ -56633,7 +56634,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
         </div>
         <div class="ck-stack">
           ${card("Needs attention", `<div class="vd-needs">${needs.map(([t, n, i]) => `<div class="vd-need">${ic(i)}<span>${esc(t)}</span><b>${n}</b>${ic("right")}</div>`).join("")}</div>`)}
-          ${card("Recent activity", `<ol class="dir-tl">${ev("check", "D. Okafor", `judged 5 objectives of ${link("AC-17(4)")}`, "Nov 14")}${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}${ev("doc", "Priya Raghavan", `edited ${link("AC-17(4)")}'s implementation`, "Nov 12")}</ol>`)}
+          ${card("Recent activity", `<ol class="dir-tl">${ev("check", "D. Okafor", `judged 5 objectives of ${link("AC-17(4)")}`, "Nov 14")}${ev("doc", "Priya Raghavan", `edited ${link("AC-17(4)")}'s implementation`, "Nov 12")}${ev("edit", "Nadia Fournier", `sent ${link("Remote privileged command admission test report")} back for revision`, "Nov 11")}</ol>`)}
         </div>
       </div>`;
     return frame("Overview", main);

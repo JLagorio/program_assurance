@@ -152,8 +152,8 @@
   // ——— 3. Control record ———
   function control() {
     const evs = `${ev("check", "D. Okafor", `judged 5 objectives in ${link("Expanded control set assessment")}`, "Nov 14")}
-      ${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}
-      ${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}`;
+      ${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}
+      ${ev("edit", "Nadia Fournier", `sent ${link("Remote privileged command admission test report")} back for revision`, "Nov 11")}`;
     const c = pk("comments", "section");
     const main = `${crumbs(["Programs", "WS-X90", "Controls", "AC-17(4)"])}
       ${ph("Privileged Commands and Access", `${iconBtn("more", "Actions")}${btn("Open assessment campaign", "primary")}`)}

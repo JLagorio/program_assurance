@@ -270,7 +270,7 @@
   // ——— Notifications ———
   function notify() {
     const page = PA.dirba.draw("overview", X.picks());
-    const items = [["Marcus Ryde", "commented on", "AC-17(4)", "Nov 17", true], ["D. Okafor", "judged 5 objectives of", "AC-17(4)", "Nov 14", true], ["Ingrid Solberg", "asked for changes on", "Remote privileged command admission test report", "Nov 13"], ["Priya Raghavan", "edited the implementation of", "AC-17(4)", "Nov 12"]];
+    const items = [["Marcus Ryde", "commented on", "AC-17(4)", "Nov 17", true], ["D. Okafor", "judged 5 objectives of", "AC-17(4)", "Nov 14", true], ["Priya Raghavan", "edited the implementation of", "AC-17(4)", "Nov 12"], ["Nadia Fournier", "sent back for revision", "Remote privileged command admission test report", "Nov 11"]];
     const pop = `<div class="zp-pop zp-notes"><div class="zp-pop-h"><b>Notifications</b><span class="ck-sp"></span><span class="ck-link">Mark all read</span></div>${tabs([["For you", 2], ["All"]], "For you")}<div class="zp-nl">${items.map(([w, v, o, d, un]) => `<div class="zp-n${un ? " un" : ""}">${avatar(w).replace(/<\/span>[^<]*<\/span>$/, "</span></span>")}<div><span><b>${esc(w)}</b> ${esc(v)} ${link(o)}</span><span class="ck-muted">${esc(d)}</span></div>${un ? `<i class="zp-un"></i>` : ""}</div>`).join("")}</div></div>`;
     return overApp(page, `<div class="zp-notes-at">${pop}</div>`);
   }

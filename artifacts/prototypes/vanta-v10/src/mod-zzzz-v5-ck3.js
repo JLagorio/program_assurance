@@ -131,9 +131,9 @@
   const timeline = `<div class="ck3-tl">
     ${ev("map", `<b>Priya Raghavan</b> mapped <span class="ck-link">REQ-470</span> to the whole control on the system`, "Oct 21", "REQ-470")}
     ${ev("upload", `<b>Victor Amsel</b> uploaded version 2 of <span class="ck-link">Remote privileged command admission test report</span>`, "Nov 3", "v2")}
+    ${ev("edit", `<b>Nadia Fournier</b> sent the test report back for revision`, "Nov 11", "To revise")}
     ${cmt({ who: "D. Okafor", role: "Assessor", verb: "judged 5 objectives ·", when: "Nov 14", state: "Draft results", stateTone: "cau", body: `<p><b>Expanded control set assessment.</b> Four objectives are satisfied by the admission checks. <b>[03]</b> isn't: an out-of-window privileged command was logged and then admitted, so the maintenance window bounds the record rather than the access.</p>`,
       thread: thread("AC-17(04)(a)[03]", "the execution of privileged commands via remote access is authorized only …", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", 'Fair. <span class="ck-mention">@Victor Amsel</span> logging it isn\'t enough; the gateway has to refuse it.']], `<span class="ck-link">${ic("reply")} Reply</span><span class="ck-link">Resolve thread</span>`) })}
-    ${ev("edit", `<b>Ingrid Solberg</b> asked for changes to the test report`, "Nov 15", "To revise")}
     ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date? I'd rather not carry a known [03] gap into EMD without a plan.</p>`, rx: [["👀", 1]] })}
     ${cmt({ who: "Victor Amsel", role: "Evidence owner", when: "Nov 17", body: `<p>The report records what the run did: the off-list command and the failed-attestation laptop were refused, and the out-of-window command was logged and admitted.</p>`, rx: [["👍", 3]] })}
     ${ev("dot", `<b>The daily posture snapshot</b> counted AC-17(4) at Not assessed`, "Nov 18")}
@@ -145,12 +145,12 @@
     secs: [
       ["Owner", `<span><span class="ck-muted">No one · </span><span class="ck-link">assign yourself</span></span>`],
       ["Assessors", who("D. Okafor", `<span class="ck3-mini">${ic("chat")}</span>`)],
-      ["Reviewers", `${who("Ingrid Solberg", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
+      ["Reviewers", `${who("Nadia Fournier", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
       ["Labels", `<div class="ck3-tags">${tag("AC · Access Control")}${tag("High baseline")}${tag("Shared")}${tag("Remote access")}</div>`],
       ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span><span class="zf-ex">Example</span></div>`],
       ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span>${ic("check")}<span class="ck-link">Block out-of-window privileged commands at the maintenance gateway</span> <span class="ck-muted">· POA&amp;M item, Completed, 3 of 3 milestones</span></span></div>`],
     ],
-    people: ["Priya Raghavan", "D. Okafor", "Ingrid Solberg", "Marcus Ryde", "Victor Amsel"],
+    people: ["Priya Raghavan", "D. Okafor", "Nadia Fournier", "Marcus Ryde", "Victor Amsel"],
     acts: [["eye", "Watch this control"], ["map", "Map a requirement"], ["x", "Tailor out of the baseline", true], ["lock", "Lock conversation"]],
   });
 
@@ -179,7 +179,7 @@
       ${cmt({ who: "Victor Amsel", when: "Nov 17", body: `<p>The report records the out-of-window command as logged and admitted.</p>`, rx: [["👍", 3]] })}
       ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date?</p>`, rx: [["👀", 1]] })}
       ${cmt({ who: "D. Okafor", role: "Assessor", when: "Nov 14", noRx: true, body: "", thread: thread("AC-17(04)(a)[03]", "on objective [03]", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", "Fair. The gateway has to refuse it, not just log it."]]) })}
-      ${cmt({ who: "Ingrid Solberg", role: "ISSE", when: "Nov 15", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Ingrid Solberg", "To revise: the out-of-window command was admitted."]]) })}`;
+      ${cmt({ who: "Nadia Fournier", role: "Assessor", when: "Nov 11", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Nadia Fournier", "Sent back for revision: shows the requirement not met on at least one of its components; resubmit once the finding is closed."]]) })}`;
     const foot = `<div class="ck3-pc-c">${av("Ingrid Solberg")}<span class="ck3-pc-i"><span class="ck-muted">Add a comment</span></span></div>`;
     const main = `${head(C)}<div class="ck3-grid ck3-grid-narrow"><div class="ck3-col">${readyC(null)}${desc}</div></div>`;
     return withPanel(frame("Controls", main), panel("Comments", "chat", body, foot));

@@ -27,7 +27,7 @@
         </div>
         <div class="ck-stack">
           ${card("Needs attention", `<div class="vd-needs">${needs.map(([t, n, i]) => `<div class="vd-need">${ic(i)}<span>${esc(t)}</span><b>${n}</b>${ic("right")}</div>`).join("")}</div>`)}
-          ${card("Recent activity", `<ol class="dir-tl">${ev("check", "D. Okafor", `judged 5 objectives of ${link("AC-17(4)")}`, "Nov 14")}${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}${ev("doc", "Priya Raghavan", `edited ${link("AC-17(4)")}'s implementation`, "Nov 12")}</ol>`)}
+          ${card("Recent activity", `<ol class="dir-tl">${ev("check", "D. Okafor", `judged 5 objectives of ${link("AC-17(4)")}`, "Nov 14")}${ev("doc", "Priya Raghavan", `edited ${link("AC-17(4)")}'s implementation`, "Nov 12")}${ev("edit", "Nadia Fournier", `sent ${link("Remote privileged command admission test report")} back for revision`, "Nov 11")}</ol>`)}
         </div>
       </div>`;
     return frame("Overview", main);
