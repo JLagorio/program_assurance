@@ -112,7 +112,7 @@
     tabs: [["Overview", null, "bullets"], ["Implementation", 5, "doc"], ["Requirements", 2, "list"], ["Evidence", 1, "clip"], ["Objectives", 5, "check"], ["Findings", 1, "flag"]],
     on: "Overview",
   };
-  const failing = [["fail", "AC-17(04)(a)[03] judged Other than satisfied", "Expanded control set assessment · draft results · D. Okafor", "Open finding"], ["fail", "Remote privileged command admission test report is To revise", "Evidence for REQ-470 · reviewer asked for the firmware-load path", "Open review"]];
+  const failing = [["fail", "AC-17(04)(a)[03] judged Other than satisfied", "Expanded control set assessment · draft results · D. Okafor", "Open finding"], ["fail", "Remote privileged command admission test report is To revise", "Evidence for REQ-470 · an out-of-window command was admitted", "Open review"]];
   const warn = [["warn", "REQ-078 cites no evidence", "Not blocking: REQ-470 covers all 5 objectives with evidence", "Link evidence"], ["wait", "Results are a draft", "A draft decides nothing until the campaign publishes it", "Open campaign"]];
   const passing = [["ok", "5 of 5 objectives mapped", "REQ-470 maps the whole control on the system", ""], ["ok", "5 of 5 objectives with evidence", "Every system that selects AC-17(4) is covered", ""], ["ok", "5 of 5 objectives judged", "4 Satisfied, 1 Other than satisfied", ""]];
   const readyC = (groups) => ready({
@@ -131,11 +131,11 @@
   const timeline = `<div class="ck3-tl">
     ${ev("map", `<b>Priya Raghavan</b> mapped <span class="ck-link">REQ-470</span> to the whole control on the system`, "Oct 21", "REQ-470")}
     ${ev("upload", `<b>Victor Amsel</b> uploaded version 2 of <span class="ck-link">Remote privileged command admission test report</span>`, "Nov 3", "v2")}
-    ${cmt({ who: "D. Okafor", role: "Assessor", verb: "judged 5 objectives ·", when: "Nov 14", state: "Draft results", stateTone: "cau", body: `<p><b>Expanded control set assessment.</b> Four objectives are satisfied by the admission checks. <b>[03]</b> isn't: the test report never sends a firmware-load command, so nothing shows that one is refused outside a maintenance window.</p>`,
-      thread: thread("AC-17(04)(a)[03]", "the execution of privileged commands via remote access is authorized only …", "Unresolved", [["D. Okafor", "Other than satisfied until the report covers firmware load."], ["Priya Raghavan", 'Fair. <span class="ck-mention">@Victor Amsel</span> can the next run add a firmware-load attempt outside the window?']], `<span class="ck-link">${ic("reply")} Reply</span><span class="ck-link">Resolve thread</span>`) })}
-    ${ev("edit", `<b>Ingrid Solberg</b> asked for changes to the test report: "add the firmware-load path"`, "Nov 15", "To revise")}
+    ${cmt({ who: "D. Okafor", role: "Assessor", verb: "judged 5 objectives ·", when: "Nov 14", state: "Draft results", stateTone: "cau", body: `<p><b>Expanded control set assessment.</b> Four objectives are satisfied by the admission checks. <b>[03]</b> isn't: an out-of-window privileged command was logged and then admitted, so the maintenance window bounds the record rather than the access.</p>`,
+      thread: thread("AC-17(04)(a)[03]", "the execution of privileged commands via remote access is authorized only …", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", 'Fair. <span class="ck-mention">@Victor Amsel</span> logging it isn\'t enough; the gateway has to refuse it.']], `<span class="ck-link">${ic("reply")} Reply</span><span class="ck-link">Resolve thread</span>`) })}
+    ${ev("edit", `<b>Ingrid Solberg</b> asked for changes to the test report`, "Nov 15", "To revise")}
     ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date? I'd rather not carry a known [03] gap into EMD without a plan.</p>`, rx: [["👀", 1]] })}
-    ${cmt({ who: "Victor Amsel", role: "Evidence owner", when: "Nov 17", body: `<p>Rerun is scheduled for Nov 20 on the integration rig. I'll post version 3 here; it adds two firmware-load attempts, one inside and one outside a window.</p>`, rx: [["👍", 3]] })}
+    ${cmt({ who: "Victor Amsel", role: "Evidence owner", when: "Nov 17", body: `<p>The report records what the run did: the off-list command and the failed-attestation laptop were refused, and the out-of-window command was logged and admitted.</p>`, rx: [["👍", 3]] })}
     ${ev("dot", `<b>The daily posture snapshot</b> counted AC-17(4) at Not assessed`, "Nov 18")}
     <div class="ck3-more">${ic("commit")}<span><b>14 earlier events</b> <span class="ck-muted">since the control was selected on Oct 27</span></span></div>
   </div>`;
@@ -176,10 +176,10 @@
   }
   function controlPanelComments() {
     const body = `<div class="ck3-pc-t"><div class="ck-seg ck-seg-sm" role="presentation"><span class="on">All 5</span><span>Unresolved 2</span><span>Mine 0</span></div><span class="ck-sp"></span>${iconBtn("filter", "Filter comments")}</div>
-      ${cmt({ who: "Victor Amsel", when: "Nov 17", body: `<p>Rerun is scheduled for Nov 20 on the integration rig. I'll post version 3 here.</p>`, rx: [["👍", 3]] })}
+      ${cmt({ who: "Victor Amsel", when: "Nov 17", body: `<p>The report records the out-of-window command as logged and admitted.</p>`, rx: [["👍", 3]] })}
       ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date?</p>`, rx: [["👀", 1]] })}
-      ${cmt({ who: "D. Okafor", role: "Assessor", when: "Nov 14", noRx: true, body: "", thread: thread("AC-17(04)(a)[03]", "on objective [03]", "Unresolved", [["D. Okafor", "Other than satisfied until the report covers firmware load."], ["Priya Raghavan", "Fair. Can the next run add a firmware-load attempt?"]]) })}
-      ${cmt({ who: "Ingrid Solberg", role: "ISSO", when: "Nov 15", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Ingrid Solberg", "Add the firmware-load path, then I'll accept it."]]) })}`;
+      ${cmt({ who: "D. Okafor", role: "Assessor", when: "Nov 14", noRx: true, body: "", thread: thread("AC-17(04)(a)[03]", "on objective [03]", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", "Fair. The gateway has to refuse it, not just log it."]]) })}
+      ${cmt({ who: "Ingrid Solberg", role: "ISSO", when: "Nov 15", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Ingrid Solberg", "To revise: the out-of-window command was admitted."]]) })}`;
     const foot = `<div class="ck3-pc-c">${av("Ingrid Solberg")}<span class="ck3-pc-i"><span class="ck-muted">Add a comment</span></span></div>`;
     const main = `${head(C)}<div class="ck3-grid ck3-grid-narrow"><div class="ck3-col">${readyC(null)}${desc}</div></div>`;
     return withPanel(frame("Controls", main), panel("Comments", "chat", body, foot));
