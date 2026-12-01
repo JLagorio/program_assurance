@@ -80,8 +80,21 @@
     { id: "progress", g: "Parts", t: "Where a control stands", rec: "ladder", scr: "control", o: [["ladder", "Status ladder (the app)"], ["bar", "One bar (v1)"], ["rings", "Rings (v2)"], ["drata", "Checklist (Drata)"], ["ck", "Stepper (Canvas Kit)"], ["console", "Readiness box (GitHub)"], ["big", "One big number (new)"]] },
     { id: "comments", g: "Parts", t: "Comments and activity", rec: "section", scr: "control", o: [["section", "A section (the app)"], ["tab", "An Activity tab (v2)"], ["drata", "Folded away (Drata)"], ["ck", "A feed with Add comment (Canvas Kit)"], ["console", "A conversation (GitHub)"]] },
     { id: "overview", g: "Parts", t: "A program's overview", rec: "band", scr: "overview", o: [["band", "A band and a chart (v2)"], ["chart", "Chart first (v1)"], ["blocks", "Many blocks (V3)"], ["drata", "Score ring and checklist (Drata)"], ["ck", "Tiles and two cards (Canvas Kit)"], ["story", "One big number (new)"]] },
+    // Panels and the components inside them (mod-zzzz-v8-dpanels.js)
+    { id: "panel", g: "Panels and components", t: "How a preview opens", rec: "side", scr: "preview", o: [["side", "Beside, pushing the table (Canvas Kit)"], ["over", "Drawer over the page (Drata)"], ["split", "Half and half (v2)"], ["modal", "A dialog (v1)"], ["inline", "The row opens in place (new)"], ["wide", "Wide sheet (new)"]] },
+    { id: "menu", g: "Panels and components", t: "Menus", rec: "icons", scr: "rowmenu", o: [["ck", "Plain (Canvas Kit)"], ["icons", "Icons and shortcuts (V3)"], ["grouped", "Grouped with headings (new)"], ["drata", "Compact, caps headings (Drata)"], ["dark", "Dark (v1)"]] },
+    { id: "dialog", g: "Panels and components", t: "Dialogs", rec: "ck", scr: "assign", o: [["ck", "Centered (Canvas Kit)"], ["sheet", "Sheet from the right (V3)"], ["drata", "Header and footer bands (Drata)"], ["v1", "Big title (v1)"], ["full", "Takes the page (new)"]] },
+    { id: "popover", g: "Panels and components", t: "A filter's values", rec: "checks", scr: "filter", o: [["checks", "Checkbox list (Canvas Kit)"], ["search", "Search, then the list (V3)"], ["chips", "Toggle chips (v2)"], ["drata", "Radios with Apply (Drata)"], ["builder", "Condition builder (new)"]] },
+    { id: "toast", g: "Panels and components", t: "After an action", rec: "ck", scr: "toast", o: [["ck", "Toast, bottom left (Canvas Kit)"], ["top", "Toast, top right (v2)"], ["drata", "Bar under the top (Drata)"], ["inline", "Banner in the page (V3)"], ["dark", "Dark snackbar (new)"]] },
+    { id: "bulk", g: "Panels and components", t: "Choosing several rows", rec: "bar", scr: "bulk", o: [["bar", "Bar in the toolbar's place (V3)"], ["float", "Floating bar (new)"], ["drata", "Banner above the table (Drata)"], ["ck", "Count and an Actions menu (Canvas Kit)"]] },
+    { id: "palette", g: "Panels and components", t: "Search and actions (⌘K)", rec: "ck", scr: "palette", o: [["ck", "Centered list (Canvas Kit)"], ["split", "List and a preview (new)"], ["drop", "Drops from the search bar (Drata)"], ["full", "Full screen (v1)"]] },
+    { id: "hover", g: "Panels and components", t: "Pointing at a linked record", rec: "card", scr: "hover", o: [["card", "Hover card (Canvas Kit)"], ["tip", "One-line tooltip (v1)"], ["rich", "Card with its progress (new)"], ["side", "Peek panel (Drata)"]] },
+    { id: "edit", g: "Panels and components", t: "Editing one value", rec: "popover", scr: "edit", o: [["popover", "Popover with a search (V3)"], ["inline", "Field in place (v2)"], ["menu", "A dropdown (Drata)"], ["dialog", "A dialog (v1)"]] },
+    { id: "emptyres", g: "Panels and components", t: "A filter that finds nothing", rec: "ck", scr: "empty", o: [["ck", "Illustration and Clear filters (Canvas Kit)"], ["plain", "One line (v1)"], ["drata", "Dashed box (Drata)"], ["rows", "Inside the table (V3)"]] },
+    { id: "inputs", g: "Panels and components", t: "Text fields", rec: "ck", scr: "fields", o: [["ck", "Outlined (Canvas Kit)"], ["filled", "Filled (v2)"], ["underline", "Underlined (v1)"], ["drata", "Square (Drata)"], ["pill", "Pill (new)"]] },
+    { id: "checks", g: "Panels and components", t: "Checkboxes and radios", rec: "ck", scr: "bulk", o: [["ck", "Rounded square (Canvas Kit)"], ["round", "Round (new)"], ["drata", "Black (Drata)"], ["v1", "Outlined accent (v1)"]] },
   ];
-  ROWS.forEach((r) => { r.snip = SNIP[r.id]; });
+  ROWS.forEach((r) => { r.snip = SNIP[r.id] || part(r.id); });
 
   // ——— Picks: the db's feedback collection, else this browser ———
   // A pick is pending until its own write lands: a snapshot never replaces it, and the db's copy is written again once
@@ -146,7 +159,8 @@
   const store = () => (mode === "db" ? "Saved to the artifact" : mode === "local" ? "Saved on this device" : "");
   const liveHtml = () => {
     const p = trying ? mix({ [trying[0]]: trying[1] }) : mix();
-    return `<div class="bd-chips" role="group" aria-label="Screen">${screens().map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}</div>
+    const gs = [...new Set(screens().map((x) => x[2]))];
+    return `<div class="bd-chips" role="group" aria-label="Screen">${gs.map((g) => `<span class="bd-chg">${esc(g)}</span>${screens().filter((x) => x[2] === g).map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}`).join("")}</div>
       <div class="ckba-fit bd-live-fit" data-bd-fit>${screenOf(live, p)}</div>`;
   };
   function boardHtml(tabsHtml) {
@@ -161,7 +175,7 @@
       <div class="bd-all" id="bd-all">${allHtml()}</div>
     </div>`;
   }
-  const allHtml = () => { const p = mix(); return screens().map(([id, t]) => `<section class="bd-s"><h4>${esc(t)}</h4><div class="ckba-fit" data-bd-fit>${screenOf(id, p)}</div></section>`).join(""); };
+  const allHtml = () => { const p = mix(); const gs = [...new Set(screens().map((x) => x[2]))]; return gs.map((g) => `<h4 class="bd-sg">${esc(g)}</h4>${screens().filter((x) => x[2] === g).map(([id, t]) => `<section class="bd-s"><h4>${esc(t)}</h4><div class="ckba-fit" data-bd-fit>${screenOf(id, p)}</div></section>`).join("")}`).join(""); };
 
   // ——— 1 or 2: the current pick against each other option in turn, one row at a time ———
   function eyeStart(id) {

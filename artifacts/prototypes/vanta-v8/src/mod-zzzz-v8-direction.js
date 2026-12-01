@@ -347,6 +347,7 @@
     ["phone", "On a phone", phone, null],
   ];
 
+  const EXTRA = {};
   function draw() {
     const tabsHtml = S["before-after"] ? (() => { const t = document.createElement("template"); t.innerHTML = S["before-after"](); const el = t.content.querySelector(".ba-tabs"); if (el) el.querySelectorAll('[role="tab"]').forEach((x) => { const sel = x.dataset.go === ROUTE; x.setAttribute("aria-selected", String(sel)); x.classList.toggle("on", sel); }); return el ? el.outerHTML : ""; })() : "";
     setTimeout(fit, 0);
@@ -383,7 +384,14 @@
   // draw(id, picks): one screen drawn with the Board's picks; list(): the screens in order, [id, title].
   PA.dirba = {
     count: () => SCREENS.length,
-    list: () => SCREENS.map(([id, t]) => [id, t]),
+    list: () => SCREENS.map(([id, t, , , g]) => [id, t, g || "Pages"]),
+    // More screens and parts from mod-zzzz-v8-dpanels.js: add(id, title, draw, group), replace(id, draw), and the helpers.
+    add: (id, t, f, g) => { SCREENS.push([id, t, f, null, g]); },
+    replace: (id, f) => { const s = SCREENS.find((x) => x[0] === id); if (s) s[2] = f; },
+    addPart: (name, f) => { EXTRA[name] = f; },
+    _: { pk, attrs, blank, who, two, t2, frame, withPanel, ph, views, bar, eyeOn, link, num, cols, rail, standing, ev, cm, composer, recTop, talk, withTalkTab, ctlTable, nameCell, riskTable, AC, CTL, REQ, EVI, RISK, due,
+      picks: () => P,
+      force: (k, v, f) => { const was = P; P = Object.assign({}, P, { [k]: v }); try { return f(); } finally { P = was; } } },
     draw: (id, picks) => { const s = SCREENS.find((x) => x[0] === id); if (!s) return ""; const was = P; P = picks || {}; try { return s[2](); } finally { P = was; } },
     // part(name, picks): one piece of a screen drawn with the picks, for the Board's thumbnails.
     part: (name, picks) => {
@@ -401,7 +409,7 @@
           rows: () => table([{ t: "Control", w: "74px" }, { t: "Name" }, { t: "Status", w: "130px" }], CTL.slice(5, 8).map(([c, t, x]) => [code(c), link(t), status(x)])),
           open: () => table([{ t: "Control", w: "96px" }, { t: "Name" }], CTL.slice(8, 10).map(([c, t]) => [nameCell(c, "AC-17(4)"), link(t)])),
           people: () => `<div class="bd-stack">${who("Priya Raghavan")}${who("Joel Barrantes")}</div>`,
-        }[name];
+        }[name] || EXTRA[name];
         return f ? f() : "";
       } finally { P = was; }
     },

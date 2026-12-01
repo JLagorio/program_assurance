@@ -9223,6 +9223,11 @@ html.rv-noscroll, html.rv-noscroll body { overflow: hidden; }
 .bd-v .dir-stepper li:not(:last-child)::after { min-width: 8px; }
 .bd-v .dir-bignum b { font-size: 28px; }
 .bd-v .dir-cols-l { grid-template-columns: 150px minmax(0, 1fr); }
+/* Screens in groups: the live screen's chips wrap under group labels; Every screen gets a heading a group. */
+.bd-chips { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+.bd-chg { flex: 0 0 100%; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #6b7280); margin-top: 4px; }
+.bd-chg:first-child { margin-top: 0; }
+.bd-sg { grid-column: 1 / -1; margin: 18px 0 0; font-size: 15px; }
 
 /* Direction: flat surfaces. Cards, the top bar and the toolbar lose their shadows and keep a border on the slate page. */
 .ck-app.dir { --cnvs-sys-depth-1: none; --cnvs-sys-depth-2: none; }
@@ -9625,6 +9630,435 @@ html.rv-noscroll, html.rv-noscroll body { overflow: hidden; }
 .dir-story span { font-size: 18px; color: var(--cnvs-sys-color-fg-muted-default); }
 .dir-inline { display: flex; gap: 28px; font-size: 15px; color: var(--cnvs-sys-color-fg-muted-default); }
 .dir-inline b { font-size: 20px; color: var(--cnvs-sys-color-fg-stronger); }
+
+/* The Board's interaction panels (mod-zzzz-v8-dpanels.js), drawn open, and their versions by pick. */
+/* Fixes: a code never breaks; a toolbar beside an open panel wraps instead of running under it. */
+.ck-app.dir .ck-code, .ck-app.dir .ck-code * { white-space: nowrap; }
+.ck-app.dir .ck-main:has(+ .ck-spanel) .dir-tb { flex-wrap: wrap; row-gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .ck-main:has(+ .ck-spanel) .ck-input-search { min-width: 200px; flex: 1 1 200px; }
+.ck-app.dir .ck-table td:has(.zp-anc), .ck-app.dir .ck-table-w:has(.zp-anc), .ck-app.dir .ck-card:has(.zp-anc) { overflow: visible; }
+
+/* Anchors and floating layers */
+.zp-anc { position: relative; display: inline-flex; }
+.zp-anc-blk { display: block; }
+.zp-fl { position: absolute; top: calc(100% + 6px); z-index: 5; }
+.zp-fl-l { left: 0; } .zp-fl-r { right: 0; } .zp-fl-bl { left: 0; } .zp-fl-br { right: 0; }
+.zp-ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ck-ibtn.zp-on, .ck-select.zp-on { background: var(--cnvs-sys-color-surface-alt-default, #eef0f2); outline: 2px solid var(--cnvs-base-palette-blue-600); outline-offset: 1px; }
+.zp-caret { display: inline-block; width: 1.5px; height: 16px; background: var(--cnvs-base-palette-blue-600); margin-inline-start: 1px; vertical-align: middle; }
+kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ck-app.dir kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--cnvs-sys-color-border-divider); background: var(--cnvs-sys-color-surface-default); color: var(--cnvs-sys-color-fg-muted-default); }
+
+/* Menus: Canvas Kit plain; icons and shortcuts (V3); grouped with headings (new); Drata compact with caps headings; dark (v1) */
+.zp-menu { min-width: 236px; display: grid; padding: 6px; background: var(--cnvs-sys-color-surface-default); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); box-shadow: 0 8px 28px rgba(31, 38, 46, 0.16); text-align: left; }
+.zp-menu hr { border: 0; border-top: 1px solid var(--cnvs-sys-color-border-divider); margin: 4px -6px; }
+.zp-mi { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: calc(var(--cnvs-sys-shape-x2) - 2px); color: var(--cnvs-sys-color-fg-strong); white-space: nowrap; }
+.zp-mi:first-child, .zp-mh + .zp-mi { background: var(--cnvs-sys-color-surface-alt-default, #f1f3f5); }
+.zp-mi kbd { margin-inline-start: auto; }
+.zp-mi .ck-ic, .zp-mi .zp-ic { color: var(--cnvs-sys-color-icon-default, #5f6b7a); width: 16px; height: 16px; }
+.zp-danger, .zp-mi.zp-danger, .zp-mi.zp-danger .zp-ic { color: var(--cnvs-base-palette-red-600, #c62828); }
+.zp-mh { padding: 8px 10px 4px; font-size: 12px; font-weight: 600; color: var(--cnvs-sys-color-fg-muted-default); }
+.ck-app.dir[data-x-menu="grouped"] .zp-mh { border-top: 1px solid var(--cnvs-sys-color-border-divider); margin-top: 4px; }
+.ck-app.dir[data-x-menu="grouped"] .zp-mh:first-child { border-top: 0; margin-top: 0; }
+.ck-app.dir[data-x-menu="drata"] .zp-menu { padding: 4px 0; border-radius: 4px; }
+.ck-app.dir[data-x-menu="drata"] .zp-mh { text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+.ck-app.dir[data-x-menu="drata"] .zp-mi { height: 30px; border-radius: 0; font-size: 13px; }
+.ck-app.dir[data-x-menu="drata"] .zp-mi:first-child, .ck-app.dir[data-x-menu="drata"] .zp-mh + .zp-mi { background: #eef3f0; box-shadow: inset 3px 0 0 #0f7b55; }
+.ck-app.dir[data-x-menu="drata"] .zp-menu hr { margin: 4px 0; }
+.ck-app.dir[data-x-menu="dark"] .zp-menu { background: #1f2733; border-color: #1f2733; }
+.ck-app.dir[data-x-menu="dark"] .zp-mi { color: #e8ecf1; }
+.ck-app.dir[data-x-menu="dark"] .zp-mi:first-child, .ck-app.dir[data-x-menu="dark"] .zp-mh + .zp-mi { background: #333e4d; }
+.ck-app.dir[data-x-menu="dark"] .zp-mi .zp-ic, .ck-app.dir[data-x-menu="dark"] .zp-mi .ck-ic { color: #aab4c0; }
+.ck-app.dir[data-x-menu="dark"] .zp-mi.zp-danger { color: #ff8a80; }
+.ck-app.dir[data-x-menu="dark"] kbd { background: #2a3442; border-color: #3a4656; color: #c3ccd6; }
+.ck-app.dir[data-x-menu="dark"] .zp-menu hr { border-color: #333e4d; }
+.ck-app.dir[data-x-menu="icons"] .zp-menu { min-width: 260px; }
+
+/* Popovers */
+.zp-pop { width: 300px; display: grid; background: var(--cnvs-sys-color-surface-default); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); box-shadow: 0 8px 28px rgba(31, 38, 46, 0.16); text-align: left; }
+.zp-pop-h { display: flex; align-items: center; gap: 8px; padding: 12px 14px 4px; color: var(--cnvs-sys-color-fg-stronger); }
+.zp-pop-b { display: grid; gap: 10px; padding: 10px 14px; }
+.zp-pop-f { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.zp-pop .ck-input-search { width: 100%; }
+.zp-opts { display: grid; gap: 2px; }
+.zp-opt { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 8px; border-radius: 6px; color: var(--cnvs-sys-color-fg-strong); }
+.zp-opt i { margin-inline-start: auto; font-style: normal; color: var(--cnvs-sys-color-fg-muted-default); font-size: 12px; }
+.zp-opt.zp-hi { background: var(--cnvs-sys-color-surface-alt-default, #f1f3f5); }
+.zp-opt .zp-ic { color: var(--cnvs-sys-color-fg-muted-default); }
+.zp-colopts .zp-opt { border-bottom: 1px solid var(--cnvs-sys-color-border-divider); border-radius: 0; }
+.zp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.zp-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cnvs-sys-color-border-input-default); }
+.zp-chip .ck-ic { width: 14px; height: 14px; }
+.zp-chip i { font-style: normal; color: var(--cnvs-sys-color-fg-muted-default); }
+.zp-chip.on { background: var(--cnvs-base-palette-blue-600); border-color: var(--cnvs-base-palette-blue-600); color: #fff; }
+.zp-chip.on i { color: rgba(255, 255, 255, .8); }
+.zp-radio { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--cnvs-sys-color-border-input-default); background: #fff; flex: none; }
+.zp-radio.on { border: 5px solid var(--cnvs-base-palette-blue-600); }
+.zp-build { display: grid; gap: 8px; }
+.zp-build .ck-select, .zp-build .ck-input { width: 100%; }
+.zp-tokens { display: flex; gap: 6px; flex-wrap: wrap; height: auto; min-height: 40px; padding: 6px; }
+.zp-tok { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-default, #eef0f2); }
+.zp-tok .zp-ic { width: 12px; height: 12px; }
+.zp-add { display: inline-flex; align-items: center; gap: 6px; }
+.zp-pop-cols { width: 320px; }
+.ck-app.dir[data-x-popover="drata"] .zp-pop { border-radius: 4px; }
+.ck-app.dir[data-x-popover="drata"] .zp-pop-h { text-transform: uppercase; letter-spacing: .05em; font-size: 11px; padding-top: 14px; }
+.ck-app.dir[data-x-popover="builder"] .zp-pop { width: 360px; }
+
+/* Dialogs: Canvas Kit centered; a sheet from the right (V3); Drata header band and footer band; v1 big title, footer left; full page (new) */
+.zp-scrim { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(31, 38, 46, 0.42); }
+.zp-scrim-top { place-items: start center; padding-top: 110px; }
+.zp-scrim-side { place-items: stretch end; }
+.zp-dlg { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100% - 96px); background: var(--cnvs-sys-color-surface-default); border-radius: var(--cnvs-sys-shape-x2); box-shadow: 0 18px 48px rgba(31, 38, 46, 0.28); text-align: left; }
+.zp-dlg-t { width: 300px; } .zp-dlg-s { width: 460px; } .zp-dlg-m { width: 540px; } .zp-dlg-l { width: 820px; } .zp-dlg-xl { width: 1120px; }
+.zp-dh { display: flex; align-items: flex-start; gap: 12px; padding: 22px 24px 8px; }
+.zp-dh > div { flex: 1; min-width: 0; }
+.zp-dh h2 { margin: 0; font-size: 20px; line-height: 28px; color: var(--cnvs-sys-color-fg-stronger); font-weight: 600; }
+.zp-dh p { margin: 2px 0 0; color: var(--cnvs-sys-color-fg-muted-default); }
+.zp-dh .ck-ibtn { margin-inline-start: auto; }
+.zp-db { display: grid; gap: 16px; padding: 12px 24px 16px; overflow: hidden; align-content: start; }
+.zp-df { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; }
+.zp-dfl { margin-inline-end: auto; }
+.zp-p { margin: 0; color: var(--cnvs-sys-color-fg-default); line-height: 1.5; }
+.zp-field { display: grid; gap: 6px; }
+.zp-field label { font-weight: 500; color: var(--cnvs-sys-color-fg-strong); }
+.zp-field .ck-input, .zp-field .ck-select { width: 100%; }
+.zp-field .ck-hint { display: flex; align-items: center; gap: 6px; color: var(--cnvs-sys-color-fg-muted-default); font-size: 12px; }
+.zp-err .ck-select { border-color: var(--cnvs-base-palette-red-600, #c62828); }
+.zp-err .ck-hint { color: var(--cnvs-base-palette-red-600, #c62828); }
+.zp-err .ck-hint .ck-ic { width: 14px; height: 14px; }
+.zp-in-on { border-color: var(--cnvs-base-palette-blue-600) !important; box-shadow: 0 0 0 1px var(--cnvs-base-palette-blue-600); }
+.zp-ta { height: 88px !important; align-items: flex-start !important; padding-top: 10px !important; }
+.zp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.zp-rg { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.zp-rg .zp-radio + * { margin-inline-end: 12px; }
+.zp-rg-v { display: grid; gap: 10px; }
+.zp-rg-v > span { display: inline-flex; align-items: center; gap: 8px; }
+.zp-checks { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.zp-checks > span { display: inline-flex; align-items: center; gap: 8px; }
+.ck-btn-primary.zp-danger { background: var(--cnvs-base-palette-red-600, #c62828); color: #fff; }
+.zp-mapfacts { gap: 24px; color: var(--cnvs-sys-color-fg-muted-default); }
+.zp-mapfacts b { color: var(--cnvs-sys-color-fg-stronger); }
+.zp-note { display: inline-flex; padding: 2px 8px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-default, #eef0f2); color: var(--cnvs-sys-color-fg-muted-default); font-size: 12px; }
+.ck-cb.zp-off { opacity: .35; }
+.zp-dlg .ck-table td { height: 40px; }
+.ck-app.dir[data-x-dialog="sheet"] .zp-scrim { place-items: stretch end; }
+.ck-app.dir[data-x-dialog="sheet"] .zp-dlg { max-height: none; height: 100%; border-radius: 0; width: auto; min-width: 520px; max-width: 980px; }
+.ck-app.dir[data-x-dialog="sheet"] .zp-dlg-s { width: 520px; } .ck-app.dir[data-x-dialog="sheet"] .zp-dlg-m { width: 560px; }
+.ck-app.dir[data-x-dialog="sheet"] .zp-df { border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.ck-app.dir[data-x-dialog="drata"] .zp-dlg { border-radius: 6px; overflow: hidden; }
+.ck-app.dir[data-x-dialog="drata"] .zp-dh { background: #f4f6f8; border-bottom: 1px solid var(--cnvs-sys-color-border-divider); padding: 14px 20px; align-items: center; }
+.ck-app.dir[data-x-dialog="drata"] .zp-dh h2 { font-size: 16px; }
+.ck-app.dir[data-x-dialog="drata"] .zp-db { padding: 18px 20px; }
+.ck-app.dir[data-x-dialog="drata"] .zp-df { background: #f4f6f8; border-top: 1px solid var(--cnvs-sys-color-border-divider); padding: 12px 20px; }
+.ck-app.dir[data-x-dialog="v1"] .zp-dh-v1 { display: grid; grid-template-columns: 1fr auto; padding: 32px 32px 4px; }
+.ck-app.dir[data-x-dialog="v1"] .zp-dh-v1 h2 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.01em; }
+.ck-app.dir[data-x-dialog="v1"] .zp-dh-v1 p { grid-column: 1; }
+.ck-app.dir[data-x-dialog="v1"] .zp-dh-v1 .ck-ibtn { grid-row: 1; grid-column: 2; }
+.ck-app.dir[data-x-dialog="v1"] .zp-db { padding: 16px 32px; }
+.ck-app.dir[data-x-dialog="v1"] .zp-df { flex-direction: row-reverse; justify-content: flex-start; padding: 16px 32px 32px; }
+.ck-app.dir[data-x-dialog="v1"] .zp-dfl { margin-inline-end: 0; margin-inline-start: auto; }
+.ck-app.dir[data-x-dialog="full"] .zp-scrim { background: var(--cnvs-sys-color-surface-default); place-items: stretch; }
+.ck-app.dir[data-x-dialog="full"] .zp-dlg { width: auto; max-height: none; box-shadow: none; border-radius: 0; padding: 24px max(48px, calc((100% - 960px) / 2)); }
+.ck-app.dir[data-x-dialog="full"] .zp-dh { border-bottom: 1px solid var(--cnvs-sys-color-border-divider); padding-bottom: 18px; }
+.ck-app.dir[data-x-dialog="full"] .zp-df { justify-content: flex-start; flex-direction: row-reverse; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+
+/* Toasts: Canvas Kit bottom left; top right (v2); a green bar under the top bar (Drata); a banner in the page (V3); a dark snackbar (new) */
+.zp-toast { display: flex; align-items: center; gap: 12px; width: 420px; padding: 12px 14px; border-radius: var(--cnvs-sys-shape-x2); background: var(--cnvs-sys-color-surface-default); border: 1px solid var(--cnvs-sys-color-border-container); box-shadow: 0 12px 32px rgba(31, 38, 46, 0.2); text-align: left; z-index: 15; }
+.zp-toast > .zp-ic { width: 22px; height: 22px; color: var(--cnvs-base-palette-green-600); }
+.zp-toast > div { display: grid; flex: 1; min-width: 0; }
+.zp-toast b { color: var(--cnvs-sys-color-fg-stronger); }
+.zp-toast span:not(.ck-link):not(.ck-ibtn) { color: var(--cnvs-sys-color-fg-muted-default); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zp-toast-ck { position: absolute; left: 40px; bottom: 28px; }
+.zp-toast-top { position: absolute; right: 24px; top: 80px; }
+.zp-toast-dark { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1f2733; border-color: #1f2733; border-radius: 999px; width: auto; padding: 10px 12px 10px 18px; }
+.zp-toast-dark b { color: #fff; } .zp-toast-dark span:not(.ck-link):not(.ck-ibtn) { color: #aab4c0; } .zp-toast-dark .ck-link { color: #8fb8ff; } .zp-toast-dark .ck-ibtn { color: #cfd6de; }
+.zp-toast-dark > div { display: flex; gap: 10px; align-items: baseline; }
+.zp-toast-drata { position: absolute; left: 0; right: 0; top: 64px; width: auto; border-radius: 0; border: 0; box-shadow: none; background: #e7f5ee; border-bottom: 1px solid #b7e0c8; padding: 10px 24px; }
+.zp-toast-drata > div { display: flex; gap: 10px; align-items: baseline; }
+.zp-toast-inline { position: static; width: auto; box-shadow: none; background: #eef8f2; border-color: #b7e0c8; }
+
+/* Choosing several rows: a bar in the toolbar's place (V3); a floating bar (new); a banner (Drata); a count and an Actions menu (Canvas Kit) */
+.zp-selbar { background: var(--cnvs-base-palette-blue-50, #eaf2ff); border: 1px solid var(--cnvs-base-palette-blue-200, #b5d0ff); border-radius: var(--cnvs-sys-shape-x2); padding: 6px 10px; min-height: 48px; }
+.zp-vr { width: 1px; align-self: stretch; background: var(--cnvs-base-palette-blue-200, #b5d0ff); }
+.zp-float { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 18px; border-radius: 12px; background: #1f2733; color: #fff; box-shadow: 0 12px 32px rgba(31, 38, 46, 0.3); z-index: 10; white-space: nowrap; }
+.zp-float .ck-btn-secondary { background: #2f3a48; color: #fff; border-color: #3d4a5a; }
+.zp-float .ck-link { color: #8fb8ff; }
+.zp-float .ck-ibtn { color: #cfd6de; }
+.zp-float-s { width: 1px; height: 22px; background: #3d4a5a; }
+.zp-banner { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 4px; background: #e8f0fe; border: 1px solid #c6d8fb; }
+.zp-cbh { display: inline-flex; }
+
+/* Search and actions */
+.zp-pal { width: 680px; display: grid; background: var(--cnvs-sys-color-surface-default); border-radius: 12px; box-shadow: 0 24px 60px rgba(31, 38, 46, 0.32); overflow: hidden; text-align: left; }
+.zp-pin { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; border-bottom: 1px solid var(--cnvs-sys-color-border-divider); font-size: 16px; color: var(--cnvs-sys-color-fg-stronger); }
+.zp-res { display: grid; gap: 1px; padding: 6px 8px 8px; }
+.zp-res .zp-mh { padding: 10px 10px 4px; }
+.zp-ri { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 8px; min-width: 0; }
+.zp-ri.on { background: var(--cnvs-base-palette-blue-50, #eaf2ff); box-shadow: inset 3px 0 0 var(--cnvs-base-palette-blue-600); }
+.zp-ri .ck-ic, .zp-ri .zp-ic { width: 16px; height: 16px; color: var(--cnvs-sys-color-fg-muted-default); }
+.zp-rc { font-weight: 600; color: var(--cnvs-sys-color-fg-stronger); white-space: nowrap; }
+.zp-rt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zp-ri kbd { margin-inline-start: auto; }
+.zp-pfoot { display: flex; gap: 18px; padding: 10px 18px; border-top: 1px solid var(--cnvs-sys-color-border-divider); color: var(--cnvs-sys-color-fg-muted-default); font-size: 12px; }
+.zp-pfoot span { display: inline-flex; gap: 4px; align-items: center; }
+.zp-pal-split { width: 1060px; }
+.zp-pal-2 { display: grid; grid-template-columns: 1fr 440px; min-height: 0; }
+.zp-pal-pv { display: grid; gap: 12px; align-content: start; padding: 18px 20px; border-inline-start: 1px solid var(--cnvs-sys-color-border-divider); background: var(--cnvs-sys-color-surface-alt-default, #fafbfc); }
+.zp-pal-pv h3 { margin: 0; font-size: 18px; }
+.zp-pal-drop { position: absolute; top: 58px; left: 292px; width: 620px; z-index: 20; border-radius: 0 0 12px 12px; border: 1px solid var(--cnvs-sys-color-border-container); }
+.ck-gsearch.zp-gs-on { background: #fff; outline: 2px solid var(--cnvs-base-palette-blue-600); }
+.zp-q { color: var(--cnvs-sys-color-fg-stronger); }
+.zp-pal-full { position: absolute; inset: 0; z-index: 20; width: auto; border-radius: 0; box-shadow: none; align-content: start; padding: 32px max(48px, calc((100% - 880px) / 2)); }
+.zp-pal-full .zp-pin { font-size: 22px; height: 72px; border: 0; border-bottom: 2px solid var(--cnvs-base-palette-blue-600); }
+
+/* Hover cards */
+.zp-hc { width: 300px; display: grid; gap: 10px; padding: 14px; background: var(--cnvs-sys-color-surface-default); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); box-shadow: 0 12px 32px rgba(31, 38, 46, 0.18); text-align: left; white-space: normal; }
+.zp-hc b { color: var(--cnvs-sys-color-fg-stronger); font-size: 15px; }
+.zp-hc .dir-dl > div { grid-template-columns: 130px 1fr; }
+.zp-hc-rich { width: 380px; }
+.zp-hc-f { gap: 14px; padding-top: 8px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.zp-tip { padding: 6px 10px; border-radius: 6px; background: #1f2733; color: #fff; font-size: 12px; white-space: nowrap; }
+.zp-hov { outline: 2px solid var(--cnvs-base-palette-blue-600); outline-offset: 2px; }
+
+/* Editing one value */
+.zp-editing { position: relative; }
+.zp-ed-t { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; margin: -2px -6px; border-radius: 6px; outline: 2px solid var(--cnvs-base-palette-blue-600); }
+.zp-inl { display: inline-flex; align-items: center; gap: 4px; }
+.zp-inl .ck-input { height: 32px; min-width: 120px; }
+.zp-inl .ck-ibtn { width: 30px; height: 30px; }
+.zp-ok { background: var(--cnvs-base-palette-blue-600); color: #fff; border-radius: 6px; }
+.zp-editing .zp-pop { width: 280px; }
+.zp-editing .zp-pop .ck-input { width: 100%; }
+.zp-editing .zp-menu { min-width: 240px; }
+
+/* Previews by pick */
+.ck-app.dir .zp-p-split { width: 50%; flex: none; }
+.ck-app.dir .zp-p-over, .ck-app.dir .zp-p-wide { height: 100%; box-shadow: -12px 0 40px rgba(31, 38, 46, 0.2); }
+.ck-app.dir .zp-p-wide { width: 72%; }
+.zp-prev-m { padding: 0; overflow: hidden; }
+.zp-open-row td { background: var(--cnvs-base-palette-blue-50, #eaf2ff); }
+.zp-exp td { background: #fafbfc; height: auto !important; padding: 0 !important; }
+.zp-exp-b { display: grid; grid-template-columns: 300px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 16px 20px; border-inline-start: 3px solid var(--cnvs-base-palette-blue-600); }
+.zp-p-cm { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.zp-cmp { display: grid; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.zp-cmp .ck-input { width: 100%; }
+
+/* Evidence review */
+.zp-rev { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+.zp-doc { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); background: #eef0f3; overflow: hidden; }
+.zp-doc-bar { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px 0 14px; background: var(--cnvs-sys-color-surface-default); border-bottom: 1px solid var(--cnvs-sys-color-border-divider); }
+.zp-page { width: 62%; margin: 20px auto; padding: 36px 32px; display: grid; gap: 12px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .08); min-height: 380px; align-content: start; }
+.zp-page i { display: block; height: 8px; border-radius: 4px; background: #dfe3e8; }
+.zp-page i:first-child { height: 14px; background: #c5ccd5; margin-bottom: 10px; }
+.zp-rev-s { display: grid; gap: 18px; align-content: start; }
+
+/* Notifications */
+.zp-notes-at { position: absolute; right: 64px; top: 58px; z-index: 20; }
+.zp-notes { width: 400px; }
+.zp-notes .ck-tabs { padding: 0 14px; }
+.zp-nl { display: grid; padding: 4px 0 8px; }
+.zp-n { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; position: relative; }
+.zp-n.un { background: var(--cnvs-base-palette-blue-50, #f2f7ff); }
+.zp-n > div { display: grid; gap: 2px; flex: 1; }
+.zp-n .ck-who { gap: 0; } .zp-n .ck-who { font-size: 0; }
+.zp-un { width: 8px; height: 8px; border-radius: 50%; background: var(--cnvs-base-palette-blue-600); margin-top: 6px; }
+
+/* Empty results: Canvas Kit illustration; one line (v1); Drata dashed box; inside the table (V3) */
+.zp-e { display: grid; justify-items: center; gap: 8px; padding: 56px 24px; background: var(--cnvs-sys-color-surface-default); border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); text-align: center; }
+.zp-e b { font-size: 16px; color: var(--cnvs-sys-color-fg-stronger); }
+.zp-ill { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--cnvs-base-palette-blue-50, #eaf2ff); color: var(--cnvs-base-palette-blue-600); }
+.zp-ill .ck-ic { width: 32px; height: 32px; }
+.zp-e-plain { display: block; padding: 18px 20px; text-align: left; }
+.zp-e-drata { border: 1.5px dashed var(--cnvs-sys-color-border-input-default); background: transparent; border-radius: 6px; }
+.zp-e-rows { border: 0; padding: 32px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 12px; }
+.zp-e-rows b { font-size: 14px; }
+.zp-fon { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--cnvs-base-palette-blue-50, #eaf2ff); color: var(--cnvs-base-palette-blue-700, #0b4bb3); font-weight: 500; }
+
+/* Inputs: Canvas Kit outlined; filled (v2); underlined (v1); Drata square; pill (new) */
+.ck-app.dir[data-x-inputs="filled"] .ck-input, .ck-app.dir[data-x-inputs="filled"] .ck-select { background: #eef1f4; border-color: transparent; }
+.ck-app.dir[data-x-inputs="underline"] .ck-input, .ck-app.dir[data-x-inputs="underline"] .ck-select { border-width: 0 0 1.5px; border-radius: 0; background: transparent; padding-inline: 2px; }
+.ck-app.dir[data-x-inputs="drata"] .ck-input, .ck-app.dir[data-x-inputs="drata"] .ck-select { border-radius: 3px; border-color: #c8ced6; height: 36px; }
+.ck-app.dir[data-x-inputs="pill"] .ck-input, .ck-app.dir[data-x-inputs="pill"] .ck-select { border-radius: 999px; padding-inline: 16px; }
+.ck-app.dir[data-x-inputs="pill"] .zp-ta { border-radius: 18px; }
+
+/* Checkboxes and radios: Canvas Kit; round (new); Drata black; v1 accent outline */
+.ck-app.dir[data-x-checks="round"] .ck-cb { border-radius: 50%; }
+.ck-app.dir[data-x-checks="drata"] .ck-cb { border-radius: 2px; border-color: #3b4450; }
+.ck-app.dir[data-x-checks="drata"] .ck-cb.on, .ck-app.dir[data-x-checks="drata"] .ck-cb.part { background: #1f2733; border-color: #1f2733; }
+.ck-app.dir[data-x-checks="drata"] .zp-radio.on { border-color: #1f2733; }
+.ck-app.dir[data-x-checks="v1"] .ck-cb { border-color: var(--cnvs-base-palette-blue-600); }
+.ck-app.dir[data-x-checks="v1"] .ck-cb.on, .ck-app.dir[data-x-checks="v1"] .ck-cb.part { background: #fff; color: var(--cnvs-base-palette-blue-600); }
+.ck-app.dir[data-x-checks="v1"] .ck-cb.part i { background: var(--cnvs-base-palette-blue-600); }
+.ck-app.dir[data-x-checks="v1"] .zp-radio.on { border-width: 1.5px; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 8px var(--cnvs-base-palette-blue-600); }
+
+/* Board thumbnails */
+.bd-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 96px; position: relative; }
+.bd-pn-l { display: grid; gap: 5px; align-content: start; padding: 6px; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: 6px; background: #fff; }
+.bd-pn-l i { display: block; height: 9px; border-radius: 3px; background: #e4e8ec; }
+.bd-pn-l i.on { background: var(--cnvs-base-palette-blue-200, #b5d0ff); }
+.bd-pn-p { display: grid; gap: 5px; align-content: start; padding: 8px; border-radius: 6px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); box-shadow: 0 6px 16px rgba(31, 38, 46, .15); }
+.bd-pn-p b { display: block; height: 10px; width: 70%; border-radius: 3px; background: #c5ccd5; }
+.bd-pn-p i { display: block; height: 8px; border-radius: 3px; background: #e4e8ec; }
+.bd-pn-side { grid-template-columns: 1.4fr 1fr; }
+.bd-pn-split { grid-template-columns: 1fr 1fr; }
+.bd-pn-over, .bd-pn-wide, .bd-pn-modal { grid-template-columns: 1fr; }
+.bd-pn-over .bd-pn-p { position: absolute; right: 0; top: 0; bottom: 0; width: 46%; }
+.bd-pn-wide .bd-pn-p { position: absolute; right: 0; top: 0; bottom: 0; width: 78%; }
+.bd-pn-modal .bd-pn-p { position: absolute; left: 18%; right: 18%; top: 12px; bottom: 12px; }
+.bd-pn-over::after, .bd-pn-wide::after, .bd-pn-modal::after { content: ""; position: absolute; inset: 0; background: rgba(31, 38, 46, .2); border-radius: 6px; z-index: 0; }
+.bd-pn-over .bd-pn-p, .bd-pn-wide .bd-pn-p, .bd-pn-modal .bd-pn-p { z-index: 1; }
+.bd-pn-inline { grid-template-columns: 1fr; }
+.bd-pn-inline .bd-pn-p { box-shadow: none; border-inline-start: 3px solid var(--cnvs-base-palette-blue-600); position: absolute; left: 0; right: 0; top: 40px; height: 38px; }
+.bd-dlgw { position: relative; height: 190px; }
+.bd-dlgw .zp-scrim { border-radius: 6px; }
+.bd-dlgw .zp-dlg { transform: scale(.86); }
+.ck-app.dir[data-x-dialog="sheet"] .bd-dlgw .zp-dlg, .ck-app.dir[data-x-dialog="sheet"] .bd-dlgw .zp-dlg-t { min-width: 0; width: 70%; transform: none; }
+.bd-tw { position: relative; height: 110px; border-radius: 6px; background: #f3f5f7; overflow: hidden; }
+.bd-tw .zp-toast { width: 240px; padding: 8px 10px; }
+.bd-tw-ck .zp-toast { left: 10px; bottom: 10px; } .bd-tw-top .zp-toast { top: 10px; right: 10px; }
+.bd-tw-drata .zp-toast { top: 0; width: auto; } .bd-tw-inline .zp-toast { position: absolute; top: 10px; left: 10px; right: 10px; width: auto; }
+.bd-tw-dark .zp-toast { bottom: 10px; width: auto; }
+.bd-bulk { position: relative; min-height: 120px; padding-bottom: 60px; }
+.bd-bulk .ck-input-search { min-width: 0; }
+.bd-bulk .zp-float { bottom: 6px; }
+.bd-pal { position: relative; display: grid; border-radius: 10px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); box-shadow: 0 10px 24px rgba(31, 38, 46, .18); overflow: hidden; }
+.bd-pal .zp-pin { height: 40px; font-size: 14px; }
+.bd-pal-split { grid-template-columns: 1.3fr 1fr; } .bd-pal-split .zp-pin { grid-column: 1 / -1; }
+.bd-pal-pv { grid-column: 2; grid-row: 2 / span 2; background: #f3f5f7; border-inline-start: 1px solid var(--cnvs-sys-color-border-divider); }
+.bd-pal-drop { border-radius: 0 0 10px 10px; border-top: 3px solid var(--cnvs-base-palette-blue-600); }
+.bd-pal-full { box-shadow: none; border-radius: 0; border: 0; }
+.bd-pal-full .zp-pin { border-bottom: 2px solid var(--cnvs-base-palette-blue-600); font-size: 18px; }
+.bd-hv { position: relative; height: 150px; }
+.bd-hv .zp-hc, .bd-hv .zp-tip { position: absolute; top: 34px; left: 0; width: 240px; }
+.bd-hv .zp-tip { width: auto; }
+.bd-hv-side i { position: absolute; right: 0; top: 0; bottom: 0; width: 45%; border-radius: 6px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); box-shadow: -6px 0 16px rgba(31, 38, 46, .12); }
+.bd-mini-dlg { display: inline-block; padding: 6px 12px; border-radius: 6px; background: #fff; box-shadow: 0 8px 20px rgba(31, 38, 46, .2); }
+.bd-opt-b:has(.zp-editing) { min-height: 210px; }
+.zp-p-cm .ck-spanel-b, .zp-p-cm .dir-tl { align-content: start; }
+.zp-p-cm .dir-tl { display: grid; gap: 14px; }
+/* Dialog thumbnails: the real dialog, scaled into the option */
+.bd-dlgw { position: relative; height: 170px; overflow: hidden; border-radius: 6px; }
+.bd-dlgw .zp-scrim { position: absolute; inset: 0; display: block; overflow: hidden; }
+.bd-dlgw .zp-dlg, .ck-app.dir[data-x-dialog] .bd-dlgw .zp-dlg { position: absolute; left: 50%; top: 50%; width: 300px !important; min-width: 300px !important; max-width: none; height: auto; margin: 0; transform: translate(-50%,-50%) scale(.52); transform-origin: center; }
+.ck-app.dir[data-x-dialog="sheet"] .bd-dlgw .zp-dlg { left: auto; right: 0; top: 0; height: 327px; transform: scale(.52); transform-origin: top right; }
+.bd-dlgw .zp-dlg, .ck-app.dir[data-x-dialog] .bd-dlgw .zp-dlg { max-height: none; background: #fff; }
+.bd-bulk { zoom: .62; }
+.bd-pal { zoom: .7; }
+
+/* Patterns from Vanta and Drata on WS-X90's data (mod-zzzz-v8-dvd.js). */
+.vd-ring { --sz: 112px; display: inline-grid; place-items: center; width: var(--sz); height: var(--sz); border-radius: 50%; background: conic-gradient(var(--cnvs-base-palette-green-600) calc(var(--v) * 1%), var(--cnvs-base-palette-slate-100, #e8ecf0) 0); position: relative; flex: none; }
+.vd-ring::before { content: ""; position: absolute; inset: calc(var(--sz) * .11); border-radius: 50%; background: var(--cnvs-sys-color-surface-default); }
+.vd-ring b { position: relative; font-size: calc(var(--sz) * .24); color: var(--cnvs-sys-color-fg-stronger); }
+.vd-ring-m { --sz: 72px; } .vd-ring-s { --sz: 56px; }
+.vd-ck { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--cnvs-sys-color-border-input-default); flex: none; background: #fff; }
+.vd-ck.ok { background: var(--cnvs-base-palette-green-600); border-color: var(--cnvs-base-palette-green-600); color: #fff; }
+.vd-ck .ck-ic { width: 14px; height: 14px; stroke-width: 3; }
+.vd-hello h1 { margin: 0; font-size: 28px; line-height: 36px; color: var(--cnvs-sys-color-fg-stronger); }
+.vd-hello { display: grid; gap: 4px; }
+.vd-home { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.vd-road-h { display: flex; align-items: center; gap: 16px; }
+.vd-road-h > div { display: grid; gap: 2px; }
+.vd-road-h b { font-size: 16px; color: var(--cnvs-sys-color-fg-stronger); }
+.vd-road { list-style: none; margin: 0; padding: 0; display: grid; }
+.vd-road li { display: flex; align-items: center; gap: 14px; min-height: 56px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.vd-road li > div { display: grid; flex: 1; }
+.vd-road li b { color: var(--cnvs-sys-color-fg-strong); font-weight: 500; }
+.vd-road li.done b { color: var(--cnvs-sys-color-fg-muted-default); text-decoration: line-through; text-decoration-color: #c5ccd5; }
+.vd-road li.now { background: var(--cnvs-base-palette-blue-50, #f2f7ff); margin: 0 -24px; padding: 0 24px; box-shadow: inset 3px 0 0 var(--cnvs-base-palette-blue-600); }
+.vd-score { display: flex; align-items: center; gap: 28px; }
+.vd-score-l { display: grid; gap: 8px; flex: 1; }
+.vd-score-l > div { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; }
+.vd-score-l i { width: 10px; height: 10px; border-radius: 2px; }
+.vd-score-l b { color: var(--cnvs-sys-color-fg-stronger); }
+.vd-needs { display: grid; }
+.vd-need { display: grid; grid-template-columns: 20px 1fr auto 16px; gap: 12px; align-items: center; min-height: 52px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.vd-need:first-child { border-top: 0; }
+.vd-need b { font-size: 18px; color: var(--cnvs-sys-color-fg-stronger); }
+.vd-need .ck-ic { color: var(--cnvs-sys-color-fg-muted-default); }
+.vd-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.vd-fw { gap: 16px; }
+.vd-fw-h { display: flex; align-items: center; gap: 16px; }
+.vd-fw-h > div { display: grid; gap: 4px; min-width: 0; }
+.vd-fw-h b { font-size: 15px; }
+.vd-fw-d { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.vd-fw-d dt { color: var(--cnvs-sys-color-fg-muted-default); font-size: 12px; }
+.vd-fw-d dd { margin: 2px 0 0; }
+.vd-tests { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
+.vd-cats { display: grid; gap: 2px; }
+.vd-cats hr { border: 0; border-top: 1px solid var(--cnvs-sys-color-border-divider); margin: 8px 0; width: 100%; }
+.vd-cat { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 8px; color: var(--cnvs-sys-color-fg-strong); }
+.vd-cat b { margin-inline-start: auto; color: var(--cnvs-sys-color-fg-muted-default); font-weight: 500; }
+.vd-cat.on { background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); font-weight: 600; }
+.vd-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.vd-dot-overdue { background: var(--cnvs-base-palette-red-600, #c62828); } .vd-dot-duesoon { background: var(--cnvs-base-palette-amber-400, #f5b400); } .vd-dot-onschedule { background: var(--cnvs-base-palette-green-600); }
+.vd-grp { display: grid; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); overflow: hidden; }
+.vd-grp-h { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #f7f8fa; border-bottom: 1px solid var(--cnvs-sys-color-border-divider); }
+.vd-test { display: grid; grid-template-columns: minmax(0, 1fr) auto 180px 16px; gap: 14px; align-items: center; min-height: 56px; padding: 0 16px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.vd-test:first-of-type { border-top: 0; }
+.vd-grp-h + .vd-test { border-top: 0; }
+.vd-test > div { display: grid; min-width: 0; }
+.vd-test b { color: var(--cnvs-sys-color-fg-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vd-test.on { background: var(--cnvs-base-palette-blue-50, #f2f7ff); box-shadow: inset 3px 0 0 var(--cnvs-base-palette-blue-600); }
+.vd-find { padding: 2px 8px; border-radius: 999px; background: #fdecea; color: var(--cnvs-base-palette-red-600, #c62828); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.vd-state { display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--cnvs-sys-shape-x2); }
+.vd-state > div { display: grid; gap: 2px; }
+.vd-state-late { background: #fdecea; color: #8a1c14; }
+.vd-state-cau { background: #fff6e0; color: #6b4a00; }
+.vd-state span { font-size: 12px; opacity: .85; }
+.vd-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.vd-tile { display: grid; gap: 2px; padding: 14px 16px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); }
+.vd-tile b { font-size: 24px; color: var(--cnvs-sys-color-fg-stronger); }
+.vd-tile span { color: var(--cnvs-sys-color-fg-muted-default); }
+.vd-tile.on { border-color: var(--cnvs-base-palette-blue-600); box-shadow: inset 0 0 0 1px var(--cnvs-base-palette-blue-600); }
+.vd-sel { font-weight: 600; }
+.ck-table tr:has(.vd-sel) td { background: var(--cnvs-base-palette-blue-50, #f2f7ff); }
+.vd-drawer { width: 480px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.vd-drawer h3 { margin: 0; font-size: 18px; line-height: 26px; }
+.vd-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.vd-steps li { display: grid; justify-items: center; gap: 6px; position: relative; font-size: 12px; color: var(--cnvs-sys-color-fg-muted-default); }
+.vd-steps li::before { content: ""; position: absolute; top: 11px; left: -50%; right: 50%; height: 2px; background: #dfe3e8; z-index: 0; }
+.vd-steps li:first-child::before { display: none; }
+.vd-steps li.done::before { background: var(--cnvs-base-palette-green-600); }
+.vd-steps .vd-ck { position: relative; z-index: 1; }
+.vd-file { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); }
+.vd-file > div { display: grid; flex: 1; min-width: 0; }
+.vd-file > .ck-ic { width: 28px; height: 28px; color: var(--cnvs-base-palette-blue-600); }
+.vd-people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.vd-pc { display: grid; justify-items: center; gap: 6px; padding: 20px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); }
+.vd-av { width: 52px !important; height: 52px !important; font-size: 18px !important; }
+.vd-role { display: inline-flex; padding: 2px 8px; border-radius: 4px; background: #eef1f5; color: var(--cnvs-sys-color-fg-strong); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.vd-ch { display: flex; align-items: flex-end; gap: 10px; }
+.vd-ch h1 { margin: 4px 0 0; font-size: 28px; line-height: 36px; color: var(--cnvs-sys-color-fg-stronger); }
+.vd-ctl { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
+.vd-meter { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); }
+.vd-meter > div { display: grid; gap: 2px; }
+.vd-meter b { font-size: 16px; }
+.vd-meter .dir-ladder, .vd-meter .dir-stepper { max-width: 440px; }
+.vd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.vd-list { display: grid; }
+.vd-li { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--cnvs-sys-color-border-divider); }
+.vd-li:first-child { border-top: 0; }
+.vd-li > div { display: grid; flex: 1; min-width: 0; }
+.vd-li > div span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vd-bad { color: var(--cnvs-base-palette-red-600, #c62828); font-weight: 500; white-space: nowrap; }
+.vd-side { display: grid; gap: 16px; padding: 18px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); border-radius: var(--cnvs-sys-shape-x2); }
+.vd-side > div { display: grid; gap: 4px; }
+.vd-seg { display: flex; gap: 2px; height: 8px; }
+/* Fits beside a drawer */
+.vd-drawer .ck-spanel-b { align-content: start; }
+.vd-tests { grid-template-columns: minmax(0, 1fr); }
+.vd-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.vd-cats hr { display: none; }
+.vd-cat { height: 32px; border: 1px solid var(--cnvs-sys-color-border-container); background: #fff; border-radius: 999px; padding: 0 12px; }
+.vd-cat b { margin-inline-start: 6px; }
+.vd-cat.on { background: var(--cnvs-sys-color-fg-stronger, #1f2733); color: #fff; border-color: transparent; }
+.vd-cat.on b { color: rgba(255, 255, 255, .75); }
+.vd-test { grid-template-columns: minmax(0, 1fr) auto 150px 16px; }
+.vd-tp { width: 380px; }
+.vd-meter { flex-wrap: wrap; }
+.vd-meter > .dir-ladder, .vd-meter > .dir-stepper, .vd-meter > .dir-check, .vd-meter > .dir-rings, .vd-meter > .dir-pbar, .vd-meter > .dir-bignum { flex: 1 1 100%; max-width: none; }
+.vd-meter > .ck-sp { display: none; }
 
 </style>
 
@@ -53855,8 +54289,21 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     { id: "progress", g: "Parts", t: "Where a control stands", rec: "ladder", scr: "control", o: [["ladder", "Status ladder (the app)"], ["bar", "One bar (v1)"], ["rings", "Rings (v2)"], ["drata", "Checklist (Drata)"], ["ck", "Stepper (Canvas Kit)"], ["console", "Readiness box (GitHub)"], ["big", "One big number (new)"]] },
     { id: "comments", g: "Parts", t: "Comments and activity", rec: "section", scr: "control", o: [["section", "A section (the app)"], ["tab", "An Activity tab (v2)"], ["drata", "Folded away (Drata)"], ["ck", "A feed with Add comment (Canvas Kit)"], ["console", "A conversation (GitHub)"]] },
     { id: "overview", g: "Parts", t: "A program's overview", rec: "band", scr: "overview", o: [["band", "A band and a chart (v2)"], ["chart", "Chart first (v1)"], ["blocks", "Many blocks (V3)"], ["drata", "Score ring and checklist (Drata)"], ["ck", "Tiles and two cards (Canvas Kit)"], ["story", "One big number (new)"]] },
+    // Panels and the components inside them (mod-zzzz-v8-dpanels.js)
+    { id: "panel", g: "Panels and components", t: "How a preview opens", rec: "side", scr: "preview", o: [["side", "Beside, pushing the table (Canvas Kit)"], ["over", "Drawer over the page (Drata)"], ["split", "Half and half (v2)"], ["modal", "A dialog (v1)"], ["inline", "The row opens in place (new)"], ["wide", "Wide sheet (new)"]] },
+    { id: "menu", g: "Panels and components", t: "Menus", rec: "icons", scr: "rowmenu", o: [["ck", "Plain (Canvas Kit)"], ["icons", "Icons and shortcuts (V3)"], ["grouped", "Grouped with headings (new)"], ["drata", "Compact, caps headings (Drata)"], ["dark", "Dark (v1)"]] },
+    { id: "dialog", g: "Panels and components", t: "Dialogs", rec: "ck", scr: "assign", o: [["ck", "Centered (Canvas Kit)"], ["sheet", "Sheet from the right (V3)"], ["drata", "Header and footer bands (Drata)"], ["v1", "Big title (v1)"], ["full", "Takes the page (new)"]] },
+    { id: "popover", g: "Panels and components", t: "A filter's values", rec: "checks", scr: "filter", o: [["checks", "Checkbox list (Canvas Kit)"], ["search", "Search, then the list (V3)"], ["chips", "Toggle chips (v2)"], ["drata", "Radios with Apply (Drata)"], ["builder", "Condition builder (new)"]] },
+    { id: "toast", g: "Panels and components", t: "After an action", rec: "ck", scr: "toast", o: [["ck", "Toast, bottom left (Canvas Kit)"], ["top", "Toast, top right (v2)"], ["drata", "Bar under the top (Drata)"], ["inline", "Banner in the page (V3)"], ["dark", "Dark snackbar (new)"]] },
+    { id: "bulk", g: "Panels and components", t: "Choosing several rows", rec: "bar", scr: "bulk", o: [["bar", "Bar in the toolbar's place (V3)"], ["float", "Floating bar (new)"], ["drata", "Banner above the table (Drata)"], ["ck", "Count and an Actions menu (Canvas Kit)"]] },
+    { id: "palette", g: "Panels and components", t: "Search and actions (⌘K)", rec: "ck", scr: "palette", o: [["ck", "Centered list (Canvas Kit)"], ["split", "List and a preview (new)"], ["drop", "Drops from the search bar (Drata)"], ["full", "Full screen (v1)"]] },
+    { id: "hover", g: "Panels and components", t: "Pointing at a linked record", rec: "card", scr: "hover", o: [["card", "Hover card (Canvas Kit)"], ["tip", "One-line tooltip (v1)"], ["rich", "Card with its progress (new)"], ["side", "Peek panel (Drata)"]] },
+    { id: "edit", g: "Panels and components", t: "Editing one value", rec: "popover", scr: "edit", o: [["popover", "Popover with a search (V3)"], ["inline", "Field in place (v2)"], ["menu", "A dropdown (Drata)"], ["dialog", "A dialog (v1)"]] },
+    { id: "emptyres", g: "Panels and components", t: "A filter that finds nothing", rec: "ck", scr: "empty", o: [["ck", "Illustration and Clear filters (Canvas Kit)"], ["plain", "One line (v1)"], ["drata", "Dashed box (Drata)"], ["rows", "Inside the table (V3)"]] },
+    { id: "inputs", g: "Panels and components", t: "Text fields", rec: "ck", scr: "fields", o: [["ck", "Outlined (Canvas Kit)"], ["filled", "Filled (v2)"], ["underline", "Underlined (v1)"], ["drata", "Square (Drata)"], ["pill", "Pill (new)"]] },
+    { id: "checks", g: "Panels and components", t: "Checkboxes and radios", rec: "ck", scr: "bulk", o: [["ck", "Rounded square (Canvas Kit)"], ["round", "Round (new)"], ["drata", "Black (Drata)"], ["v1", "Outlined accent (v1)"]] },
   ];
-  ROWS.forEach((r) => { r.snip = SNIP[r.id]; });
+  ROWS.forEach((r) => { r.snip = SNIP[r.id] || part(r.id); });
 
   // ——— Picks: the db's feedback collection, else this browser ———
   // A pick is pending until its own write lands: a snapshot never replaces it, and the db's copy is written again once
@@ -53921,7 +54368,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const store = () => (mode === "db" ? "Saved to the artifact" : mode === "local" ? "Saved on this device" : "");
   const liveHtml = () => {
     const p = trying ? mix({ [trying[0]]: trying[1] }) : mix();
-    return `<div class="bd-chips" role="group" aria-label="Screen">${screens().map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}</div>
+    const gs = [...new Set(screens().map((x) => x[2]))];
+    return `<div class="bd-chips" role="group" aria-label="Screen">${gs.map((g) => `<span class="bd-chg">${esc(g)}</span>${screens().filter((x) => x[2] === g).map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}`).join("")}</div>
       <div class="ckba-fit bd-live-fit" data-bd-fit>${screenOf(live, p)}</div>`;
   };
   function boardHtml(tabsHtml) {
@@ -53936,7 +54384,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       <div class="bd-all" id="bd-all">${allHtml()}</div>
     </div>`;
   }
-  const allHtml = () => { const p = mix(); return screens().map(([id, t]) => `<section class="bd-s"><h4>${esc(t)}</h4><div class="ckba-fit" data-bd-fit>${screenOf(id, p)}</div></section>`).join(""); };
+  const allHtml = () => { const p = mix(); const gs = [...new Set(screens().map((x) => x[2]))]; return gs.map((g) => `<h4 class="bd-sg">${esc(g)}</h4>${screens().filter((x) => x[2] === g).map(([id, t]) => `<section class="bd-s"><h4>${esc(t)}</h4><div class="ckba-fit" data-bd-fit>${screenOf(id, p)}</div></section>`).join("")}`).join(""); };
 
   // ——— 1 or 2: the current pick against each other option in turn, one row at a time ———
   function eyeStart(id) {
@@ -54399,6 +54847,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     ["phone", "On a phone", phone, null],
   ];
 
+  const EXTRA = {};
   function draw() {
     const tabsHtml = S["before-after"] ? (() => { const t = document.createElement("template"); t.innerHTML = S["before-after"](); const el = t.content.querySelector(".ba-tabs"); if (el) el.querySelectorAll('[role="tab"]').forEach((x) => { const sel = x.dataset.go === ROUTE; x.setAttribute("aria-selected", String(sel)); x.classList.toggle("on", sel); }); return el ? el.outerHTML : ""; })() : "";
     setTimeout(fit, 0);
@@ -54435,7 +54884,14 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // draw(id, picks): one screen drawn with the Board's picks; list(): the screens in order, [id, title].
   PA.dirba = {
     count: () => SCREENS.length,
-    list: () => SCREENS.map(([id, t]) => [id, t]),
+    list: () => SCREENS.map(([id, t, , , g]) => [id, t, g || "Pages"]),
+    // More screens and parts from mod-zzzz-v8-dpanels.js: add(id, title, draw, group), replace(id, draw), and the helpers.
+    add: (id, t, f, g) => { SCREENS.push([id, t, f, null, g]); },
+    replace: (id, f) => { const s = SCREENS.find((x) => x[0] === id); if (s) s[2] = f; },
+    addPart: (name, f) => { EXTRA[name] = f; },
+    _: { pk, attrs, blank, who, two, t2, frame, withPanel, ph, views, bar, eyeOn, link, num, cols, rail, standing, ev, cm, composer, recTop, talk, withTalkTab, ctlTable, nameCell, riskTable, AC, CTL, REQ, EVI, RISK, due,
+      picks: () => P,
+      force: (k, v, f) => { const was = P; P = Object.assign({}, P, { [k]: v }); try { return f(); } finally { P = was; } } },
     draw: (id, picks) => { const s = SCREENS.find((x) => x[0] === id); if (!s) return ""; const was = P; P = picks || {}; try { return s[2](); } finally { P = was; } },
     // part(name, picks): one piece of a screen drawn with the picks, for the Board's thumbnails.
     part: (name, picks) => {
@@ -54453,11 +54909,453 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
           rows: () => table([{ t: "Control", w: "74px" }, { t: "Name" }, { t: "Status", w: "130px" }], CTL.slice(5, 8).map(([c, t, x]) => [code(c), link(t), status(x)])),
           open: () => table([{ t: "Control", w: "96px" }, { t: "Name" }], CTL.slice(8, 10).map(([c, t]) => [nameCell(c, "AC-17(4)"), link(t)])),
           people: () => `<div class="bd-stack">${who("Priya Raghavan")}${who("Joel Barrantes")}</div>`,
-        }[name];
+        }[name] || EXTRA[name];
         return f ? f() : "";
       } finally { P = was; }
     },
   };
+})();
+
+// ——— module mod-zzzz-v8-dpanels.js ———
+// About › Before & after › Board: the interaction panels and the components inside them, drawn open. A preview (beside,
+// over, split, a dialog, a row opened in place, a wide sheet), menus, dialogs, filter popovers, toasts, choosing several
+// rows, Search and actions, hover cards, editing one value, inputs, checkboxes and an empty result. Each follows the
+// Board's picks (data-x-<row> on the frame; the looks are in mod-zzzz-v8-dpanels.css) and is added to PA.dirba's
+// screens under "Panels open". WS-X90's recorded data only. Mockups only: nothing in the prototype changes.
+(function () {
+  const PA = window.PA; if (!PA || !PA.dirba || !PA.dirba._ || !PA.ckkit) return;
+  const X = PA.dirba._;
+  const K = PA.ckkit;
+  const { esc } = PA.h;
+  const { ic, btn, iconBtn, status, count, avatar, select, search, tabs, crumbs, card, table, pager, code, muted } = K;
+  const { pk, who, two, t2, frame, ph, bar, link, num, cols, standing, ev, cm, recTop, talk, withTalkTab, ctlTable, AC, CTL, RISK, EVI, due, force } = X;
+
+  // A few icons the kit does not draw.
+  const ZI = {
+    x: '<path d="M6 6l12 12M18 6 6 18"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    cols: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 5v14M16 5v14"/>', drag: '<circle cx="9" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="17" r="1.2"/><circle cx="15" cy="17" r="1.2"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', export: '<path d="M12 4v11M7 9l5-5 5 5M5 20h14"/>', map: '<path d="M4 7h10M4 12h16M4 17h7"/><path d="m16 5 3 2-3 2"/>', ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',
+    key: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14h8"/>', page: '<path d="M7 3h7l4 4v14H7z"/><path d="M10 11h5M10 14h5M10 17h3"/>',
+  };
+  const zi = (n) => `<svg class="ck-ic zp-ic" viewBox="0 0 24 24" aria-hidden="true">${ZI[n] || ""}</svg>`;
+  const icon = (n) => (ZI[n] ? zi(n) : ic(n));
+  const cb = (on) => `<span class="ck-cb${on === "part" ? " part" : on ? " on" : ""}">${on === "part" ? "<i></i>" : on ? ic("check") : ""}</span>`;
+  // Put a layer over the whole frame (a scrim, a dialog, a palette), or at the start or end of the page's main column.
+  const overApp = (html, layer) => html.replace(/<\/div>\s*$/, `${layer}</div>`);
+  const inMain = (html, layer, start) => (start ? html.replace(/<main class="ck-main">/, `<main class="ck-main">${layer}`) : html.replace(/<\/main>/, `${layer}</main>`));
+  // An anchor: what was clicked, with what it opened under it.
+  const anc = (trigger, pop, side) => `<span class="zp-anc">${trigger}<span class="zp-fl zp-fl-${side || "l"}">${pop}</span></span>`;
+  // Anchor a popover on a piece of the toolbar if the toolbar draws it, else under the toolbar's start or end.
+  const onBar = (barHtml, finds, pop, side) => {
+    for (const f of finds) { if (f && barHtml.includes(f)) return barHtml.replace(f, anc(f, pop, side)); }
+    return `<div class="zp-anc zp-anc-blk">${barHtml}<span class="zp-fl zp-fl-${side === "r" ? "br" : "bl"}">${pop}</span></div>`;
+  };
+
+  // ——— Menus ———
+  // items: [label, icon, shortcut, tone] · "-" a rule · "#Heading"
+  function menu(items, label) {
+    const v = pk("menu", "ck"), icons = v !== "ck", heads = v === "grouped" || v === "drata";
+    const rows = items.map((it) => {
+      if (it === "-") return heads && v === "grouped" ? "" : `<hr>`;
+      if (typeof it === "string" && it[0] === "#") return heads ? `<div class="zp-mh">${esc(it.slice(1))}</div>` : "";
+      const [t, i, k, tone] = it;
+      return `<div class="zp-mi${tone ? " zp-" + tone : ""}">${icons && i ? icon(i) : ""}<span>${esc(t)}</span>${k && (v === "icons" || v === "dark") ? `<kbd>${esc(k)}</kbd>` : ""}</div>`;
+    }).join("");
+    return `<div class="zp-menu" role="menu" aria-label="${esc(label || "Actions")}">${rows}</div>`;
+  }
+
+  // ——— Popovers ———
+  const popover = (title, body, foot, cls) => `<div class="zp-pop${cls ? " " + cls : ""}">${title ? `<div class="zp-pop-h"><b>${esc(title)}</b></div>` : ""}<div class="zp-pop-b">${body}</div>${foot ? `<div class="zp-pop-f">${foot}</div>` : ""}</div>`;
+  // A filter's values, as the pick draws them.
+  function filterPop(name, vals) {
+    const v = pk("popover", "checks");
+    if (v === "chips") return popover(name, `<div class="zp-chips">${vals.map(([t, n, on]) => `<span class="zp-chip${on ? " on" : ""}">${on ? ic("check") : ""}${esc(t)}<i>${esc(n)}</i></span>`).join("")}</div>`, `<span class="ck-link">Clear</span>`);
+    if (v === "search") return popover("", `${search(`Find ${name.toLowerCase()}`)}<div class="zp-opts">${vals.map(([t, n, on]) => `<div class="zp-opt${on ? " on" : ""}">${cb(on)}<span>${esc(t)}</span><i>${esc(n)}</i></div>`).join("")}</div>`, "");
+    if (v === "drata") return popover(`Filter by ${name.toLowerCase()}`, `<div class="zp-opts">${vals.map(([t, n, on]) => `<div class="zp-opt${on ? " on" : ""}"><span class="zp-radio${on ? " on" : ""}"></span><span>${esc(t)}</span><i>${esc(n)}</i></div>`).join("")}</div>`, `${btn("Clear", "secondary", null, "sm")}${btn("Apply", "primary", null, "sm")}`);
+    if (v === "builder") return popover("Where", `<div class="zp-build"><span class="ck-select">${esc(name)}${ic("chev")}</span><span class="ck-select">is any of${ic("chev")}</span><span class="ck-input zp-tokens">${vals.filter((x) => x[2]).map(([t]) => `<span class="zp-tok">${esc(t)}${zi("x")}</span>`).join("")}</span></div><span class="ck-link zp-add">${ic("plus")}Add a condition</span>`, `${btn("Apply", "primary", null, "sm")}`);
+    return popover("", `<div class="zp-opts">${vals.map(([t, n, on]) => `<div class="zp-opt${on ? " on" : ""}">${cb(on)}<span>${esc(t)}</span><i>${esc(n)}</i></div>`).join("")}</div>`, `<span class="ck-link">Clear</span>`);
+  }
+
+  // ——— Dialogs: a layer over the frame ———
+  function dialog(title, body, foot, size, sub) {
+    const v = pk("dialog", "ck");
+    const close = `<span class="ck-ibtn" title="Close" aria-label="Close">${zi("x")}</span>`;
+    const head = v === "v1" ? `<div class="zp-dh zp-dh-v1"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}${close}</div>`
+      : `<div class="zp-dh"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>${close}</div>`;
+    const box = `<div class="zp-dlg zp-dlg-${size || "m"}" role="dialog" aria-label="${esc(title)}">${head}<div class="zp-db">${body}</div><div class="zp-df">${foot}</div></div>`;
+    return `<div class="zp-scrim zp-scrim-${v}">${box}</div>`;
+  }
+
+  // ——— Toasts ———
+  function toast(html, title, sub, action) {
+    const v = pk("toast", "ck");
+    const t = `<div class="zp-toast zp-toast-${v}" role="status">${zi("ok")}<div><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>${action ? `<span class="ck-link">${esc(action)}</span>` : ""}${v === "inline" ? "" : `<span class="ck-ibtn" title="Dismiss" aria-label="Dismiss">${zi("x")}</span>`}</div>`;
+    if (v === "inline") return inMain(html, t, true);
+    if (v === "ck") return inMain(html, t);
+    return overApp(html, t);
+  }
+
+  // ——— The preview, opened as the pick says ———
+  const prevFacts = () => `<dl class="dir-dl">${[["Control", code("AC-17(4)")], ["Status", status("Not assessed")], ["Owner", who("")], ["Next step", link("Open assessment campaign")]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  const prevBody = () => `<div class="ck-row ck-spanel-t"><h3>Privileged Commands and Access</h3><span class="ck-sp"></span>${btn("Edit", "primary", null, "sm")}${iconBtn("more", "More actions")}</div>
+    ${prevFacts()}${standing(AC.steps)}
+    <div class="dir-sec"><div class="ck-row"><b>Requirements</b>${count(2)}</div>${table([{ t: "Requirement", w: "110px" }, { t: "Evidence", n: true }], [[link("REQ-470"), num("1")], [link("REQ-078"), num("0")]])}</div>`;
+  const prevNav = (closeX) => `<b class="ck-spanel-n">Control preview</b><span class="ck-sp"></span>${iconBtn("left", "Previous control")}<span class="ck-muted">44 of 560</span>${iconBtn("right", "Next control")}${iconBtn("ext", "Open AC-17(4)")}<span class="ck-ibtn" title="Close Control preview" aria-label="Close Control preview">${zi(closeX ? "x" : "x")}</span>`;
+  function previewScreen() {
+    const v = pk("panel", "side");
+    const head = (narrow) => `${ph("Controls")}${tabs([["List", 560], ["Control status"], ["Baseline"]], "List")}${bar("Find controls", narrow ? [["All", 560]] : [["All", 560], ["No requirement", 14]], "All", narrow ? [] : ["Status"], "Add control")}`;
+    if (v === "inline") {
+      const t = ctlTable("AC-17(4)", false).replace(/(<tr><td>(?:(?!<\/tr>).)*AC-17\(4\)(?:(?!<\/tr>).)*<\/tr>)/s, (m) => `${m.replace("<tr>", '<tr class="zp-open-row">')}<tr class="zp-exp"><td colspan="3"><div class="zp-exp-b">${prevFacts()}${standing(AC.steps)}<div class="ck-row">${btn("Open AC-17(4)", "secondary", null, "sm")}${btn("Edit", "primary", null, "sm")}</div></div></td></tr>`);
+      return frame("Controls", `${head()}${t}`);
+    }
+    const panel = (cls) => `<aside class="ck-spanel dir-panel zp-panel ${cls}" aria-label="Control preview"><div class="ck-spanel-h">${prevNav()}</div><div class="ck-spanel-b">${prevBody()}</div></aside>`;
+    if (v === "side") return X.withPanel(frame("Controls", `${head(true)}${ctlTable("AC-17(4)", false)}`), panel("zp-p-side"));
+    if (v === "split") return X.withPanel(frame("Controls", `${head(true)}${force("cell", "two", () => ctlTable("AC-17(4)", false))}`), panel("zp-p-split"));
+    const base = frame("Controls", `${head()}${ctlTable("AC-17(4)", true)}`);
+    if (v === "over") return overApp(base, `<div class="zp-scrim zp-scrim-side">${panel("zp-p-over")}</div>`);
+    if (v === "wide") return overApp(base, `<div class="zp-scrim zp-scrim-side">${panel("zp-p-wide")}</div>`);
+    // modal
+    return overApp(base, `<div class="zp-scrim"><div class="zp-dlg zp-dlg-l zp-prev-m" role="dialog" aria-label="Control preview"><div class="ck-spanel-h">${prevNav()}</div><div class="ck-spanel-b">${prevBody()}</div></div></div>`);
+  }
+
+  // ——— Risks, with a column for choosing ———
+  const RK = RISK.slice(0, 8);
+  function riskRows(chosen, opts) {
+    const o = opts || {};
+    const head = chosen ? `<span class="zp-cbh">${cb(chosen.size === RK.length ? true : chosen.size ? "part" : false)}</span>` : "";
+    const cols0 = [...(chosen ? [{ t: "", w: "44px" }] : []), { t: "Risk" }, { t: "Severity", w: "140px" }, ...(two() ? [] : [{ t: "Response", w: "120px" }]), { t: "Due", w: "110px" }, { t: "Owner", w: "170px" }, { t: "", w: "52px" }];
+    const rows = RK.map(([t, s, r, d, late], i) => [...(chosen ? [cb(chosen.has(i))] : []), two() ? t2(esc(t), `${esc(r)}`) : link(t), status(s), ...(two() ? [] : [esc(r)]), due(d, late), who(""),
+      o.menuAt === i ? anc(`<span class="ck-ibtn zp-on" title="Actions for ${esc(t)}" aria-label="Actions for ${esc(t)}">${ic("more")}</span>`, o.menu, "r") : iconBtn("more", `Actions for ${t}`)]);
+    let h = table(cols0, rows, { foot: pager(1, 25, 40) });
+    if (chosen) h = h.replace("<th style=\"width:44px\"></th>", `<th style="width:44px">${head}</th>`);
+    return h;
+  }
+  const riskHead = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}`;
+  const riskBar = () => bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity", "Response", "Owner"], "Create risk");
+
+  function rowMenu() {
+    const m = menu(["#Risk", ["Open risk", "arrow", "↵"], ["Edit risk", "edit", "E"], ["Assign owner", "user", "A"], ["Create remediation item", "plus"], "-", "#Share", ["Copy link", "link", "⌘C"], ["Export", "export"], "-", ["Delete risk", "trash", "⌫", "danger"]], "Actions for A password on its own reaches WS-X90 at the flightline");
+    return frame("Risks", `${riskHead()}${riskBar()}${riskRows(null, { menuAt: 1, menu: m })}`);
+  }
+  function filterOpen() {
+    const vals = [["Critical", "", true], ["High", "", true], ["Moderate", "", false], ["Low", "", false]];
+    const pop = filterPop("Severity", vals);
+    const b = onBar(riskBar(), [select("Severity"), `<span class="dir-fchip">Severity: <b>Any</b>${ic("chev")}</span>`, iconBtn("filter", "Filter"), btn("Filter", "secondary", "filter", "sm")], pop);
+    return frame("Risks", `${riskHead()}${b}${riskRows()}`);
+  }
+  function columnsOpen() {
+    const cs = [["Control", true, true], ["Name", true], ["Status", true], ["Objectives mapped", true], ["With evidence", true], ["Control family", false], ["Owner", false], ["Determined by", false], ["Requirements", false]];
+    const pop = popover("Columns", `<div class="zp-opts zp-colopts">${cs.map(([t, on, lock]) => `<div class="zp-opt${on ? " on" : ""}">${zi("drag")}${cb(on)}<span>${esc(t)}</span>${lock ? `<i>Always shown</i>` : ""}</div>`).join("")}</div>`, `<span class="ck-link">Reset to default</span>`, "zp-pop-cols");
+    const b = onBar(bar("Find controls", [["All", 560], ["No requirement", 14], ["No evidence", 185]], "All", ["Family", "Status", "Owner"], "Add control"), [iconBtn("list", "Columns")], pop, "r");
+    return frame("Controls", `${ph("Controls")}${tabs([["List", 560], ["Control status"], ["Baseline"]], "List")}${b}${ctlTable("AC-2(7)", true)}`);
+  }
+
+  // ——— Choosing several rows ———
+  const CH = new Set([1, 5, 6]);
+  function chooseBar() {
+    const v = pk("bulk", "bar");
+    const acts = `${btn("Assign owner", "secondary", "user", "sm")}${btn("Export", "secondary", null, "sm")}`;
+    if (v === "float") return { top: riskBar(), after: `<div class="zp-float"><b>3 chosen</b><span class="zp-float-s"></span>${btn("Assign owner", "secondary", "user", "sm")}${btn("Export", "secondary", null, "sm")}<span class="ck-link">Select all 40 risks</span><span class="ck-ibtn" title="Clear" aria-label="Clear">${zi("x")}</span></div>` };
+    if (v === "drata") return { top: `${riskBar()}<div class="zp-banner"><b>3 risks chosen.</b><span class="ck-link">Select all 40 risks</span><span class="ck-sp"></span>${acts}<span class="ck-link">Clear</span></div>`, after: "" };
+    if (v === "ck") return { top: `<div class="ck-toolbar dir-tb">${search("Find risks")}<span class="ck-sp"></span><span class="ck-muted">3 of 40 chosen</span>${anc(btn("Actions", "secondary", null, "sm").replace("</span></span>", `</span>${ic("chev")}</span>`), menu([["Assign owner", "user"], ["Export", "export"], "-", ["Clear choice", "x"]], "Actions for 3 risks"), "r")}${btn("Create risk", "primary", "plus", "sm")}</div>`, after: "" };
+    return { top: `<div class="ck-toolbar dir-tb zp-selbar"><b>3 chosen</b><span class="ck-link">Select all 40 risks</span><span class="zp-vr"></span>${acts}<span class="ck-sp"></span>${btn("Clear", "tertiary", null, "sm")}</div>`, after: "" };
+  }
+  function bulk() {
+    const c = chooseBar();
+    return frame("Risks", `${riskHead()}${c.top}${riskRows(CH)}${c.after}`);
+  }
+  function assign() {
+    const c = chooseBar();
+    const base = frame("Risks", `${riskHead()}${c.top}${riskRows(CH)}${c.after}`);
+    const body = `<div class="zp-field"><label>Owner<span class="ck-req">*</span></label><span class="ck-input zp-in-on">${avatar("Priya Raghavan")}<span class="ck-sp"></span>${zi("x")}</span><span class="ck-hint">A person or an organization. It replaces any owner the 3 risks have now.</span></div>`;
+    return overApp(base, dialog("Assign owner", body, `${btn("Cancel", "tertiary")}${btn("Assign owner", "primary")}`, "m", "3 risks chosen"));
+  }
+
+  // ——— Search and actions (⌘K) ———
+  function palette() {
+    const v = pk("palette", "ck");
+    const res = [["#Controls"], ["AC-17(4)", "Privileged Commands and Access", status("Not assessed"), "shield", true], ["AC-17(3)", "Managed Access Control Points", "", "shield"], ["AC-17(9)", "Disconnect or Disable Access", "", "shield"],
+      ["#Requirements"], ["REQ-470", "Remote privileged maintenance commands pass three admission checks", status("To revise"), "list"],
+      ["#Evidence"], ["", "Remote privileged command admission test report", "", "clip"],
+      ["#Actions"], ["", "Map a requirement to AC-17(4)", "", "map", false, "M"], ["", "Open assessment campaign", "", "arrow", false, "↵"]];
+    const list = `<div class="zp-res">${res.map(([c, t, s, i, on, k]) => (t == null ? `<div class="zp-mh">${esc(c.slice(1))}</div>` : `<div class="zp-ri${on ? " on" : ""}">${icon(i)}${c ? `<span class="zp-rc">${esc(c)}</span>` : ""}<span class="zp-rt">${esc(t)}</span>${s || ""}${k ? `<kbd>${esc(k)}</kbd>` : ""}</div>`)).join("")}</div>`;
+    const input = `<div class="zp-pin">${ic("search")}<span>ac-17</span><i class="zp-caret"></i><span class="ck-sp"></span><kbd>Esc</kbd></div>`;
+    const foot = `<div class="zp-pfoot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>⌘</kbd><kbd>↵</kbd> in a new tab</span></div>`;
+    const page = PA.dirba.draw("overview", X.picks());
+    let layer;
+    if (v === "split") layer = `<div class="zp-scrim zp-scrim-top"><div class="zp-pal zp-pal-split">${input}<div class="zp-pal-2">${list}<div class="zp-pal-pv"><span class="ck-muted">Control · NIST SP 800-53 Rev 5</span><h3>AC-17(4) Privileged Commands and Access</h3>${status("Not assessed")}${standing(AC.steps)}<dl class="dir-dl">${[["Owner", who("")], ["Next step", link("Open assessment campaign")], ["Requirements", "REQ-470, REQ-078"]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl></div></div>${foot}</div></div>`;
+    else if (v === "drop") layer = `<div class="zp-pal zp-pal-drop">${list}${foot}</div>`;
+    else if (v === "full") layer = `<div class="zp-pal zp-pal-full">${input}${list}${foot}</div>`;
+    else layer = `<div class="zp-scrim zp-scrim-top"><div class="zp-pal">${input}${list}${foot}</div></div>`;
+    const gs0 = `<span class="ck-gsearch">${ic("search")}<span>Search controls, evidence, findings</span><kbd>⌘K</kbd></span>`;
+    const withQ = v === "drop" ? page.replace(gs0, `<span class="ck-gsearch zp-gs-on">${ic("search")}<span class="zp-q">ac-17</span><kbd>Esc</kbd></span>`) : page;
+    return overApp(withQ, layer);
+  }
+
+  // ——— A hover card on a linked control ———
+  function hoverCard() {
+    const v = pk("hover", "card");
+    const c = v === "tip" ? `<div class="zp-tip">AC-17(4) Privileged Commands and Access · Not assessed</div>`
+      : v === "rich" ? `<div class="zp-hc zp-hc-rich"><div class="ck-row">${code("AC-17(4)")}<span class="ck-sp"></span>${status("Not assessed")}</div><b>Privileged Commands and Access</b>${standing(AC.steps)}<div class="ck-row zp-hc-f">${link("Open")}${link("Open beside")}<span class="ck-sp"></span><span class="ck-muted">Space to pin</span></div></div>`
+      : v === "side" ? "" : `<div class="zp-hc"><div class="ck-row">${code("AC-17(4)")}<span class="ck-sp"></span>${status("Not assessed")}</div><b>Privileged Commands and Access</b><dl class="dir-dl">${[["Objectives mapped", "5 of 5"], ["With evidence", "5 of 5"], ["Assessed", "0 of 5"], ["Next step", link("Open assessment campaign")]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl></div>`;
+    const trig = `<span class="ck-code zp-hov">AC-17(4)</span>`;
+    const ctlCell = c ? anc(trig, c, "l") : trig;
+    const evs = ev("clip", "Remote privileged command admission test report", "was collected", "Nov 10");
+    const main = `${crumbs(["Programs", "WS-X90", "Requirements", "REQ-470"])}
+      ${ph("Remote privileged maintenance commands pass three admission checks", `${iconBtn("more", "Actions")}${btn("Edit requirement", "primary")}`)}
+      ${recTop("To revise", "Unassigned · Engineering requirement · 1 control", "It is allocated to no component: nobody builds it until a component takes it.")}
+      ${tabs(withTalkTab([["Overview"], ["Controls", 1], ["Evidence", 1], ["Allocation", 0], ["History", 3]], 1), "Overview")}
+      ${cols(`<div class="ck-stack">
+          ${card("Controls", table([{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Status", w: "180px" }], [[ctlCell, link("Privileged Commands and Access"), status("Not assessed")]]), count(1))}
+          ${card("Evidence", table([{ t: "Artifact" }, { t: "Review", w: "150px" }], [[link("Remote privileged command admission test report, approved list, attestation and window checks"), status("To revise")]]), count(1))}
+          ${talk("Comment on REQ-470", evs, 1)}
+        </div>`, "Requirement details", [["Status", status("To revise")], ["Owner", who("")], ["Source", "Engineering requirement"], ["Revision", "3 · Nov 10"]])}`;
+    const html = frame("Requirements", main);
+    if (v !== "side") return html;
+    return X.withPanel(html, `<aside class="ck-spanel dir-panel zp-panel zp-p-peek" aria-label="AC-17(4) peek"><div class="ck-spanel-h"><b class="ck-spanel-n">Peek</b><span class="ck-sp"></span>${link("Open")}<span class="ck-ibtn" title="Close" aria-label="Close">${zi("x")}</span></div><div class="ck-spanel-b"><div class="ck-row">${code("AC-17(4)")}<span class="ck-sp"></span>${status("Not assessed")}</div><h3>Privileged Commands and Access</h3>${standing(AC.steps)}</div></aside>`);
+  }
+
+  // ——— Editing one value in the details ———
+  const PEOPLE = ["Priya Raghavan", "Joel Barrantes", "Ingrid Solberg", "D. Okafor", "Nadia Fournier"];
+  function ownerEditor() {
+    const v = pk("edit", "popover");
+    const list = `<div class="zp-opts">${PEOPLE.map((n, i) => `<div class="zp-opt${i === 0 ? " zp-hi" : ""}">${avatar(n)}</div>`).join("")}<div class="zp-opt">${muted("No owner")}</div></div>`;
+    if (v === "inline") return `<span class="zp-inl"><span class="ck-input zp-in-on">Pri<i class="zp-caret"></i></span><span class="ck-ibtn zp-ok" title="Save" aria-label="Save">${ic("check")}</span><span class="ck-ibtn" title="Cancel" aria-label="Cancel">${zi("x")}</span></span>`;
+    if (v === "menu") return anc(`<span class="ck-select zp-on">Choose an owner${ic("chev")}</span>`, `<div class="zp-menu">${list}</div>`, "r");
+    if (v === "dialog") return `<span class="ck-link">${who("")}</span>`;
+    return anc(`<span class="zp-ed-t">${who("")}${zi("edit")}</span>`, popover("Owner", `<span class="ck-input zp-in-on">${ic("search")}<span>Pri</span><i class="zp-caret"></i></span>${list}`, `${btn("Cancel", "tertiary", null, "sm")}${btn("Save", "primary", null, "sm")}`), "r");
+  }
+  function editValue() {
+    const v = pk("edit", "popover");
+    const html = force("details", pk("details", "rail") === "tab" || pk("details", "rail") === "drata" ? "rail" : pk("details", "rail"), () => {
+      const evs = `${ev("check", "D. Okafor", `judged 5 objectives in ${link("Expanded control set assessment")}`, "Nov 14")}${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}`;
+      const rows = AC.details().map(([k, x]) => (k === "Owner" ? [k, `<span class="zp-editing">${ownerEditor()}</span>`] : [k, x]));
+      const main = `${crumbs(["Programs", "WS-X90", "Controls", "AC-17(4)"])}
+        ${ph("Privileged Commands and Access", `${iconBtn("more", "Actions")}${btn("Open assessment campaign", "primary")}`)}
+        ${recTop("Not assessed", "Unassigned · NIST High · Expanded control set assessment", "Expanded control set assessment holds it.")}
+        ${tabs(withTalkTab([["Overview"], ["Objectives", 5], ["Requirements", 2], ["Evidence", 1], ["Findings", 1]]), "Overview")}
+        ${cols(`<div class="ck-stack">${card("", standing(AC.steps), "", "dir-card-ladder")}${card("Implementation", `<p class="dir-prose">Remote privileged access exists on two paths, both bounded. The Maintenance Access Gateway admits a privileged command from a Maintenance Laptop only when the command is on the approved list, the laptop presents a current attestation and the session falls inside a scheduled window.</p>`)}${talk("Comment on AC-17(4)", evs, 2)}</div>`, "Control details", rows)}`;
+      return frame("Controls", main);
+    });
+    if (v !== "dialog") return html;
+    return overApp(html, dialog("Edit owner", `<div class="zp-field"><label>Owner</label><span class="ck-input zp-in-on">${ic("search")}<span>Pri</span><i class="zp-caret"></i></span></div><div class="zp-opts">${PEOPLE.map((n, i) => `<div class="zp-opt${i === 0 ? " zp-hi" : ""}">${avatar(n)}</div>`).join("")}</div>`, `${btn("Cancel", "tertiary")}${btn("Save owner", "primary")}`, "s", "AC-17(4) Privileged Commands and Access"));
+  }
+
+  // ——— A toast after an action ———
+  function toastScreen() {
+    return toast(frame("Risks", `${riskHead()}${riskBar()}${riskRows()}`), "Link copied", "A password on its own reaches WS-X90 at the flightline", "Undo");
+  }
+
+  // ——— Map a requirement, over the control ———
+  function mapReq() {
+    const base = PA.dirba.draw("control", X.picks());
+    const REQS = [["REQ-470", "Remote privileged maintenance commands pass three admission checks", "Maps AC-17(4)"], ["REQ-078", "AC Verification Requirement 078", "Maps AC-17(4)"], ...X.REQ.slice(0, 7).map(([c, t, a]) => [c, t, "", a])];
+    const chosen = new Set(["REQ-001", "REQ-005"]);
+    const rows = REQS.map(([c, t, note, a]) => [note ? cb(false).replace("ck-cb", "ck-cb zp-off") : cb(chosen.has(c)), code(c), t ? esc(t) : muted("Details not recorded"), note ? `<span class="zp-note">${esc(note)}</span>` : esc(a || "")]);
+    const body = `<div class="ck-row zp-mapfacts"><span>Objectives mapped <b>5 of 5</b></span><span>Requirements that map it <b>2</b></span></div>
+      <div class="ck-toolbar dir-tb">${search("Find requirements")}${select("Allocation")}</div>
+      ${table([{ t: "", w: "44px" }, { t: "Requirement", w: "110px" }, { t: "Title" }, { t: "Allocated to", w: "230px" }], rows, { foot: pager(1, 25, 654) })}
+      <div class="zp-two"><div class="zp-field"><label>Relationship</label><span class="ck-select">Maps to${ic("chev")}</span></div><div class="zp-field"><label>Objectives</label><span class="zp-rg"><span class="zp-radio on"></span>Whole control <span class="zp-radio"></span>Chosen objectives</span></div></div>`;
+    return overApp(base, dialog("Map a requirement to AC-17(4)", body, `<span class="ck-muted zp-dfl">2 of 654 chosen</span>${btn("Cancel", "tertiary")}${btn("Map 2 requirements", "primary")}`, "l"));
+  }
+
+  // ——— The evidence version review ———
+  function review() {
+    const base = PA.dirba.draw("requirement", X.picks());
+    const doc = `<div class="zp-doc"><div class="zp-doc-bar">${zi("page")}<span>Test report</span><span class="ck-sp"></span><span class="ck-muted">Page 1</span>${iconBtn("left", "Previous page")}${iconBtn("right", "Next page")}</div><div class="zp-page">${Array.from({ length: 11 }, (_, i) => `<i style="width:${[92, 70, 84, 96, 60, 88, 78, 94, 66, 90, 50][i]}%"></i>`).join("")}</div></div>`;
+    const side = `<dl class="dir-dl">${[["Requirement", link("REQ-470")], ["Collected", "Nov 10"], ["Review", status("To revise")], ["Asked by", avatar("Ingrid Solberg")], ["Asked", "Nov 13"]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl>
+      <div class="zp-field"><label>Decision</label><span class="zp-rg zp-rg-v"><span><span class="zp-radio"></span>Accept</span><span><span class="zp-radio on"></span>Ask for changes</span></span></div>
+      <div class="zp-field"><label>Note to the owner</label><span class="ck-input zp-ta"><span class="ck-muted">Say what the version needs</span></span></div>`;
+    return overApp(base, dialog("Remote privileged command admission test report", `<div class="zp-rev">${doc}<div class="zp-rev-s">${side}</div></div>`, `${btn("Cancel", "tertiary")}${btn("Record review", "primary")}`, "xl", "Evidence version review"));
+  }
+
+  // ——— Comments in a slide-out panel ———
+  function comments() {
+    const base = PA.dirba.draw("control", Object.assign({}, X.picks(), { comments: "tab", details: "strip" }));
+    const p = `<aside class="ck-spanel dir-panel zp-panel zp-p-cm" aria-label="Comments on AC-17(4)"><div class="ck-spanel-h"><b class="ck-spanel-n">Comments</b>${count(1)}<span class="ck-sp"></span><span class="ck-ibtn" title="Close" aria-label="Close">${zi("x")}</span></div>
+      <div class="ck-spanel-b"><ol class="dir-tl">${cm("Marcus Ryde", "Gate reviewer", "Nov 17", "Is AC-17(4) going to be published before PDR? It is one of the gate's controls.")}${ev("check", "D. Okafor", `judged 5 objectives in ${link("Expanded control set assessment")}`, "Nov 14")}${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}</ol></div>
+      <div class="zp-cmp"><span class="ck-input zp-ta"><span class="ck-muted">Reply to Marcus Ryde</span></span><div class="ck-row"><span class="ck-muted">@ to mention · ⌘↵ to send</span><span class="ck-sp"></span>${btn("Comment", "primary", null, "sm")}</div></div></aside>`;
+    return X.withPanel(base, p);
+  }
+
+  // ——— Confirm a removal ———
+  function confirmUnlink() {
+    const base = PA.dirba.draw("requirement", X.picks());
+    return overApp(base, dialog("Unlink evidence?", `<p class="zp-p">Remote privileged command admission test report stops supporting REQ-470. The evidence itself stays, and you can link it again.</p>`, `${btn("Keep it", "tertiary")}${btn("Unlink evidence", "primary").replace("ck-btn-primary", "ck-btn-primary zp-danger")}`, "s"));
+  }
+
+  // ——— Notifications ———
+  function notify() {
+    const page = PA.dirba.draw("overview", X.picks());
+    const items = [["Marcus Ryde", "commented on", "AC-17(4)", "Nov 17", true], ["D. Okafor", "judged 5 objectives of", "AC-17(4)", "Nov 14", true], ["Ingrid Solberg", "asked for changes on", "Remote privileged command admission test report", "Nov 13"], ["Priya Raghavan", "edited the implementation of", "AC-17(4)", "Nov 12"]];
+    const pop = `<div class="zp-pop zp-notes"><div class="zp-pop-h"><b>Notifications</b><span class="ck-sp"></span><span class="ck-link">Mark all read</span></div>${tabs([["For you", 2], ["All"]], "For you")}<div class="zp-nl">${items.map(([w, v, o, d, un]) => `<div class="zp-n${un ? " un" : ""}">${avatar(w).replace(/<\/span>[^<]*<\/span>$/, "</span></span>")}<div><span><b>${esc(w)}</b> ${esc(v)} ${link(o)}</span><span class="ck-muted">${esc(d)}</span></div>${un ? `<i class="zp-un"></i>` : ""}</div>`).join("")}</div></div>`;
+    return overApp(page, `<div class="zp-notes-at">${pop}</div>`);
+  }
+
+  // ——— A filter that finds nothing ———
+  function emptyResult() {
+    const v = pk("emptyres", "ck");
+    const filt = `<div class="ck-toolbar dir-tb">${search("Find evidence")}<span class="zp-fon">Kind: Image ${zi("x")}</span><span class="ck-sp"></span>${btn("Add evidence", "primary", "plus", "sm")}</div>`;
+    const cl = btn("Clear filters", "secondary", null, "sm");
+    const e = v === "plain" ? `<div class="zp-e zp-e-plain">No evidence matches these filters. ${link("Clear filters")}</div>`
+      : v === "drata" ? `<div class="zp-e zp-e-drata"><b>No results</b><span>Try changing the filters.</span>${cl}</div>`
+      : v === "rows" ? table([{ t: "Evidence" }, { t: "Kind", w: "140px" }, { t: "Last version", w: "130px" }, { t: "Owner", w: "200px" }], []).replace("<tbody></tbody>", `<tbody><tr><td colspan="4"><div class="zp-e zp-e-rows">${ic("search")}<b>No evidence matches Kind: Image</b>${cl}</div></td></tr></tbody>`)
+      : `<div class="zp-e"><span class="zp-ill">${ic("search")}</span><b>No evidence matches these filters</b><span class="ck-muted">Try another kind, or clear the filter.</span>${cl}</div>`;
+    return frame("Evidence", `${ph("Evidence")}${tabs([["Artifacts", 0], ["Sources"]], "Artifacts")}${filt}${e}`);
+  }
+
+  // ——— Inputs and checkboxes, in one form ———
+  function formFields() {
+    const base = PA.dirba.draw("risks", X.picks());
+    const body = `<div class="zp-field"><label>Title<span class="ck-req">*</span></label><span class="ck-input zp-in-on">Maintenance laptops reach the mission computer over the service port<i class="zp-caret"></i></span></div>
+      <div class="zp-two"><div class="zp-field zp-err"><label>Likelihood<span class="ck-req">*</span></label><span class="ck-select">Choose a likelihood${ic("chev")}</span><span class="ck-hint">${ic("alert")}Choose how likely the threat is.</span></div><div class="zp-field"><label>Impact<span class="ck-req">*</span></label><span class="ck-select">High${ic("chev")}</span></div></div>
+      <div class="zp-two"><div class="zp-field"><label>Owner</label><span class="ck-input">${ic("search")}<span class="ck-muted">Search people and organizations</span></span></div><div class="zp-field"><label>Response due</label><span class="ck-input"><span>Dec 13, 2026</span><span class="ck-sp"></span>${zi("cal")}</span></div></div>
+      <div class="zp-field"><label>Threat</label><span class="ck-input zp-ta"><span class="ck-muted">What could happen, and to what</span></span><span class="ck-hint">0 of 2,000 characters</span></div>
+      <div class="zp-checks"><span>${cb(true)}Also create a remediation item</span><span>${cb(false)}Notify the program's ISSM</span></div>`;
+    return overApp(base, dialog("Create risk", body, `${btn("Cancel", "tertiary")}${btn("Create risk", "primary")}`, "l"));
+  }
+
+  // ——— Register them ———
+  PA.dirba.replace("preview", previewScreen);
+  const G = "Panels open";
+  [["rowmenu", "A row's actions", rowMenu], ["filter", "A filter open", filterOpen], ["columns", "Columns", columnsOpen], ["bulk", "Choosing several risks", bulk], ["assign", "Assign owner", assign],
+    ["palette", "Search and actions (⌘K)", palette], ["hover", "Hover card on a control", hoverCard], ["edit", "Editing the owner", editValue], ["toast", "After an action", toastScreen],
+    ["map", "Map a requirement", mapReq], ["review", "Evidence version review", review], ["comments", "Comments panel", comments], ["confirm", "Confirm a removal", confirmUnlink],
+    ["notify", "Notifications", notify], ["empty", "A filter that finds nothing", emptyResult], ["fields", "A form's fields", formFields]].forEach(([id, t, f]) => PA.dirba.add(id, t, f, G));
+
+  // ——— Thumbnails for the Board's rows ———
+  const P = (f) => () => f();
+  PA.dirba.addPart("panel", P(() => {
+    const v = pk("panel", "side"), r = (cls) => `<div class="bd-pn bd-pn-${cls}"><div class="bd-pn-l"><i></i><i></i><i class="on"></i><i></i></div><div class="bd-pn-p"><b></b><i></i><i></i></div></div>`;
+    return r(v);
+  }));
+  PA.dirba.addPart("menu", P(() => menu([["Open risk", "arrow", "↵"], ["Assign owner", "user", "A"], "-", ["Delete risk", "trash", "⌫", "danger"]])));
+  PA.dirba.addPart("dialog", P(() => `<div class="bd-dlgw">${dialog("Assign owner", `<div class="zp-field"><label>Owner</label><span class="ck-input">${avatar("Priya Raghavan")}</span></div>`, `${btn("Cancel", "tertiary", null, "sm")}${btn("Assign owner", "primary", null, "sm")}`, "t")}</div>`));
+  PA.dirba.addPart("popover", P(() => filterPop("Severity", [["Critical", "", true], ["High", "", true], ["Moderate", "", false]])));
+  PA.dirba.addPart("toast", P(() => { const v = pk("toast", "ck"); return `<div class="bd-tw bd-tw-${v}"><i class="bd-tw-page"></i>${`<div class="zp-toast zp-toast-${v}">${zi("ok")}<div><b>Link copied</b></div>${v === "inline" ? "" : `<span class="ck-ibtn">${zi("x")}</span>`}</div>`}</div>`; }));
+  PA.dirba.addPart("bulk", P(() => { const c = chooseBar(); return `<div class="bd-bulk">${c.top}${c.after}</div>`; }));
+  PA.dirba.addPart("palette", P(() => { const v = pk("palette", "ck"); return `<div class="bd-pal bd-pal-${v}"><div class="zp-pin">${ic("search")}<span>ac-17</span></div><div class="zp-ri on">${ic("shield")}<span class="zp-rc">AC-17(4)</span><span class="zp-rt">Privileged Commands…</span></div><div class="zp-ri">${ic("list")}<span class="zp-rc">REQ-470</span></div>${v === "split" ? `<i class="bd-pal-pv"></i>` : ""}</div>`; }));
+  PA.dirba.addPart("hover", P(() => { const v = pk("hover", "card"); return v === "tip" ? `<div class="bd-hv"><span class="ck-code">AC-17(4)</span><div class="zp-tip">AC-17(4) · Not assessed</div></div>` : v === "side" ? `<div class="bd-hv bd-hv-side"><span class="ck-code">AC-17(4)</span><i></i></div>` : `<div class="bd-hv"><span class="ck-code">AC-17(4)</span><div class="zp-hc${v === "rich" ? " zp-hc-rich" : ""}"><div class="ck-row">${status("Not assessed")}</div><b>Privileged Commands and Access</b>${v === "rich" ? `<div class="dir-strip"><i class="dir-m-sat" style="flex:2"></i><i class="dir-m-na" style="flex:1"></i><i class="dir-m-nr" style="flex:1"></i></div>` : `<span class="ck-muted">5 of 5 mapped · 0 assessed</span>`}</div></div>`; }));
+  PA.dirba.addPart("edit", P(() => `<dl class="dir-dl bd-dl"><div><dt>Owner</dt><dd class="zp-editing">${pk("edit", "popover") === "dialog" ? `<span class="bd-mini-dlg">Edit owner…</span>` : ownerEditor()}</dd></div></dl>`));
+  PA.dirba.addPart("emptyres", P(() => { const v = pk("emptyres", "ck"); return v === "plain" ? `<div class="zp-e zp-e-plain">No evidence matches. ${link("Clear filters")}</div>` : v === "drata" ? `<div class="zp-e zp-e-drata"><b>No results</b>${btn("Clear filters", "secondary", null, "sm")}</div>` : v === "rows" ? `<div class="ck-table-w"><div class="zp-e zp-e-rows">${ic("search")}<b>No evidence matches</b></div></div>` : `<div class="zp-e"><span class="zp-ill">${ic("search")}</span><b>No evidence matches</b>${btn("Clear filters", "secondary", null, "sm")}</div>`; }));
+  PA.dirba.addPart("inputs", P(() => `<div class="bd-stack"><div class="zp-field"><label>Title</label><span class="ck-input zp-in-on">Maintenance laptops<i class="zp-caret"></i></span></div><span class="ck-select">High${ic("chev")}</span></div>`));
+  PA.dirba.addPart("checks", P(() => `<div class="zp-checks">${`<span>${cb(true)}Satisfied</span><span>${cb("part")}Some</span><span>${cb(false)}Not assessed</span>`}<span><span class="zp-radio on"></span>Whole control</span></div>`));
+})();
+
+// ——— module mod-zzzz-v8-dvd.js ———
+// About › Before & after › Board: patterns taken from Vanta and Drata and rebuilt on WS-X90's recorded data, drawn with
+// the Board's picks. Vanta: a home of what needs you and the road to the next decision, frameworks as cards with a
+// score, tests grouped by state with the chosen one open beside, a control as its tests and documents. Drata: the audit
+// hub's requests with one open in a drawer, people with their roles, readiness as a checklist. Added to PA.dirba's
+// screens under "From Vanta and Drata". Mockups only: nothing in the prototype changes.
+(function () {
+  const PA = window.PA; if (!PA || !PA.dirba || !PA.dirba._ || !PA.ckkit) return;
+  const X = PA.dirba._;
+  const K = PA.ckkit;
+  const { esc } = PA.h;
+  const { ic, btn, iconBtn, status, count, avatar, select, search, tabs, crumbs, card, table, code, muted } = K;
+  const { pk, who, blank, frame, ph, link, num, standing, ev, AC } = X;
+  const ok = (on) => `<span class="vd-ck${on ? " ok" : ""}">${on ? ic("check") : ""}</span>`;
+  const ring = (pct, size) => `<span class="vd-ring${size ? " vd-ring-" + size : ""}" style="--v:${pct}"><b>${pct}%</b></span>`;
+  const seg = (xs) => `<span class="vd-seg">${xs.map(([k, n]) => `<i class="dir-m-${k}" style="flex:${n}"></i>`).join("")}</span>`;
+
+  // ——— Vanta: home, what needs you and the road to the next decision ———
+  function home() {
+    const road = [["SRR · System requirements review", "Passed Sep 22", true], ["SFR · System functional review", "Passed Oct 13", true], ["Select security controls", "Completed Oct 27", true], ["PDR · Preliminary design review", "In review · due Nov 24", false, true], ["AO approval of the RMF strategy", "Due Dec 15", false]];
+    const needs = [["Operational issues open", 43, "flag"], ["Risks without an owner", 40, "alert"], ["Evidence waiting on review", 88, "clip"], ["Your tasks", 4, "check"]];
+    const main = `<div class="vd-hello"><h1>Good evening</h1><span class="ck-muted">WS-X90 Sentinel Mission System · TMRR</span></div>
+      <div class="vd-home">
+        <div class="ck-stack">
+          ${card("Road to PDR", `<div class="vd-road-h">${ring(60, "s")}<div><b>3 of 5 steps done</b><span class="ck-muted">PDR is in review, due Nov 24</span></div></div>
+            <ol class="vd-road">${road.map(([t, s, d, now]) => `<li class="${d ? "done" : now ? "now" : ""}">${ok(d)}<div><b>${esc(t)}</b><span class="ck-muted">${esc(s)}</span></div>${now ? btn("Open the PDR package", "primary", null, "sm") : ""}</li>`).join("")}</ol>`)}
+          ${card("Controls satisfied", `<div class="vd-score">${ring(41)}<div class="vd-score-l">${[["sat", "Satisfied", 227], ["part", "Partially satisfied", 48], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]].map(([k, t, n]) => `<div><i class="dir-m-${k}"></i><span>${t}</span><b>${n}</b></div>`).join("")}</div></div>`, `<span class="ck-sp"></span>${link("Open control status")}`)}
+        </div>
+        <div class="ck-stack">
+          ${card("Needs attention", `<div class="vd-needs">${needs.map(([t, n, i]) => `<div class="vd-need">${ic(i)}<span>${esc(t)}</span><b>${n}</b>${ic("right")}</div>`).join("")}</div>`)}
+          ${card("Recent activity", `<ol class="dir-tl">${ev("check", "D. Okafor", `judged 5 objectives of ${link("AC-17(4)")}`, "Nov 14")}${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}${ev("doc", "Priya Raghavan", `edited ${link("AC-17(4)")}'s implementation`, "Nov 12")}</ol>`)}
+        </div>
+      </div>`;
+    return frame("Overview", main);
+  }
+
+  // ——— Vanta and Drata: frameworks as cards with a score ———
+  const PRG = [["WS-X90 Sentinel Mission System", 41, "227 of 560", "PDR Nov 24", "Ray Colston"], ["Customer B · X800 Palletized Integration", 39, "143 of 370", "SSP Nov 16", "Hana Lindqvist"], ["Customer A · X800 Rail Integration", 31, "116 of 374", "SAR Dec 1", "Dan Whitfield"], ["Customer C · G25 Battery Control Fielding", 20, "56 of 287", "PDR Nov 19", ""], ["Field operations mobile", 0, "0 of 287", "IOC Nov 19", "Priya Raghavan"], ["Legacy billing gateway", 0, "0 of 149", "SRR Apr 22, 2025", ""]];
+  function frameworks() {
+    const main = `${ph("Programs", btn("Create program", "primary", "plus", "sm"))}
+      <div class="ck-toolbar dir-tb">${search("Find programs")}${select("Business line")}${select("Owner")}<span class="ck-sp"></span><span class="ck-muted">Showing 6 of 9</span></div>
+      <div class="vd-cards">${PRG.map(([n, p, of, g, o]) => `<section class="ck-card vd-fw"><div class="vd-fw-h">${ring(p, "m")}<div><b class="ck-link">${esc(n)}</b><span class="ck-muted">${esc(of)} controls satisfied</span></div></div>
+        ${K.bar(p)}<dl class="vd-fw-d"><div><dt>Next gate</dt><dd>${esc(g)}</dd></div><div><dt>Owner</dt><dd>${who(o)}</dd></div></dl></section>`).join("")}</div>`;
+    return frame("Programs", main, K.WNAV, "workspace");
+  }
+
+  // ——— Vanta: tests grouped by state, the chosen one open beside ———
+  const CHK = [["ACAS vulnerability scan, mission network", "Overdue", "Monthly", "Nov 15", "4", "Joel Barrantes"], ["STIG compliance scan", "Overdue", "Monthly", "Nov 11", "75", "Joel Barrantes"], ["Known-affected components, from each SBOM", "Overdue", "Each release", "Nov 9", "", "Ingrid Solberg"], ["POA&M review", "Due soon", "Monthly", "Nov 21", "", "Priya Raghavan"], ["Privileged account review", "Due soon", "Quarterly", "Dec 1", "", "Victor Amsel"], ["Audit log review sampling", "On schedule", "Quarterly", "Dec 23", "", "Nadia Fournier"], ["Configuration baseline audit", "On schedule", "Quarterly", "Dec 28", "", "Ingrid Solberg"], ["Evidence renewed before it expires", "On schedule", "Daily", "Feb 1", "", ""]];
+  function tests() {
+    const groups = ["Overdue", "Due soon", "On schedule"];
+    const side = `<nav class="vd-cats" aria-label="Checks by state"><span class="vd-cat on">All checks<b>${CHK.length}</b></span>${groups.map((g) => `<span class="vd-cat"><i class="vd-dot vd-dot-${g.replace(/\s/g, "").toLowerCase()}"></i>${esc(g)}<b>${CHK.filter((c) => c[1] === g).length}</b></span>`).join("")}<hr>${["Monthly", "Quarterly", "Each release", "Daily"].map((c) => `<span class="vd-cat">${esc(c)}<b>${CHK.filter((x) => x[2] === c).length}</b></span>`).join("")}</nav>`;
+    const list = groups.map((g) => `<div class="vd-grp"><div class="vd-grp-h"><i class="vd-dot vd-dot-${g.replace(/\s/g, "").toLowerCase()}"></i><b>${esc(g)}</b>${count(CHK.filter((c) => c[1] === g).length)}</div>
+      ${CHK.filter((c) => c[1] === g).map(([t, s, c, n, f, o]) => `<div class="vd-test${t === "STIG compliance scan" ? " on" : ""}"><div><b>${esc(t)}</b><span class="ck-muted">${esc(c)} · next run ${esc(n)}</span></div>${f ? `<span class="vd-find">${esc(f)} findings</span>` : ""}${who(o)}${ic("right")}</div>`).join("")}</div>`).join("");
+    const panel = `<aside class="ck-spanel dir-panel zp-panel vd-tp" aria-label="STIG compliance scan"><div class="ck-spanel-h"><b class="ck-spanel-n">Check</b><span class="ck-sp"></span>${iconBtn("ext", "Open STIG compliance scan")}</div>
+      <div class="ck-spanel-b"><div class="ck-row ck-spanel-t"><h3>STIG compliance scan</h3><span class="ck-sp"></span>${btn("Record a run", "primary", null, "sm")}</div>
+        <div class="vd-state vd-state-late">${ic("alert")}<div><b>Overdue since Nov 11</b><span>Monthly check · 75 findings from the last run</span></div></div>
+        <dl class="dir-dl">${[["State", status("Overdue")], ["Cadence", "Monthly"], ["Next run", "Nov 11"], ["Findings", "75"], ["Owner", who("Joel Barrantes")]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></aside>`;
+    return X.withPanel(frame("Assessments", `${ph("Monitoring checks", btn("Add check", "primary", "plus", "sm"))}<div class="vd-tests">${side}<div class="ck-stack">${search("Find checks")}${list}</div></div>`), panel);
+  }
+
+  // ——— Drata: the audit hub, requests with one open in a drawer ———
+  const RQ = [["AC-17(3)", "Approved WS-X90 external network baseline showing the single managed access control point", "Accepted", "Document", "", "Nov 12"], ["AC-17(4)", "Remote privileged command admission test report, approved list, attestation and window checks", "Changes asked", "Test record", "", "Nov 18"], ["AC-17(9)", "Remote access disconnect and disable test report, 30-second boundary", "Waiting", "Test record", "Joel Barrantes", "Nov 14"], ["AC-2(7)", "Privileged role table and membership change log export, LRU-013", "Waiting", "Dataset", "Priya Raghavan", "Nov 14"], ["AU-14", "Nonlocal maintenance session transcript sample, LRU-014, three sessions", "Waiting", "Document", "Joel Barrantes", "Nov 14"], ["CA-3", "External exchange agreement register with interim-approval exceptions", "Changes asked", "Document", "", "Nov 18"], ["CM-8(4)", "Component inventory accountability field export, all 20 WS-X90 line replaceable units", "Waiting", "Dataset", "Joel Barrantes", "Nov 14"], ["CM-11(2)", "Installation privilege elevation test, LRU-019 maintenance session to LRU-001", "Accepted", "Test record", "", "Nov 12"]];
+  const rqState = (s) => status(s === "Accepted" ? "Accepted" : s === "Changes asked" ? "To revise" : "Pending");
+  function audit() {
+    const t = table([{ t: "Control", w: "100px" }, { t: "Request" }, { t: "State", w: "140px" }, { t: "Due", w: "80px" }],
+      RQ.map(([c, r, s, , , d]) => [code(c), `<span class="${c === "AC-17(4)" ? "vd-sel " : ""}ck-link ck-ell">${esc(r)}</span>`, rqState(s), esc(d)]), { foot: `<span>1–8 of 14</span>` });
+    const drawer = `<aside class="ck-spanel dir-panel zp-panel vd-drawer" aria-label="Request for AC-17(4)"><div class="ck-spanel-h"><b class="ck-spanel-n">Request</b><span class="ck-sp"></span>${iconBtn("left", "Previous request")}<span class="ck-muted">2 of 14</span>${iconBtn("right", "Next request")}</div>
+      <div class="ck-spanel-b"><span class="ck-muted">${code("AC-17(4)")} Privileged Commands and Access</span><h3>Remote privileged command admission test report, approved list, attestation and window checks</h3>
+        <ol class="vd-steps">${[["Requested", true], ["Provided", true], ["Reviewed", true], ["Accepted", false]].map(([t, d]) => `<li class="${d ? "done" : ""}">${ok(d)}<span>${t}</span></li>`).join("")}</ol>
+        <div class="vd-state vd-state-cau">${ic("alert")}<div><b>Changes asked</b><span>Judged partially satisfied</span></div></div>
+        <dl class="dir-dl">${[["Kind", "Test record"], ["Due", "Nov 18"], ["Campaign", link("Expanded control set assessment")], ["Assigned", who("")]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <div class="vd-file">${ic("doc")}<div><b>Remote privileged command admission test report</b><span class="ck-muted">Collected Nov 10</span></div>${iconBtn("ext", "Open the file")}</div>
+      </div><div class="zp-cmp"><span class="ck-input zp-ta"><span class="ck-muted">Reply to the assessor</span></span><div class="ck-row"><span class="ck-sp"></span>${btn("Upload a new version", "secondary", null, "sm")}${btn("Comment", "primary", null, "sm")}</div></div></aside>`;
+    const main = `${crumbs(["Assessments", "Expanded control set assessment"])}${ph("Requests")}
+      <div class="vd-tiles">${[["All", 14], ["Waiting", 5], ["Changes asked", 5], ["Accepted", 4]].map(([k, n], i) => `<div class="vd-tile${i ? "" : " on"}"><b>${n}</b><span>${k}</span></div>`).join("")}</div>
+      <div class="ck-toolbar dir-tb">${search("Find requests")}${select("State")}${select("Kind")}</div>${t}`;
+    return X.withPanel(frame("Assessments", main), drawer);
+  }
+
+  // ——— Drata: people and the roles they hold ———
+  const ROLES = [["AO", "Authorizing official", "R. Calloway", "Categorization, IATT and ATO"], ["AODR", "Authorizing official designated representative", "Lena Marsh", ""], ["PM/SO", "Program manager and system owner", "Ray Colston", "Operational steps"], ["SCA", "Lead assessor", "D. Okafor", "Control selection and the SAR"], ["SCA", "Assessor", "Nadia Fournier", ""], ["ISSM", "Information system security manager", "Joel Barrantes", "RMF steps, first"], ["ISSO", "Information system security officer", "Priya Raghavan", ""], ["ISSE", "Information system security engineer", "Ingrid Solberg", ""], ["User rep", "User representative", "Capt. T. Abara", ""]];
+  function team() {
+    const t = table([{ t: "Person" }, { t: "Role", w: "110px" }, { t: "Responsibility", w: "330px" }, { t: "Signs", w: "260px" }],
+      ROLES.map(([r, long, n, s]) => [avatar(n), `<span class="vd-role">${esc(r)}</span>`, esc(long), s ? esc(s) : blank("Signs nothing")]));
+    const main = `${crumbs(["Programs", "WS-X90"])}${ph("WS-X90 Sentinel Mission System", btn("Add person", "primary", "plus", "sm"))}${tabs([["Overview"], ["Team", 15], ["Activity"]], "Team")}
+      <div class="vd-people">${ROLES.slice(0, 4).map(([r, , n]) => `<div class="vd-pc"><span class="ck-av vd-av">${esc(n.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase())}</span><b>${esc(n)}</b><span class="vd-role">${esc(r)}</span></div>`).join("")}</div>
+      <div class="ck-toolbar dir-tb">${search("Find people")}${select("Role")}</div>${t}`;
+    return frame("Overview", main);
+  }
+
+  // ——— Vanta: a control as its tests and its documents ———
+  function vcontrol() {
+    const main = `${crumbs(["Programs", "WS-X90", "Controls", "AC-17(4)"])}
+      <div class="vd-ch"><div><span class="ck-muted">${code("AC-17(4)")} · NIST SP 800-53 Rev 5 High</span><h1>Privileged Commands and Access</h1></div><span class="ck-sp"></span>${iconBtn("more", "Actions")}${btn("Open assessment campaign", "primary")}</div>
+      <div class="vd-ctl">
+        <div class="ck-stack">
+          <div class="vd-meter">${ring(0, "s")}<div><b>Not assessed</b><span class="ck-muted">5 of 5 objectives mapped and evidenced · 0 of 5 assessed</span></div><span class="ck-sp"></span>${standing(AC.steps)}</div>
+          <div class="vd-two">
+            ${card("Requirements", `<div class="vd-list">${[["REQ-470", "Remote privileged maintenance commands pass three admission checks", true, "1 evidence"], ["REQ-078", "AC Verification Requirement 078", false, "No evidence"]].map(([c, t, okk, n]) => `<div class="vd-li">${ok(okk)}<div><b>${esc(c)}</b><span class="ck-muted">${t ? esc(t) : "Details not recorded"}</span></div><span class="${okk ? "ck-muted" : "vd-bad"}">${esc(n)}</span></div>`).join("")}</div>`, count(2))}
+            ${card("Evidence", `<div class="vd-list"><div class="vd-li">${ok(false)}<div><b>Remote privileged command admission test report</b><span class="ck-muted">Collected Nov 10 · REQ-470</span></div>${status("To revise")}</div></div>`, count(1))}
+          </div>
+          ${card("Implemented by", table([{ t: "Component" }, { t: "Status", w: "200px" }, { t: "Evidence", n: true, w: "100px" }], AC.comps.map(([a, s, e]) => [link(a), status(s), num(e)])), count(4))}
+        </div>
+        <aside class="vd-side">${[["Owner", who("")], ["Status", status("Not assessed")], ["Family", link("AC Access Control")], ["Responsibility", "This system"], ["Next step", link("Open assessment campaign")]].map(([k, v]) => `<div><span class="ck-muted">${k}</span><div>${v}</div></div>`).join("")}</aside>
+      </div>`;
+    return frame("Controls", main);
+  }
+
+  const G = "From Vanta and Drata";
+  [["vhome", "Home: what needs you (Vanta)", home], ["vframeworks", "Programs as score cards (Vanta and Drata)", frameworks], ["vtests", "Checks by state (Vanta)", tests], ["vcontrol", "A control as its requirements and evidence (Vanta)", vcontrol],
+    ["daudit", "Audit requests with a drawer (Drata)", audit], ["dteam", "People and roles (Drata)", team]].forEach(([id, t, f]) => PA.dirba.add(id, t, f, G));
+  void pk; void muted;
 })();
 
 window.PA.start();
