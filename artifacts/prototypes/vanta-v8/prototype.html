@@ -54217,7 +54217,8 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     const main = `${crumbs(["Settings"])}<div class="ck-ph"><div class="ck-ph-t"><h1>Roles & permissions</h1></div><div class="ck-ph-a">${btn("Export", "secondary")}${btn("Invite", "primary", "plus")}</div></div>
       <p class="ck2-sub"><span>Who can do what in the workspace, and the RMF roles each program records.</span></p>
       ${tabs([["Roles", 11], ["Permissions", 9], ["Members", 17], ["Changes", 14]], "Roles")}
-      <div class="ck-stack">${card("Workspace roles", table([{ t: "Role" }, { t: "What it can do" }, { t: "Members", n: true }, { t: "Source", w: "130px" }], roles.map(([a, b, c, d]) => [`<span class="ck-link ck-strong">${a}</span>`, esc(b), c, d === "Proposed" ? status("Proposed") : pill(d)])), count(5), "ck-card-flush")}
+      <div class="ck-stack">${card("Workspace roles", table([{ t: "Role" }, { t: "What it can do" }, { t: "Members", n: true }, { t: "Source", w: "130px" }], roles.map(([a, b, c, d]) => [`<span class="ck-link ck-strong">${a}</span>`, esc(b), a === "Owner" ? c : `${c} <span class="zf-ex">Example</span>`, d === "Proposed" ? status("Proposed") : pill(d)])), count(5), "ck-card-flush")}
+      <p class="ck-muted ck-p">The role definitions are the database's. Only Local developer's Owner assignment is recorded; the other members of each role are invented.</p>
       ${card("RMF roles on WS-X90", table([{ t: "Role" }, { t: "Holds" }, { t: "Today" }, { t: "At a time", w: "110px" }], rmf.map(([a, b, c, d]) => [`<span class="ck-strong">${esc(a)}</span>`, esc(b), avatar(c), d])), count(rmf.length), "ck-card-flush")}</div>`;
     return frame("Roles & permissions", main, NAVS.settings[0], "settings");
   };
