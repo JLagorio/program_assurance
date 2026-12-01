@@ -87,10 +87,20 @@
 .k3-aside-s .k3-det .k3-facts dd { font-size: 13.5px; }
 
 /* ——— A preview's sections: full width, folding, the action in the header ——— */
-#panel .k3-pn > .k3-sec.v10-cs-p { margin-inline: -22px; padding: 12px 22px 0; border-top: 1px solid var(--line); gap: 10px; }
-#panel .k3-pn > .k3-sec.v10-cs-p.v10-shut { padding-bottom: 12px; }
-#panel .v10-cs-p > .k3-sec-h { flex-wrap: nowrap; }
+/* Vanta's drawer: each related list is one bordered card, its heading and count across the top, its rows plain lines under it */
+#panel .k3-pn > .k3-sec.v10-cs-p { border: 1px solid var(--line); border-radius: 10px; padding: 0; gap: 0; background: var(--canvas); overflow: hidden; }
+#panel .v10-cs-p > .k3-sec-h { flex-wrap: nowrap; padding: 10px 14px; min-height: 46px; border-bottom: 1px solid var(--line); }
+#panel .v10-cs-p.v10-shut > .k3-sec-h { border-bottom: 0; }
 #panel .v10-cs-p > .k3-sec-h h2 { font-size: 14px; line-height: 20px; }
+#panel .v10-cs-p > .k3-pk { margin: 0; border: 0; border-radius: 0; background: none; padding: 6px 0; }
+#panel .v10-cs-p > .k3-pk thead { display: none; }
+#panel .v10-cs-p > .k3-pk tbody tr, #panel .v10-cs-p > .k3-pk tbody tr:hover { background: none; }
+#panel .v10-cs-p > .k3-pk tbody td { border: 0 !important; padding: 7px 14px !important; height: auto; vertical-align: middle; }
+#panel .v10-cs-p > .k3-pk tbody tr:hover td { background: var(--band); }
+#panel .v10-cs-p > .k3-pk .k3-c1 { position: relative; }
+#panel .v10-cs-p > .k3-pk .k3-eye { width: 24px; height: 24px; padding: 0; justify-content: center; }
+#panel .v10-cs-p > .k3-pk .k3-eye::after { content: none; }
+#panel .v10-cs-p .k3-pk-all, #panel .v10-cs-p > .k3-sec-h .v10-cs-a { height: 26px; }
 .v10-cs-a { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong);
   font: 600 12.5px/1 var(--font); color: var(--ink-2); text-decoration: none; background: var(--canvas); }
 .v10-cs-a:hover { background: var(--band); color: var(--ink); }
