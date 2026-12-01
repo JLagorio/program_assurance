@@ -70,10 +70,22 @@
   const SCREENS = [["overview", "Program overview"], ["control", "Control record"], ["controls", "Controls"], ["checks", "Monitoring checks"], ["phone", "On a phone"]];
 
   // ——— Picks: the db's feedback collection, else this browser ———
-  const picks = {};
-  let col = null, mode = "loading";
+  // A pick is pending until its own write lands: a snapshot never replaces it, and the db's copy is written again once
+  // the collection answers (a pick made while it was resolving, or after a failed write, is not lost).
+  const PEND = "pa-board-pending";
+  const picks = {}; const pending = {};
+  let col = null, mode = "loading", replayed = false;
   try { Object.assign(picks, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) { /* none kept */ }
-  const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(picks)); } catch (e) { /* not kept */ } };
+  try { Object.assign(pending, JSON.parse(localStorage.getItem(PEND) || "{}")); } catch (e) { /* none kept */ }
+  Object.keys(pending).forEach((r) => { picks[r] = pending[r].pick; });
+  const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(picks)); localStorage.setItem(PEND, JSON.stringify(pending)); } catch (e) { /* not kept */ } };
+  async function write(row) {
+    const p = pending[row]; if (!p || !col) return;
+    try {
+      await col.doc(`pick~${row}`).set({ kind: "pick", row, pick: p.pick, at: p.at });
+      if (pending[row] && pending[row].at === p.at) { delete pending[row]; saveLocal(); }
+    } catch (e) { mode = "local"; redraw(row); }
+  }
   async function init() {
     const c = window.claude;
     if (!c || typeof c.use !== "function") { mode = "local"; return; }
@@ -81,14 +93,15 @@
       const db = await c.use("db"); if (!db) { mode = "local"; return; }
       col = db.collection("feedback");
       col.onSnapshot((snap) => {
-        snap.docs.forEach((d) => { const v = d.data(); if (v && v.kind === "pick" && v.row) picks[v.row] = v.pick; });
+        snap.docs.forEach((d) => { const v = d.data(); if (v && v.kind === "pick" && v.row && !pending[v.row]) picks[v.row] = v.pick; });
         mode = "db"; saveLocal(); redraw();
+        if (!replayed) { replayed = true; Object.keys(pending).forEach(write); }
       }, () => { col = null; mode = "local"; redraw(); });
     } catch (e) { mode = "local"; }
   }
   async function choose(row, pick) {
-    picks[row] = pick; saveLocal(); redraw(row);
-    if (col) { try { await col.doc(`pick~${row}`).set({ kind: "pick", row, pick, at: new Date().toISOString() }); } catch (e) { mode = "local"; redraw(row); } }
+    picks[row] = pick; pending[row] = { pick, at: new Date().toISOString() }; saveLocal(); redraw(row);
+    await write(row);
   }
   const chosen = (r) => picks[r.id] || r.rec;
 
