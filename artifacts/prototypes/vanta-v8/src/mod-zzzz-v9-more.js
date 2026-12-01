@@ -12,7 +12,7 @@
 
   // ——— Recorded data, counted ———
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const iso = (s) => (s instanceof Date ? `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}` : String(s)).slice(0, 10);
   const dd = (s) => { const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const SEVS = [["critical", "Critical"], ["high", "High"], ["moderate", "Moderate"], ["low", "Low"]];
   const LVL = [["low", "Low"], ["moderate", "Moderate"], ["high", "High"]];

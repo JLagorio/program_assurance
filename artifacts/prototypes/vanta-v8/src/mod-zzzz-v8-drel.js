@@ -13,7 +13,7 @@
 
   // ——— The recorded chain ———
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const iso = (s) => (s instanceof Date ? `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}` : String(s)).slice(0, 10);
   const dd = (s) => { if (!s) return ""; const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const dy = (s) => `${dd(s)}, ${iso(s).slice(0, 4)}`;
   const SEV = { critical: "Critical", high: "High", moderate: "Moderate", low: "Low" };

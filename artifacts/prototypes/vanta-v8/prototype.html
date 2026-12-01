@@ -54062,8 +54062,9 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     DRAW[k] = (s) => { s.tabs = [["Package"], ["Decisions", 4], ["Conditions", 3], ["Monitoring"], ["Sharing", 7]]; s.sub = "In force since Sep 18, 2026, signed by R. Calloway · ends Sep 17, 2029 · Increment 1 · Block 1, the six subsystems as fielded"; return page(s); };
   }
   DRAW.monitoring = ((f) => (s) => { s.main[1] = { k: "html", h: "Significant changes 0", act: "Report a change", html: `<p class="ck-muted ck-p">No significant change reported since the decision on Sep 18, 2026.</p>` }; return f(s); })(DRAW.monitoring);
-  DRAW.airuns = (s) => { s.main[0].w0 = "260px"; s.tabs = [["Runs", 14], ["Agents", 8]]; s.tabOn = "Runs"; s.acts = [["Settings", false], ["Run an agent", true]]; s.banners = [["", "7 runs need your approval, in My work.", "Open My work"]]; s.tb = { ph: "Find runs", filters: ["Agent", "Started by", "Record"] }; return page(s); };
+  DRAW.airuns = (s) => { s.main[0].w0 = "260px"; s.tabs = [["Runs", 14], ["Agents", 8]]; s.tabOn = "Runs"; s.acts = [["Settings", false], ["Run an agent", true]]; s.banners = [["", "Example: the agents, their runs and their proposals are invented. WS-X90 holds no AI runs.", ""], ["", "7 runs need your approval, in My work.", "Open My work"]]; s.tb = { ph: "Find runs", filters: ["Agent", "Started by", "Record"] }; return page(s); };
   DRAW.agents = (s) => {
+    s.banners = [["", "Example: the eight agents are invented. WS-X90 holds no AI runs.", ""]];
     s.tabs = [["Runs", 14], ["Agents", 8]]; s.tabOn = "Agents"; s.acts = [["Settings", false], ["Run an agent", true]]; s.tb = { ph: "Find agents", filters: ["Trigger", "Owner", "Status"] };
     const t = s.main.find((b) => b.k === "table"); t.rows = t.rows.map((r) => r.slice(0, 6).concat(["__sw" + (r[0].startsWith("Change") ? 0 : 1)])); t.w0 = "280px";
     t.t2 = (v) => { const m = /^(.+?) ((?:Drafts|Proposes|Matches|Reads|Answers|Writes|Summari[sz]es|Turns|Compares|Records)\b.*)$/.exec(v); return m ? title2(m[1], m[2]) : `<span class="ck-link ck-strong">${esc(v)}</span>`; };
@@ -54107,6 +54108,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     const rows = [["Narrative drafter: 10 implementation narratives for AC in SSP 3", "started by you · Today 9:12", "10 narratives waiting"], ["Evidence mapper: Link 6 artifacts to 11 controls", "started by Priya Raghavan · Today 8:40", "11 links waiting"], ["POA&M milestone writer: Milestones for 3 POA&M items", "started by Joel Barrantes · Today 8:02", "9 milestones waiting"], ["STIG triage: 23 open CAT II rules on the October and November checklists matched to existing POA&M items", "started by Joel Barrantes · Today 7:55", "23 matches waiting"], ["ITCSC reader: 37 fields read from the uploaded ITCSC", "started by you · Today 10:05", "37 fields waiting"], ["Questionnaire answerer: 41 answers in Customer A's data call", "started by Priya Raghavan · Today 6:30", "41 answers waiting"], ["Requirement drafter: 3 requirements for controls no requirement maps", "started by Priya Raghavan · Nov 16", "3 requirements waiting"]];
     const main = `<div class="ck-ph"><div class="ck-ph-t"><h1>My work</h1></div></div>
       <div class="ck2-bar ck2-bar-row"><div class="ck-seg" role="presentation"><span>All 25</span><span>Assigned to me 4</span><span class="on">Needs my approval 8</span><span>Waiting on others 2</span></div><span class="ck-sp"></span>${select("Type")}</div>
+      <div class="ck-banner">${ic("dot")}<div>Example: the AI agent runs are invented. WS-X90 holds no AI runs.</div></div>
       ${card("Needs my approval", `<div class="ck2-rows">${rows.map(([t, b, w]) => `<div class="ck2-row ck2-row-t"><span class="ck-cb"></span>${title2(t, "AI agent run · " + b)}<span class="ck-sp"></span>${status("Waiting on you")}${muted(w)}${btn("Review", "secondary", null, "sm")}</div>`).join("")}<div class="ck2-row ck2-row-t"><span class="ck-cb"></span>${title2("Package access: Cooperative vulnerability identification test lead, Test organization", "Asked Nov 16 · wants SSP and POA&M · Planning the Jan 11 event")}<span class="ck-sp"></span>${status("Waiting on you")}${btn("Review", "secondary", null, "sm")}</div></div>`, count(8))}`;
     return frame("My work", main, K.WNAV, "workspace");
   };
@@ -56340,7 +56342,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ——— The recorded chain ———
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const iso = (s) => (s instanceof Date ? `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}` : String(s)).slice(0, 10);
   const dd = (s) => { if (!s) return ""; const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const dy = (s) => `${dd(s)}, ${iso(s).slice(0, 4)}`;
   const SEV = { critical: "Critical", high: "High", moderate: "Moderate", low: "Low" };
@@ -56709,7 +56711,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const { frame, ph, link } = X;
   const SEV = { critical: "Critical", high: "High", moderate: "Moderate", low: "Low" };
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const iso = (s) => (s instanceof Date ? `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}` : String(s)).slice(0, 10);
   const dd = (s) => { const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const issues = () => (PA.riskLookup ? PA.riskLookup.all().ISS : []);
   const ctlOf = (i) => (i.from && i.from[0] ? i.from[0][0] : "");
@@ -56790,7 +56792,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const RL = () => (PA.riskLookup ? PA.riskLookup.all() : { ISS: [], RISKS: [], POAM: [] });
   const TODAY = new Date("2026-11-17T12:00:00Z");
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const iso = (s) => (s instanceof Date ? `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}` : String(s)).slice(0, 10);
   const dd = (s) => { const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const dy = (s) => `${dd(s)}, ${iso(s).slice(0, 4)}`;
   const days = (s) => Math.round((new Date(iso(s) + "T12:00:00Z") - TODAY) / 86400000);
@@ -57069,7 +57071,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ——— Recorded data, counted ———
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const iso = (s) => (s instanceof Date ? `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}` : String(s)).slice(0, 10);
   const dd = (s) => { const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const SEVS = [["critical", "Critical"], ["high", "High"], ["moderate", "Moderate"], ["low", "Low"]];
   const LVL = [["low", "Low"], ["moderate", "Moderate"], ["high", "High"]];
@@ -57661,7 +57663,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // 7. WS-X90 insights, as Drata's Dashboard: readiness, check trends, donuts, a task forecast and upcoming tasks.
   function dInsights() {
     const c = ctl(), CK = B().checks || [], P = B().pol || [], R = PA.riskLookup.all().RISKS, T = B().tasks || [], I = B().ints || [], Q = B().requests || [], G = (B().gates || []).find((g) => g.id === "pdr");
-    const ready = card("Readiness overview", `<div class="zt-cards3">${[["Control baseline", c.cs.satisfied, c.n, "controls satisfied", ""], G ? ["PDR security outcomes", cnt(G.crit, (x) => x[3] === "check"), G.crit.length, "outcomes met", EX] : null, ["Evidence requests", cnt(Q, (r) => r[5] === "accepted"), Q.length, "requests accepted", ""]].filter(Boolean).map(([t, d, of, u, tag]) => `<div class="zt-rd"><b>${esc(t)}</b>${tag}<i class="zt-track"><b style="width:${pct(d, of)}%"></b></i><span class="ck-muted">Readiness</span><div class="ck-row"><span class="zm-n">${pct(d, of)}%</span><span class="ck-muted">${d} of ${of} ${esc(u)}</span></div></div>`).join("")}</div>`);
+    const ready = card("Readiness overview", `<div class="zt-cards3">${[["Control baseline", c.cs.satisfied, c.n, "controls satisfied", ""], G ? ["PDR security outcomes", cnt(G.crit, (x) => x[3] === "check"), G.crit.length, "outcomes met", EX] : null, ["Evidence requests", cnt(Q, (r) => r[5] === "accepted"), Q.length, "recorded requests accepted", `<span class="ck-muted">${Q.length} of the campaign's 368 requests are recorded</span>`]].filter(Boolean).map(([t, d, of, u, tag]) => `<div class="zt-rd"><b>${esc(t)}</b>${tag}<i class="zt-track"><b style="width:${pct(d, of)}%"></b></i><span class="ck-muted">Readiness</span><div class="ck-row"><span class="zm-n">${pct(d, of)}%</span><span class="ck-muted">${d} of ${of} ${esc(u)}</span></div></div>`).join("")}</div>`);
     const cats = [...new Set(CK.map((x) => x.cat))].map((k) => [k, CK.filter((x) => x.cat === k).reduce((a, x) => a + x.fail, 0), cnt(CK, (x) => x.cat === k)]);
     const trend = card("Automated checks", `<span class="ck-muted">Failing items</span><b class="zm-n zt-bad zt-big">${cats.reduce((a, x) => a + x[1], 0)}</b>${table([{ t: "Category" }, { t: "Checks", n: 1, w: "80px" }, { t: "Failing items", n: 1, w: "120px" }], cats.map(([k, f, n]) => [esc(k), num(n), `<span class="zm-n${f ? " zt-bad" : ""}">${f}</span>`]))}<span class="ck-muted">${cnt(CK, (x) => x.ex)} of the ${CK.length} checks are examples.</span>`);
     const pol = Z.split("donut", "Policies", [["Approved", cnt(P, (p) => p[5] === "accepted"), "d-accepted"], ["In review", cnt(P, (p) => p[5] === "pending"), "d-pending"], ["Sent back", cnt(P, (p) => p[5] === "needs_revision"), "d-needs_revision"], ["No document", cnt(P, (p) => !p[5]), "d-none"]], "policies");
