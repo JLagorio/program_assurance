@@ -1,0 +1,19 @@
+/* v10: sortable headings with a column menu (button or right click). */
+.k3-table th.v10-th { padding-inline-end: 4px; }
+.v10-thw { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.v10-ths { display: inline-flex; align-items: center; gap: 4px; min-width: 0; border: 0; background: none; padding: 4px 6px; margin-inline-start: -6px; border-radius: 6px;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; text-align: start; }
+.v10-ths:hover { background: var(--band); color: var(--ink); }
+.v10-thl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v10-tha { display: inline-flex; color: var(--brand-text); }
+.v10-tha:empty { display: none; }
+th[aria-sort="ascending"] .v10-ths, th[aria-sort="descending"] .v10-ths { color: var(--brand-text); }
+.v10-thm { flex: none; width: 24px; height: 24px; display: inline-grid; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--ink-3); cursor: pointer; opacity: 0; }
+.k3-table th:hover .v10-thm, .v10-thm:focus-visible, .v10-thm[aria-expanded="true"] { opacity: 1; }
+.v10-thm:hover { background: var(--band); color: var(--ink); }
+.v10-ths:focus-visible, .v10-thm:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (hover: none) { .v10-thm { opacity: 1; } }
+.th.end .v10-thw, .k3-table th.end .v10-thw { justify-content: flex-end; }
+.v10-ddsep { height: 1px; background: var(--line); margin: 4px 6px; }
+.v10-colm .v10-ddt { color: var(--ink-3); }
+.v10-colm .v10-ddg { padding-inline-start: 10px; text-transform: none; letter-spacing: 0; font-size: 12px; }

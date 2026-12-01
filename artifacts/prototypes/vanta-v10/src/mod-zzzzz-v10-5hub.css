@@ -85,3 +85,32 @@
 .k3-aside-s .k3-det .k3-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .k3-aside-s .k3-det .k3-facts dt { font-size: 12px; line-height: 16px; font-weight: 500; }
 .k3-aside-s .k3-det .k3-facts dd { font-size: 13.5px; }
+
+/* ——— A preview's sections: full width, folding, the action in the header ——— */
+#panel .k3-pn > .k3-sec.v10-cs-p { margin-inline: -22px; padding: 12px 22px 0; border-top: 1px solid var(--line); gap: 10px; }
+#panel .k3-pn > .k3-sec.v10-cs-p.v10-shut { padding-bottom: 12px; }
+#panel .v10-cs-p > .k3-sec-h { flex-wrap: nowrap; }
+#panel .v10-cs-p > .k3-sec-h h2 { font-size: 14px; line-height: 20px; }
+#panel .v10-cs-p > .k3-pk { margin: 0 -22px; border-inline: 0; border-bottom: 0; border-radius: 0; }
+#panel .v10-cs-p > .k3-pk .k3-table thead th { background: var(--canvas); }
+#panel .v10-cs-p > .k3-pk .k3-table tr > :first-child { padding-inline-start: 22px; }
+#panel .v10-cs-p > .k3-pk .k3-table tr > :last-child { padding-inline-end: 22px; }
+.v10-cs-a { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong);
+  font: 600 12.5px/1 var(--font); color: var(--ink-2); text-decoration: none; background: var(--canvas); }
+.v10-cs-a:hover { background: var(--band); color: var(--ink); }
+
+/* ——— A preview's record header: Actions at its end; it sticks and shrinks as the reader scrolls ——— */
+#panel .k3-pn > .k3-pn-h { position: sticky; top: -20px; z-index: 3; background: var(--canvas); margin: -20px -22px 0; padding: 18px 22px 12px;
+  align-items: center; transition: padding .2s ease; }
+#panel .k3-pn > .k3-pn-h h4 { transition: font-size .2s ease, line-height .2s ease; }
+#panel .k3-pn > .k3-pn-h { padding-inline-end: 124px; }
+#panel .k3-pn > .k3-pn-h .v10-pa { position: absolute; inset-inline-end: 22px; top: 16px; transition: top .2s ease; }
+#panel .k3-pn > .k3-pn-h.v10-stuck .v10-pa { top: 25px; }
+#panel .k3-pn > .k3-pn-h.v10-stuck { padding-block: 30px 10px; border-bottom: 1px solid var(--line); }
+#panel .k3-pn > .k3-pn-h.v10-stuck h4 { font-size: 14px; line-height: 20px; }
+#panel .k3-pn > .k3-pn-h.v10-stuck > .pill, #panel .k3-pn > .k3-pn-h.v10-stuck > .k3-code { display: none; }
+.v10-pa > summary { gap: 6px; list-style: none; }
+.v10-pa > summary::-webkit-details-marker { display: none; }
+.v10-pa > .k3-menu-l { inset-inline-end: 0; inset-inline-start: auto; left: auto; min-width: 200px; }
+.v10-pa .k3-menu-i { text-decoration: none; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { #panel .k3-pn > .k3-pn-h, #panel .k3-pn > .k3-pn-h h4 { transition: none; } }

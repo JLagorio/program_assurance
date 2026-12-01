@@ -24,17 +24,45 @@
     });
   }
   function folds(root) {
-    root.querySelectorAll(".k3-rec .k3-aside-b > .k3-sec:not(.v10-cs)").forEach((sec) => {
-      const h = sec.querySelector(":scope > .k3-sec-h"); const h2 = h && h.querySelector("h2"); if (!h2 || !sec.id) return;
-      sec.classList.add("v10-cs");
-      const key = location.hash + "|" + sec.id, btn = document.createElement("button");
+    root.querySelectorAll(".k3-rec .k3-aside-b > .k3-sec:not(.v10-cs), #panel .k3-pn > .k3-sec:not(.v10-cs)").forEach((sec) => {
+      const h = sec.querySelector(":scope > .k3-sec-h"); const h2 = h && h.querySelector("h2"); if (!h2) return;
+      const inPanel = !!sec.closest("#panel"); if (!inPanel && !sec.id) return; if (inPanel && !sec.querySelector(":scope > .k3-pk")) return;
+      sec.classList.add("v10-cs"); if (inPanel) sec.classList.add("v10-cs-p");
+      // a preview's "View all" is the section's action, in its header
+      const all = inPanel && sec.querySelector(":scope > .k3-pk-all"); if (all) { all.classList.add("v10-cs-a"); h.appendChild(all); }
+      const key = (inPanel ? "panel|" + h2.textContent.replace(/\d+$/, "") : location.hash + "|" + sec.id), btn = document.createElement("button");
       btn.type = "button"; btn.className = "v10-cs-t"; btn.setAttribute("aria-expanded", String(!shut.has(key)));
       btn.innerHTML = `<span class="v10-cs-c">${CHEV}</span>`; while (h2.firstChild) btn.appendChild(h2.firstChild); h2.appendChild(btn);
       if (shut.has(key)) sec.classList.add("v10-shut");
       btn.addEventListener("click", () => { const s = !sec.classList.contains("v10-shut"); sec.classList.toggle("v10-shut", s); btn.setAttribute("aria-expanded", String(!s)); s ? shut.add(key) : shut.delete(key); });
     });
   }
-  const run = () => { tabs(document); folds(document); };
+  // A preview's record actions are one Actions menu at the end of its record header.
+  const CARET = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  function actions(root) {
+    root.querySelectorAll("#panel .k3-pn > .k3-pn-a:not([data-v10])").forEach((a) => {
+      a.setAttribute("data-v10", ""); const h = a.parentElement.querySelector(":scope > .k3-pn-h"); if (!h) return;
+      const items = [];
+      for (const el of [...a.children]) {
+        if (el.matches("details.k3-menu")) { el.querySelectorAll(".k3-menu-l > *").forEach((i) => items.push(i)); continue; }
+        if (el.matches("a, button")) { el.className = "k3-menu-i"; el.setAttribute("role", "menuitem"); items.push(el); }
+      }
+      if (!items.length) return;
+      const m = document.createElement("details"); m.className = "k3-menu v10-pa";
+      m.innerHTML = `<summary class="btn sm" aria-label="Actions">Actions${CARET}</summary><div class="k3-menu-l" role="menu"></div>`;
+      const l = m.querySelector(".k3-menu-l"); items.forEach((i) => l.appendChild(i));
+      l.addEventListener("click", (e) => { if (e.target.closest(".k3-menu-i")) m.open = false; });
+      h.appendChild(m); a.hidden = true;
+    });
+  }
+  // The preview's record header sticks to the top and shrinks once the reader scrolls.
+  document.addEventListener("scroll", (e) => {
+    const b = e.target; if (!(b instanceof Element) || !b.matches("#panel .pbody")) return;
+    const h = b.querySelector(".k3-pn > .k3-pn-h"); if (!h) return;
+    const on = h.classList.contains("v10-stuck");
+    if (!on && b.scrollTop > 64) h.classList.add("v10-stuck"); else if (on && b.scrollTop < 16) h.classList.remove("v10-stuck");
+  }, true);
+  const run = () => { tabs(document); folds(document); actions(document); };
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("DOMContentLoaded", run); run();
 })();
