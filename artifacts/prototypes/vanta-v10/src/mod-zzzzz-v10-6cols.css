@@ -17,3 +17,4 @@ th[aria-sort="ascending"] .v10-ths, th[aria-sort="descending"] .v10-ths { color:
 .v10-ddsep { height: 1px; background: var(--line); margin: 4px 6px; }
 .v10-colm .v10-ddt { color: var(--ink-3); }
 .v10-colm .v10-ddg { padding-inline-start: 10px; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.k3-table.v10-flat .k3s-ind { padding-inline-start: 0; }

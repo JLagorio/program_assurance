@@ -37,6 +37,8 @@
     };
     const out = []; segs.forEach((g) => { if (g.length === 1 && g[0].classList.contains("k3-grow")) out.push(g[0]); else out.push(...g.sort(cmp)); });
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
+    // a tree (the System register's components, indented by depth) reads as a flat list while sorted, its tree again when cleared
+    t.classList.toggle("v10-flat", s.col >= 0);
   }
   function hide(t) {
     const s = stOf(t); [...t.rows].forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > 1) return; [...r.cells].forEach((c, i) => { const h = s.hidden.has(i); if (c.hidden !== h) c.hidden = h; }); });

@@ -57387,8 +57387,18 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
 
   // ——— Requirements ———
+  // the working register's requirements (created, allocated and evidenced in the app), with the issues the workbook names; the
+  // workbook's own set where the app's register is not loaded
+  function liveReqs() {
+    const F = PA.v3 && PA.v3.fact, tot = F && F("requirements"); if (!tot || !tot.total || typeof PA.v3.facts.requirement !== "function") return null;
+    const W = PA.SCTMD.reqs, seen = new Set(), out = [];
+    const add = (q) => { if (!q || seen.has(q.code)) return; seen.add(q.code); const w = W[q.code] || {}; out.push({ id: q.code, t: q.title, ctl: q.controls || q.ctl || [], els: q.components || q.els || [], ev: q.evidence || [], iss: w.iss || [], rk: w.rk || [] }); };
+    for (let k = 1; k <= tot.total; k++) add(F("requirement", "REQ-" + String(k).padStart(3, "0")));
+    (typeof PA.v3.facts.createdRequirements === "function" ? F("createdRequirements") || [] : []).forEach(add);
+    return out.length ? out : null;
+  }
   function requirements() {
-    const S = PA.SCTMD, R = Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)), n = R.length;
+    const S = PA.SCTMD, R = liveReqs() || Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)), n = R.length;
     const ev = cnt(R, (r) => r.ev && r.ev.length), al = cnt(R, (r) => r.els && r.els.length), iss = cnt(R, (r) => r.iss && r.iss.length), rk = cnt(R, (r) => r.rk && r.rk.length);
     const els = [0, 1, 2, 3].map((k) => [k === 3 ? "3 or more" : plural(k, "element"), cnt(R, (r) => (k === 3 ? (r.els || []).length >= 3 : (r.els || []).length === k)), "n-" + k]);
     const xs = R.slice().sort((a, b) => (b.iss || []).length - (a.iss || []).length).slice(0, 8);

@@ -11579,6 +11579,7 @@ th[aria-sort="ascending"] .v10-ths, th[aria-sort="descending"] .v10-ths { color:
 .v10-ddsep { height: 1px; background: var(--line); margin: 4px 6px; }
 .v10-colm .v10-ddt { color: var(--ink-3); }
 .v10-colm .v10-ddg { padding-inline-start: 10px; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.k3-table.v10-flat .k3s-ind { padding-inline-start: 0; }
 
 </style>
 
@@ -57886,8 +57887,18 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
 
   // ——— Requirements ———
+  // the working register's requirements (created, allocated and evidenced in the app), with the issues the workbook names; the
+  // workbook's own set where the app's register is not loaded
+  function liveReqs() {
+    const F = PA.v3 && PA.v3.fact, tot = F && F("requirements"); if (!tot || !tot.total || typeof PA.v3.facts.requirement !== "function") return null;
+    const W = PA.SCTMD.reqs, seen = new Set(), out = [];
+    const add = (q) => { if (!q || seen.has(q.code)) return; seen.add(q.code); const w = W[q.code] || {}; out.push({ id: q.code, t: q.title, ctl: q.controls || q.ctl || [], els: q.components || q.els || [], ev: q.evidence || [], iss: w.iss || [], rk: w.rk || [] }); };
+    for (let k = 1; k <= tot.total; k++) add(F("requirement", "REQ-" + String(k).padStart(3, "0")));
+    (typeof PA.v3.facts.createdRequirements === "function" ? F("createdRequirements") || [] : []).forEach(add);
+    return out.length ? out : null;
+  }
   function requirements() {
-    const S = PA.SCTMD, R = Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)), n = R.length;
+    const S = PA.SCTMD, R = liveReqs() || Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)), n = R.length;
     const ev = cnt(R, (r) => r.ev && r.ev.length), al = cnt(R, (r) => r.els && r.els.length), iss = cnt(R, (r) => r.iss && r.iss.length), rk = cnt(R, (r) => r.rk && r.rk.length);
     const els = [0, 1, 2, 3].map((k) => [k === 3 ? "3 or more" : plural(k, "element"), cnt(R, (r) => (k === 3 ? (r.els || []).length >= 3 : (r.els || []).length === k)), "n-" + k]);
     const xs = R.slice().sort((a, b) => (b.iss || []).length - (a.iss || []).length).slice(0, 8);
@@ -58369,7 +58380,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       "Renew evidence": () => ({ r: "assessment--chk-expiring" }) },
     sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
       "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
-    sasm: { "Open assessment findings": () => sv("assessments", "asm.view", { att: "failing" }),
+    sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
       "Open campaign": (t) => campaign(t), "Open plan": (t) => campaign(t) },
     zdash: { "Open them": () => sv("findings", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings", "fnd.view", { chip: "noowner" }), "Open plan": () => sv("findings", "fnd.view", { chip: "poam" }) },
     srsk: { "Assign owner": () => sv("risks", "rsk.view", { chip: "noowner" }),
@@ -58668,6 +58679,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     };
     const out = []; segs.forEach((g) => { if (g.length === 1 && g[0].classList.contains("k3-grow")) out.push(g[0]); else out.push(...g.sort(cmp)); });
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
+    // a tree (the System register's components, indented by depth) reads as a flat list while sorted, its tree again when cleared
+    t.classList.toggle("v10-flat", s.col >= 0);
   }
   function hide(t) {
     const s = stOf(t); [...t.rows].forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > 1) return; [...r.cells].forEach((c, i) => { const h = s.hidden.has(i); if (c.hidden !== h) c.hidden = h; }); });
