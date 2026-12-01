@@ -34,9 +34,9 @@
   const hist = (c) => `<span class="zf-hist" title="Recent runs">${c.hist.slice().reverse().map((h) => `<i class="zf-h-${h[3]}" title="${esc(h[0])}: ${esc(h[3])}"></i>`).join("") || muted("No runs yet")}</span>`;
   function checks(v, n) {
     const xs = (B().checks || []).slice(0, n || 99);
-    if (v === "drata") return `<div class="zf-ckcards">${xs.map((c) => `<div class="zf-ckcard"><div class="ck-row">${ckState(v, c)}<span class="ck-sp"></span>${c.ctl.map(code).join(" ")}</div><b>${esc(c.name)}</b><div class="ck-row"><span class="ck-muted">Recent runs</span>${hist(c)}<span class="ck-sp"></span>${c.fail ? `<span class="zf-fail">${c.fail} failing</span>` : muted("None failing")}</div></div>`).join("")}</div>`;
+    if (v === "drata") return `<div class="zf-ckcards">${xs.map((c) => `<div class="zf-ckcard"><div class="ck-row">${ckState(v, c)}<span class="ck-sp"></span>${c.ctl.map(code).join(" ")}</div><b>${esc(c.name)}</b>${c.ex ? EX : ""}<div class="ck-row"><span class="ck-muted">Recent runs</span>${hist(c)}<span class="ck-sp"></span>${c.fail ? `<span class="zf-fail">${c.fail} failing</span>` : muted("None failing")}</div></div>`).join("")}</div>`;
     return table([{ t: "Check" }, { t: "Result", w: "170px" }, { t: "Controls", w: "120px" }, { t: "Failing", w: "90px", n: 1 }, { t: "Owner", w: "170px" }, { t: "Due", w: "100px" }],
-      xs.map((c) => [`<span class="zf-t">${esc(c.name)}</span>`, ckState(v, c), c.ctl.map(code).join(" "), c.fail ? `<b class="zf-fail">${c.fail}</b>` : muted("0"), who(c.owner), esc(dd(c.due))]));
+      xs.map((c) => [`<span class="zf-t">${esc(c.name)}</span>${c.ex ? ` ${EX}` : ""}`, ckState(v, c), c.ctl.map(code).join(" "), c.fail ? `<b class="zf-fail">${c.fail}</b>` : muted("0"), who(c.owner), esc(dd(c.due))]));
   }
   function sources(v) {
     const xs = B().ints || [];

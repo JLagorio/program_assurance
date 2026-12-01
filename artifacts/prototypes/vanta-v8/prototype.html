@@ -10441,7 +10441,7 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* The rest of Vanta, Drata, Linear, GitHub and Notion (mod-zzzz-v9-full.js). .ck-app.dir stands for .ck-app.dir. */
 .ck-app.dir .zf-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ck-app.dir .zf-p { margin: 0; color: var(--cnvs-sys-color-fg-default); line-height: 1.5; }
-.ck-app.dir .zf-ex { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; font-size: var(--cnvs-base-font-size-25); font-weight: var(--cnvs-sys-font-weight-medium); color: var(--cnvs-sys-color-fg-muted-strong); background: var(--cnvs-sys-color-surface-alt-strong); }
+.ck-app.dir .zf-ex { display: inline-flex; justify-self: start; white-space: nowrap; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; font-size: var(--cnvs-base-font-size-25); font-weight: var(--cnvs-sys-font-weight-medium); color: var(--cnvs-sys-color-fg-muted-strong); background: var(--cnvs-sys-color-surface-alt-strong); }
 /* chips and tones */
 .ck-app.dir .zf-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--cnvs-base-font-size-50); font-weight: var(--cnvs-sys-font-weight-medium); white-space: nowrap; }
 .ck-app.dir .zf-chip svg { width: 14px; height: 14px; }
@@ -10669,6 +10669,7 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .ck-app.dir .zf-ill-line { border: 2px solid var(--cnvs-sys-color-border-input-default); color: var(--cnvs-sys-color-icon-soft); }
 .ck-app.dir .zf-ill-tint { background: var(--cnvs-sys-color-surface-info-default); color: var(--cnvs-sys-color-icon-primary-default); }
 @media (max-width: 700px) { .ck-app.dir .zf-inbox, .ck-app.dir .zf-diff-s { grid-template-columns: minmax(0, 1fr); } .ck-app.dir .zf-inl { border-inline-end: 0; } }
+.ck-app.dir .zf-ckcard .ck-row > span { white-space: nowrap; }
 
 /* More components (mod-zzzz-v9-more.js): charts and numbers, lists and boards, work. */
 .ck-app.dir { --zm-critical: var(--cnvs-base-palette-red-700); --zm-high: var(--cnvs-base-palette-red-500); --zm-moderate: var(--cnvs-base-palette-amber-400); --zm-low: var(--cnvs-base-palette-slate-400);
@@ -56556,9 +56557,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const hist = (c) => `<span class="zf-hist" title="Recent runs">${c.hist.slice().reverse().map((h) => `<i class="zf-h-${h[3]}" title="${esc(h[0])}: ${esc(h[3])}"></i>`).join("") || muted("No runs yet")}</span>`;
   function checks(v, n) {
     const xs = (B().checks || []).slice(0, n || 99);
-    if (v === "drata") return `<div class="zf-ckcards">${xs.map((c) => `<div class="zf-ckcard"><div class="ck-row">${ckState(v, c)}<span class="ck-sp"></span>${c.ctl.map(code).join(" ")}</div><b>${esc(c.name)}</b><div class="ck-row"><span class="ck-muted">Recent runs</span>${hist(c)}<span class="ck-sp"></span>${c.fail ? `<span class="zf-fail">${c.fail} failing</span>` : muted("None failing")}</div></div>`).join("")}</div>`;
+    if (v === "drata") return `<div class="zf-ckcards">${xs.map((c) => `<div class="zf-ckcard"><div class="ck-row">${ckState(v, c)}<span class="ck-sp"></span>${c.ctl.map(code).join(" ")}</div><b>${esc(c.name)}</b>${c.ex ? EX : ""}<div class="ck-row"><span class="ck-muted">Recent runs</span>${hist(c)}<span class="ck-sp"></span>${c.fail ? `<span class="zf-fail">${c.fail} failing</span>` : muted("None failing")}</div></div>`).join("")}</div>`;
     return table([{ t: "Check" }, { t: "Result", w: "170px" }, { t: "Controls", w: "120px" }, { t: "Failing", w: "90px", n: 1 }, { t: "Owner", w: "170px" }, { t: "Due", w: "100px" }],
-      xs.map((c) => [`<span class="zf-t">${esc(c.name)}</span>`, ckState(v, c), c.ctl.map(code).join(" "), c.fail ? `<b class="zf-fail">${c.fail}</b>` : muted("0"), who(c.owner), esc(dd(c.due))]));
+      xs.map((c) => [`<span class="zf-t">${esc(c.name)}</span>${c.ex ? ` ${EX}` : ""}`, ckState(v, c), c.ctl.map(code).join(" "), c.fail ? `<b class="zf-fail">${c.fail}</b>` : muted("0"), who(c.owner), esc(dd(c.due))]));
   }
   function sources(v) {
     const xs = B().ints || [];
