@@ -54086,7 +54086,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
     return page(s).replace(/__stack([\d,]+)/g, (_, xs) => `<span class="ck2-stack">${xs.split(",").map((p, i) => `<i class="s${i}" style="width:${p}%"></i>`).join("")}</span>`);
   };
   DRAW.datacalls = (s) => { s.banners = [["", "Example: the data calls, their approvers and their comments are invented. Their drafted answers quote WS-X90's records.", ""], ["cau", "6 drafted answers conflict with a source.", "Review conflicts"]]; s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Data calls"; s.tb = { ph: "Find data calls", filters: ["From", "Review", "Owner", "Approver"] }; return page(s); };
-  DRAW.kb = (s) => { s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Knowledge base"; s.tb = { ph: "Find the knowledge base", filters: ["Kind", "Owner", "Last verified", "Expires"] }; return page(s); };
+  DRAW.kb = (s) => { s.banners = [["", "Example: the owners, the verified days and the expiry dates are invented. The six sources are WS-X90's records. A draft is never cited as fact.", ""]]; s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Knowledge base"; s.tb = { ph: "Find the knowledge base", filters: ["Kind", "Owner", "Last verified", "Expires"] }; return page(s); };
   DRAW.reports = (s) => {
     // The first six exports, their runs and schedules are the after kit's Example (REP in mod-after-work.js); the trend and the package are WS-X90's.
     s.banners = [["", "Example: the OSCAL, eMASS, SCTM and risk exports, their runs and schedules are invented. The daily control status snapshot, package version 1 and what each export reads from are WS-X90's.", ""]];
