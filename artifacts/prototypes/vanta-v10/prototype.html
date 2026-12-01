@@ -11521,27 +11521,6 @@ details.k3-menu > summary.v10-dots svg { width: 16px !important; height: 16px !i
 #panel .k3-pn > .k3-sec.v10-cs-p.v10-shut { padding-bottom: 12px; }
 #panel .v10-cs-p > .k3-sec-h { flex-wrap: nowrap; }
 #panel .v10-cs-p > .k3-sec-h h2 { font-size: 14px; line-height: 20px; }
-/* each related record is a small card of its own */
-#panel .v10-cs-p { padding-bottom: 14px; }
-#panel .v10-cs-p > .k3-pk { margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
-#panel .v10-cs-p > .k3-pk .tablebox { overflow: visible; }
-#panel .v10-cs-p > .k3-pk table, #panel .v10-cs-p > .k3-pk tbody { display: block; width: 100%; }
-#panel .v10-cs-p > .k3-pk thead { display: none; }
-#panel .v10-cs-p > .k3-pk tbody { display: grid; gap: 10px; }
-#panel .v10-cs-p > .k3-pk tbody tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 14px 16px 16px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); transition: border-color .12s ease; }
-#panel .v10-cs-p > .k3-pk tbody tr:hover { border-color: var(--line-strong); background: var(--canvas); }
-#panel .v10-cs-p > .k3-pk tbody td { display: block; padding: 0 !important; border: 0; max-width: none; min-width: 0; height: auto; text-align: start; }
-/* the record's name across the top of its card, its facts as label over value beneath */
-#panel .v10-cs-p > .k3-pk tbody td:first-child { grid-column: 1 / -1; font-size: 14px; line-height: 20px; padding-inline-end: 96px !important; }
-#panel .v10-cs-p > .k3-pk tbody td:first-child .k3-nm { white-space: normal; }
-#panel .v10-cs-p > .k3-pk tbody td:first-child .k3-nm-t { white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-#panel .v10-cs-p > .k3-pk tbody td[data-v10l]:not(:first-child)::before { content: attr(data-v10l); display: block; font-size: 12px; line-height: 16px; color: var(--ink-3); margin-bottom: 2px; }
-#panel .v10-cs-p > .k3-pk tbody td:not(:first-child) { color: var(--ink); justify-self: start; }
-#panel .v10-cs-p > .k3-pk tbody td.end { text-align: start; }
-/* the preview chip sits in the card's corner, whole */
-#panel .v10-cs-p > .k3-pk .k3-c1 { position: static; }
-#panel .v10-cs-p > .k3-pk .k3-eye { top: 12px; inset-inline-end: 12px; transform: none; }
 .v10-cs-a { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong);
   font: 600 12.5px/1 var(--font); color: var(--ink-2); text-decoration: none; background: var(--canvas); }
 .v10-cs-a:hover { background: var(--band); color: var(--ink); }
@@ -11565,8 +11544,6 @@ details.k3-menu > summary.v10-dots svg { width: 16px !important; height: 16px !i
 .v10-pa > .k3-menu-l { inset-inline-end: 0; inset-inline-start: auto; left: auto; min-width: 200px; }
 .v10-pa .k3-menu-i { text-decoration: none; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { #panel .k3-pn > .k3-pn-h, #panel .k3-pn > .k3-pn-h h4 { transition: none; } }
-#panel .v10-cs-p > .k3-pk tbody tr:hover > td, #panel .v10-cs-p > .k3-pk tbody tr > td { background: none !important; box-shadow: none; }
-#panel .v10-cs-p > .k3-pk tbody td[data-v10e] { display: none; }
 
 /* v10: sortable headings with a column menu (button or right click). */
 .k3-table th.v10-th { padding-inline-end: 4px; }
@@ -11587,6 +11564,45 @@ th[aria-sort="ascending"] .v10-ths, th[aria-sort="descending"] .v10-ths { color:
 .v10-ddsep { height: 1px; background: var(--line); margin: 4px 6px; }
 .v10-colm .v10-ddt { color: var(--ink-3); }
 .v10-colm .v10-ddg { padding-inline-start: 10px; text-transform: none; letter-spacing: 0; font-size: 12px; }
+
+/* v10: a preview's related records as tiles, two to a row. */
+#panel .v10-cs-p { padding-bottom: 16px; }
+#panel .v10-cs-p > .k3-pk { margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+#panel .v10-cs-p > .k3-pk .tablebox { overflow: visible; }
+#panel .v10-tiles, #panel .v10-tiles > tbody { display: block; width: 100%; }
+#panel .v10-tiles > thead { display: none; }
+#panel .v10-tiles > tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#panel .v10-tiles > tbody > tr:only-child { grid-column: 1 / -1; }
+#panel .v10-tile { --t: var(--brand); --ts: var(--brand-soft);
+  position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 12px; row-gap: 3px; align-content: start;
+  padding: 12px 14px 12px 12px; min-height: 66px; border: 1px solid var(--line); border-radius: 14px; background: var(--canvas); cursor: pointer;
+  transition: border-color .14s ease, background .14s ease, transform .14s ease; }
+#panel .v10-tile[data-v10tone="bad"] { --t: var(--bad); --ts: var(--bad-soft); }
+#panel .v10-tile[data-v10tone="warn"] { --t: var(--warn); --ts: var(--warn-soft); }
+#panel .v10-tile[data-v10tone="ok"] { --t: var(--ok); --ts: var(--ok-soft); }
+#panel .v10-tile:hover { border-color: color-mix(in srgb, var(--t) 45%, var(--line)); background: color-mix(in srgb, var(--ts) 35%, var(--canvas)); }
+#panel .v10-tile:active { transform: scale(.985); }
+#panel .v10-tile > td { display: block; padding: 0 !important; border: 0 !important; box-shadow: none; max-width: none; min-width: 0; height: auto; text-align: start; grid-column: 2; }
+#panel .v10-tile > td.v10-tg { grid-column: 1; grid-row: 1 / span 4; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--t) 13%, var(--canvas)) !important; color: var(--t); transition: background .14s ease; }
+#panel .v10-tile:hover > td.v10-tg { background: var(--t) !important; color: #fff; }
+/* the name: two lines at most */
+#panel .v10-tile > td:not(.v10-tg) { background: none !important; }
+#panel .v10-tile > td:nth-child(2) { font-size: 13.5px; line-height: 19px; padding-inline-end: 22px !important; }
+#panel .v10-tile > td:nth-child(2) .k3-nm, #panel .v10-tile > td:nth-child(2) .k3-c1, #panel .v10-tile > td:nth-child(2) .k3-c1-b { display: block; white-space: normal; min-width: 0; }
+#panel .v10-tile > td:nth-child(2) .k3-nm-t, #panel .v10-tile > td:nth-child(2) a { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; color: var(--ink); text-decoration: none; }
+#panel .v10-tile:hover > td:nth-child(2) .k3-nm-t, #panel .v10-tile:hover > td:nth-child(2) a { color: var(--brand-text); }
+#panel .v10-tile .k3-nm-c { display: block; font: 500 11.5px/16px var(--font); color: var(--ink-3); }
+/* its facts, quiet, one to a line */
+#panel .v10-tile > td:nth-child(n+3) { font-size: 12.5px; line-height: 17px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel .v10-tile > td:nth-child(n+3) .pill { height: 20px; font-size: 11.5px; margin-top: 3px; }
+#panel .v10-tile > td[data-v10e] { display: none; }
+/* the preview: an eye in the corner */
+#panel .v10-tile .k3-c1 { position: static; }
+#panel .v10-tile .k3-eye { position: absolute; top: 8px; inset-inline-end: 8px; transform: none; width: 26px; height: 26px; padding: 0; justify-content: center; }
+#panel .v10-tile .k3-eye::after { content: none; }
+@media (prefers-reduced-motion: reduce) { #panel .v10-tile, #panel .v10-tile > td.v10-tg { transition: none; } #panel .v10-tile:active { transform: none; } }
+@media (max-width: 480px) { #panel .v10-tiles > tbody { grid-template-columns: minmax(0, 1fr); } }
 
 </style>
 
@@ -58585,7 +58601,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function labels(root) {
     root.querySelectorAll("#panel .v10-cs-p > .k3-pk table").forEach((t) => {
       const hs = t.tHead ? [...t.tHead.rows[0].cells].map((c) => c.textContent.trim()) : []; if (!hs.length) return;
-      [...(t.tBodies[0] || { rows: [] }).rows].forEach((r) => [...r.cells].forEach((c, i) => { if (hs[i] && !c.hasAttribute("data-v10l") && c.colSpan === 1) { c.setAttribute("data-v10l", hs[i]); if (i > 0 && !c.textContent.trim() && !c.querySelector("svg, img")) c.setAttribute("data-v10e", ""); } }));
+      [...(t.tBodies[0] || { rows: [] }).rows].forEach((r) => [...r.cells].forEach((c, i) => { if (hs[i] && !c.hasAttribute("data-v10l") && c.colSpan === 1) { c.setAttribute("data-v10l", hs[i]); if (i > 0 && ((!c.textContent.trim() && !c.querySelector("svg, img")) || /^[—–-]$/.test(c.textContent.trim()))) c.setAttribute("data-v10e", ""); } }));
     });
   }
   const run = () => { tabs(document); folds(document); actions(document); labels(document); resync(); };
@@ -58692,6 +58708,42 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   document.addEventListener("click", (e) => { if (open && !open.list.contains(e.target)) close(); }, true);
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; dress(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("DOMContentLoaded", () => dress(document)); dress(document);
+})();
+
+// ——— module mod-zzzzz-v10-7tiles.js ———
+// v10: a preview's related records as a grid of tiles: a tinted glyph for what the record is (a component, a control, a
+// finding…) in the tone of its status, its name, and its facts one to a line under it.
+(function () {
+  const PA = window.PA; if (!PA) return;
+  const ic = (d) => `<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const G = [
+    [/software|firmware|item/i, ic('<path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/>')],
+    [/connection|interface|flow/i, ic('<path d="M6.5 9.5l3-3M5 7.5L3.8 8.7a2.3 2.3 0 0 0 3.3 3.3L8.3 10.8M11 8.5l1.2-1.2a2.3 2.3 0 0 0-3.3-3.3L7.7 5.2"/>')],
+    [/control/i, ic('<path d="M8 1.8l5 2v4c0 3-2.2 5.3-5 6.4-2.8-1.1-5-3.4-5-6.4v-4z"/>')],
+    [/requirement/i, ic('<path d="M5.5 4h7M5.5 8h7M5.5 12h7M3 4h.01M3 8h.01M3 12h.01"/>')],
+    [/evidence|artifact|document/i, ic('<path d="M9 1.8H4.5a1 1 0 0 0-1 1v10.4a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5.3z"/><path d="M9 1.8v3.5h3.5"/>')],
+    [/finding|issue|vulnerab|cve/i, ic('<circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11h.01"/>')],
+    [/risk/i, ic('<path d="M8 2.2l6 10.6H2z"/><path d="M8 6.5v3M8 11.2h.01"/>')],
+    [/implementation|component|system|element|asset/i, ic('<rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/><path d="M6 1.5v2M10 1.5v2M6 12.5v2M10 12.5v2M1.5 6h2M1.5 10h2M12.5 6h2M12.5 10h2"/>')],
+  ];
+  const DOT = ic('<circle cx="8" cy="8" r="2.5"/>');
+  const tone = (r) => { const p = r.querySelector(".pill"); if (!p) return "none"; const m = /\bp-(bad|warn|ok|info)\b/.exec(p.className); return m ? m[1] : "none"; };
+  function tiles(root) {
+    root.querySelectorAll("#panel .v10-cs-p > .k3-pk table:not([data-v10tile])").forEach((t) => {
+      const b = t.tBodies[0]; if (!b) return;
+      const sec = t.closest(".v10-cs-p"), h = sec && sec.querySelector(".k3-sec-h h2");
+      const name = (h ? h.textContent : "") + " " + (t.getAttribute("aria-label") || "");
+      const g = (G.find(([re]) => re.test(name)) || [0, DOT])[1];
+      t.setAttribute("data-v10tile", ""); t.classList.add("v10-tiles");
+      [...b.rows].forEach((r) => {
+        if (r.cells.length === 1 && r.cells[0].colSpan > 1) return;
+        const cell = document.createElement("td"); cell.className = "v10-tg"; cell.setAttribute("aria-hidden", "true"); cell.innerHTML = g;
+        r.setAttribute("data-v10tone", tone(r)); r.classList.add("v10-tile"); r.prepend(cell);
+      });
+    });
+  }
+  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; tiles(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener("DOMContentLoaded", () => tiles(document)); tiles(document);
 })();
 
 window.PA.start();
