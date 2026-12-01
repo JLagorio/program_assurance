@@ -56,9 +56,11 @@
   const noted = (html, note) => (note ? html.replace(/<\/section>$/, `<span class="ck-muted">${esc(note)}</span></section>`) : html);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
+  // Each family of WS-X90's whole control baseline (PA.SSP.controls, 560): its controls and how many are satisfied.
+  const famsAll = () => { const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; }); const by = {}; ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { const r = by[c.f] || (by[c.f] = [c.f, nm[c.f] || c.f, 0, 0, 0]); r[2]++; r[3]++; if (c.cs === "satisfied") r[4]++; }); return Object.values(by); };
   // ——— Controls ———
   function controls() {
-    const S = PA.SSP.counts, cs = S.controlStatus, n = Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = B().fams || [], C = B().ctrl || [];
+    const S = PA.SSP.counts, cs = S.controlStatus, n = Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = famsAll(), C = B().ctrl || [];
     const short = cs.partially_satisfied + cs.other_than_satisfied;
     const famCard = card("Satisfied by control family", `<div class="zs-fam">${F.slice().sort((a, b) => b[3] - a[3]).slice(0, 8).map(([c, nm, , inb, sat]) => `<div><span>${code(c)} ${esc(nm)}</span><i><b style="width:${pct(sat, inb)}%"></b></i><span class="zm-n">${sat} of ${inb}</span></div>`).join("")}</div><span class="ck-muted">The eight families with the most controls in WS-X90's baseline.</span>`);
     return section({ on: "Controls", crumbs: ["Programs", "WS-X90", "Controls"], title: "Controls",

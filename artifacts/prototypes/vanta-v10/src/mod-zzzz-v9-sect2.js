@@ -90,8 +90,10 @@
     return frame("Controls", main);
   }
   // 2. Controls by family, as Vanta's Home: a progress card a family, then a breakdown.
+  // Each family of WS-X90's whole control baseline (PA.SSP.controls, 560): its controls and how many are satisfied.
+  const famsAll = () => { const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; }); const by = {}; ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { const r = by[c.f] || (by[c.f] = [c.f, nm[c.f] || c.f, 0, 0, 0]); r[2]++; r[3]++; if (c.cs === "satisfied") r[4]++; }); return Object.values(by); };
   function vFamilies() {
-    const F = (B().fams || []).slice().sort((a, b) => b[3] - a[3]), C = B().ctrl || [];
+    const F = famsAll().sort((a, b) => b[3] - a[3]), C = B().ctrl || [];
     const cardsH = `<div class="zt-cards3">${F.slice(0, 6).map(([cd, nm, , inb, sat]) => progress("bar", `${cd} ${nm}`, sat, inb, "controls satisfied")).join("")}</div>`;
     const groups = F.map(([cd, nm, , inb, sat]) => [`${cd} ${nm}`, sat, inb, ((ks) => ks.concat(ks.length ? [[`${ks.length} of the family's ${inb} controls are recorded here`, ""]] : []))(C.filter((r) => r[0].split("-")[0] === cd).map(([c2, n2, st]) => [`${c2} ${n2}`, status(word(CST, st))]))]);
     const main = `${crumbs(["Programs", "WS-X90", "Controls"])}${ph("Control families", btn("View all controls", "secondary", "", "sm"))}

@@ -53498,8 +53498,9 @@ window.PA.DRBA = {
     const main = `<div class="ck-ph"><div class="ck-ph-t"><h1>Evidence</h1></div><div class="ck-ph-a">${btn("Import a checklist", "secondary")}</div></div>
       ${tabs([["Evidence", 368], ["Sources", 9]], "Evidence")}
       <div class="ck-seg" role="presentation"><span>All 368</span><span>Documents 154</span><span>Test records 85</span><span>Datasets 70</span><span>Scan results 59</span><span class="on">STIG checklists 7</span></div>
+      <div class="ck-banner">${ic("dot")}<div>Example: the rules, releases, CCIs and the RHEL 9 and Windows 11 imports' totals are real. Each rule's status on WS-X90's assets, so the open findings and compliance, and the ASD, switch and router checklists are invented.</div></div>
       ${toolbar("Find checklists", ["Asset", "Source"], "Add evidence")}
-      ${table([{ t: "Checklist" }, { t: "Asset", w: "190px" }, { t: "Source", w: "160px" }, { t: "Last import", w: "105px" }, { t: "Open CAT I · II · III", w: "150px" }, { t: "Not reviewed", n: true, w: "110px" }, { t: "Compliance", w: "140px" }], rows.map(([t, v, nv, a, s, d, c, nr, pc]) => [`<span class="ck-row"><span class="ck-link ck-strong">${esc(t)}</span><span class="ck-pill ck-pill-sm">${esc(v)}</span>${nv ? `<span class="ck-si ck-si-info">${ic("right")}${esc(nv)} out</span>` : ""}</span>`, esc(a), muted(s), esc(d), cat(c), nr ? String(nr) : muted("0"), `<span class="ck-row">${bar(pc)}<b class="ck-strong">${pc}%</b></span>`]), { foot: `<span>7 of 7 checklists</span>` })}`;
+      ${table([{ t: "Checklist" }, { t: "Asset", w: "190px" }, { t: "Source", w: "160px" }, { t: "Last import", w: "105px" }, { t: "Open CAT I · II · III (example)", w: "170px" }, { t: "Not reviewed", n: true, w: "110px" }, { t: "Compliance (example)", w: "160px" }], rows.map(([t, v, nv, a, s, d, c, nr, pc]) => [`<span class="ck-row"><span class="ck-link ck-strong">${esc(t)}</span><span class="ck-pill ck-pill-sm">${esc(v)}</span>${/^(RHEL 9|Windows 11)$/.test(t) ? "" : '<span class="zf-ex">Example</span>'}${nv ? `<span class="ck-si ck-si-info">${ic("right")}${esc(nv)} out</span>` : ""}</span>`, esc(a), muted(s), esc(d), cat(c), nr ? String(nr) : muted("0"), `<span class="ck-row">${bar(pc)}<b class="ck-strong">${pc}%</b></span>`]), { foot: `<span>7 of 7 checklists</span>` })}`;
     return frame("Evidence", main);
   }
 
@@ -57360,9 +57361,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const noted = (html, note) => (note ? html.replace(/<\/section>$/, `<span class="ck-muted">${esc(note)}</span></section>`) : html);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
+  // Each family of WS-X90's whole control baseline (PA.SSP.controls, 560): its controls and how many are satisfied.
+  const famsAll = () => { const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; }); const by = {}; ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { const r = by[c.f] || (by[c.f] = [c.f, nm[c.f] || c.f, 0, 0, 0]); r[2]++; r[3]++; if (c.cs === "satisfied") r[4]++; }); return Object.values(by); };
   // ——— Controls ———
   function controls() {
-    const S = PA.SSP.counts, cs = S.controlStatus, n = Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = B().fams || [], C = B().ctrl || [];
+    const S = PA.SSP.counts, cs = S.controlStatus, n = Object.values(cs).reduce((a, b) => a + b, 0), im = S.implementation, F = famsAll(), C = B().ctrl || [];
     const short = cs.partially_satisfied + cs.other_than_satisfied;
     const famCard = card("Satisfied by control family", `<div class="zs-fam">${F.slice().sort((a, b) => b[3] - a[3]).slice(0, 8).map(([c, nm, , inb, sat]) => `<div><span>${code(c)} ${esc(nm)}</span><i><b style="width:${pct(sat, inb)}%"></b></i><span class="zm-n">${sat} of ${inb}</span></div>`).join("")}</div><span class="ck-muted">The eight families with the most controls in WS-X90's baseline.</span>`);
     return section({ on: "Controls", crumbs: ["Programs", "WS-X90", "Controls"], title: "Controls",
@@ -57626,8 +57629,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return frame("Controls", main);
   }
   // 2. Controls by family, as Vanta's Home: a progress card a family, then a breakdown.
+  // Each family of WS-X90's whole control baseline (PA.SSP.controls, 560): its controls and how many are satisfied.
+  const famsAll = () => { const nm = {}; ((PA.SSP && PA.SSP.families) || []).forEach((x) => { nm[x.f] = x.t; }); (B().fams || []).forEach((f) => { nm[f[0]] = nm[f[0]] || f[1]; }); const by = {}; ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { const r = by[c.f] || (by[c.f] = [c.f, nm[c.f] || c.f, 0, 0, 0]); r[2]++; r[3]++; if (c.cs === "satisfied") r[4]++; }); return Object.values(by); };
   function vFamilies() {
-    const F = (B().fams || []).slice().sort((a, b) => b[3] - a[3]), C = B().ctrl || [];
+    const F = famsAll().sort((a, b) => b[3] - a[3]), C = B().ctrl || [];
     const cardsH = `<div class="zt-cards3">${F.slice(0, 6).map(([cd, nm, , inb, sat]) => progress("bar", `${cd} ${nm}`, sat, inb, "controls satisfied")).join("")}</div>`;
     const groups = F.map(([cd, nm, , inb, sat]) => [`${cd} ${nm}`, sat, inb, ((ks) => ks.concat(ks.length ? [[`${ks.length} of the family's ${inb} controls are recorded here`, ""]] : []))(C.filter((r) => r[0].split("-")[0] === cd).map(([c2, n2, st]) => [`${c2} ${n2}`, status(word(CST, st))]))]);
     const main = `${crumbs(["Programs", "WS-X90", "Controls"])}${ph("Control families", btn("View all controls", "secondary", "", "sm"))}
