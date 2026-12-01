@@ -25,6 +25,7 @@
 .dir-key b { color: var(--cnvs-sys-color-fg-stronger); margin-inline-start: var(--cnvs-sys-space-x1); }
 .dir-m-sat { background: var(--cnvs-base-palette-green-600); }
 .dir-m-part { background: var(--cnvs-base-palette-amber-400); }
+.dir-m-ots { background: var(--cnvs-base-palette-red-500); }
 .dir-m-na { background: var(--cnvs-base-palette-blue-200); }
 .dir-m-ne { background: var(--cnvs-base-palette-slate-300); }
 .dir-m-nr { background: var(--cnvs-base-palette-slate-200); }

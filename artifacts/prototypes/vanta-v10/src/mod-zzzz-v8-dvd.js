@@ -23,7 +23,7 @@
         <div class="ck-stack">
           ${card("Road to PDR", `<div class="vd-road-h">${ring(60, "s")}<div><b>3 of 5 steps done</b><span class="ck-muted">PDR is in review, due Nov 24</span></div></div>
             <ol class="vd-road">${road.map(([t, s, d, now]) => `<li class="${d ? "done" : now ? "now" : ""}">${ok(d)}<div><b>${esc(t)}</b><span class="ck-muted">${esc(s)}</span></div>${now ? btn("Open the PDR package", "primary", null, "sm") : ""}</li>`).join("")}</ol>`)}
-          ${card("Controls satisfied", `<div class="vd-score">${ring(41)}<div class="vd-score-l">${[["sat", "Satisfied", 227], ["part", "Partially satisfied", 48], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]].map(([k, t, n]) => `<div><i class="dir-m-${k}"></i><span>${t}</span><b>${n}</b></div>`).join("")}</div></div>`, `<span class="ck-sp"></span>${link("Open control status")}`)}
+          ${card("Controls satisfied", `<div class="vd-score">${ring(41)}<div class="vd-score-l">${[["sat", "Satisfied", 227], ["part", "Partially satisfied", 35], ["ots", "Other than satisfied", 13], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]].map(([k, t, n]) => `<div><i class="dir-m-${k}"></i><span>${t}</span><b>${n}</b></div>`).join("")}</div></div>`, `<span class="ck-sp"></span>${link("Open control status")}`)}
         </div>
         <div class="ck-stack">
           ${card("Needs attention", `<div class="vd-needs">${needs.map(([t, n, i]) => `<div class="vd-need">${ic(i)}<span>${esc(t)}</span><b>${n}</b>${ic("right")}</div>`).join("")}</div>`)}
