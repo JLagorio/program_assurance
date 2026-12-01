@@ -137,6 +137,10 @@
   function nextSteps(v, d) {
     const xs = [["alert", `${d.late} operational issues are past their remediate-by date`, "Open them"], ["user", `${d.noOwner} operational issues have no owner`, "Assign owner"],
       ["check", d.plan ? `${d.plan.title}: ${d.plan.ms.filter((m) => m.status === "completed").length} of ${d.plan.ms.length} milestones reached` : "", "Open plan"]].filter((x) => x[1]);
+    return steps(v, xs);
+  }
+  // Next steps from [[icon, words, action]].
+  function steps(v, xs) {
     let body;
     if (v === "num") body = `<ol class="zw-next zw-next-num">${xs.map(([, t, a], k) => `<li><span class="zw-num">${k + 1}</span><span>${esc(t)}</span><span class="ck-sp"></span>${btn(a, "secondary", "", "sm")}</li>`).join("")}</ol>`;
     else if (v === "cards") body = `<div class="zw-next zw-next-cards">${xs.map(([i, t, a]) => `<div><span class="zm-ico">${ic(i)}</span><span>${esc(t)}</span>${btn(a, "secondary", "", "sm")}</div>`).join("")}</div>`;
@@ -202,4 +206,6 @@
   PA.dirba.add("zdash", "Findings overview", dash, G);
   PA.dirba.add("zlist", "Operational issues, a list or a board", list, G);
   PA.dirba.add("zwork", "POA&M item checklist", work, G);
+  // The parts, for the section overviews in mod-zzzz-v9-sect.js.
+  PA.zm = { split, stat, due, matrix, steps, D, SEVS, PST, dd, iso };
 })();

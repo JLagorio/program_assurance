@@ -1,0 +1,102 @@
+/* Section overviews (mod-zzzz-v9-sect.js): a mini dashboard over each list. */
+.ck-app.dir .zs { display: grid; gap: var(--cnvs-sys-space-x4); min-width: 0; }
+.ck-app.dir .zs-grid.zs-w1 { grid-template-columns: minmax(0, 1fr); }
+.ck-app.dir .zs-grid.zs-w2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ck-app.dir .zs-grid.zs-w3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ck-app.dir .zs-grid { align-items: start; }
+.ck-app.dir .zs-grid > .ck-card { min-width: 0; }
+.ck-app.dir .zs-side { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--cnvs-sys-space-x4); align-items: start; }
+.ck-app.dir .zs-side .zs-grid.zs-w3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ck-app.dir .zs-rail .zw-next-list > div { align-items: start; }
+.ck-app.dir .zs-list { display: grid; gap: var(--cnvs-sys-space-x3); padding-top: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-strip > .ck-table, .ck-app.dir .zs-list .ck-table { min-width: 0; }
+.ck-app.dir .zs-lh { display: flex; align-items: center; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-lh > b { font-size: var(--cnvs-base-font-size-150); color: var(--cnvs-sys-color-fg-stronger); }
+.ck-app.dir .zs-lh .ck-search { max-width: 280px; }
+/* colours for the new splits */
+.ck-app.dir { --zs-ok: var(--cnvs-base-palette-green-600); --zs-part: var(--cnvs-base-palette-amber-400); --zs-bad: var(--cnvs-base-palette-red-500); --zs-wait: var(--cnvs-base-palette-blue-500); --zs-none: var(--cnvs-base-palette-slate-300); --zs-dim: var(--cnvs-base-palette-slate-500); }
+.ck-app.dir .zm-c-st-satisfied, .ck-app.dir .zm-c-im-implemented, .ck-app.dir .zm-c-e-accepted, .ck-app.dir .zm-c-d-accepted, .ck-app.dir .zm-c-c-ok, .ck-app.dir .zm-c-y { background: var(--zs-ok); }
+.ck-app.dir .zm-c-st-partially_satisfied, .ck-app.dir .zm-c-im-partial, .ck-app.dir .zm-c-c-soon, .ck-app.dir .zm-c-warn { background: var(--zs-part); }
+.ck-app.dir .zm-c-st-other_than_satisfied, .ck-app.dir .zm-c-im-not_implemented, .ck-app.dir .zm-c-e-needs_revision, .ck-app.dir .zm-c-d-needs_revision, .ck-app.dir .zm-c-c-overdue { background: var(--zs-bad); }
+.ck-app.dir .zm-c-st-not_assessed, .ck-app.dir .zm-c-im-planned, .ck-app.dir .zm-c-e-pending, .ck-app.dir .zm-c-d-pending { background: var(--zs-wait); }
+.ck-app.dir .zm-c-st-no_evidence { background: var(--zs-dim); }
+.ck-app.dir .zm-c-st-no_requirement, .ck-app.dir .zm-c-none, .ck-app.dir .zm-c-d-none, .ck-app.dir .zm-c-n-0 { background: var(--zs-none); }
+.ck-app.dir .zm-c-n-1, .ck-app.dir .zm-c-s-hardware, .ck-app.dir .zm-c-k-testrecord { background: var(--cnvs-base-palette-blue-600); }
+.ck-app.dir .zm-c-n-2, .ck-app.dir .zm-c-s-subsystem, .ck-app.dir .zm-c-k-document { background: var(--cnvs-base-palette-teal-500, #1a9e8f); }
+.ck-app.dir .zm-c-n-3, .ck-app.dir .zm-c-s-software, .ck-app.dir .zm-c-k-dataset { background: var(--cnvs-base-palette-purple-500, #7d58c6); }
+.ck-app.dir .zm-c-s-other, .ck-app.dir .zm-c-k-scan { background: var(--cnvs-base-palette-amber-400); }
+.ck-app.dir .zm-s-st-satisfied, .ck-app.dir .zm-s-im-implemented, .ck-app.dir .zm-s-e-accepted, .ck-app.dir .zm-s-d-accepted, .ck-app.dir .zm-s-c-ok, .ck-app.dir .zm-s-y { stroke: var(--zs-ok); }
+.ck-app.dir .zm-s-st-partially_satisfied, .ck-app.dir .zm-s-im-partial, .ck-app.dir .zm-s-c-soon, .ck-app.dir .zm-s-warn { stroke: var(--zs-part); }
+.ck-app.dir .zm-s-st-other_than_satisfied, .ck-app.dir .zm-s-im-not_implemented, .ck-app.dir .zm-s-e-needs_revision, .ck-app.dir .zm-s-d-needs_revision, .ck-app.dir .zm-s-c-overdue { stroke: var(--zs-bad); }
+.ck-app.dir .zm-s-st-not_assessed, .ck-app.dir .zm-s-im-planned, .ck-app.dir .zm-s-e-pending, .ck-app.dir .zm-s-d-pending { stroke: var(--zs-wait); }
+.ck-app.dir .zm-s-st-no_evidence { stroke: var(--zs-dim); }
+.ck-app.dir .zm-s-st-no_requirement, .ck-app.dir .zm-s-none, .ck-app.dir .zm-s-d-none, .ck-app.dir .zm-s-n-0 { stroke: var(--zs-none); }
+.ck-app.dir .zm-s-n-1, .ck-app.dir .zm-s-s-hardware, .ck-app.dir .zm-s-k-testrecord { stroke: var(--cnvs-base-palette-blue-600); }
+.ck-app.dir .zm-s-n-2, .ck-app.dir .zm-s-s-subsystem, .ck-app.dir .zm-s-k-document { stroke: var(--cnvs-base-palette-teal-500, #1a9e8f); }
+.ck-app.dir .zm-s-n-3, .ck-app.dir .zm-s-s-software, .ck-app.dir .zm-s-k-dataset { stroke: var(--cnvs-base-palette-purple-500, #7d58c6); }
+.ck-app.dir .zm-s-s-other, .ck-app.dir .zm-s-k-scan { stroke: var(--cnvs-base-palette-amber-400); }
+.ck-app.dir .zs .zm-bars > div { grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) 36px; }
+.ck-app.dir .zs .zm-tiles { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+/* family and technique bars */
+.ck-app.dir .zs-fam { display: grid; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-fam > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) 64px; gap: var(--cnvs-sys-space-x3); align-items: center; }
+.ck-app.dir .zs-fam > div > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-app.dir .zs-fam i { display: block; height: 8px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-strong); overflow: hidden; }
+.ck-app.dir .zs-fam i b { display: block; height: 100%; background: var(--zs-ok); border-radius: inherit; }
+.ck-app.dir .zs-tech i b { background: var(--cnvs-base-palette-blue-500); }
+.ck-app.dir .zs-fam .zm-n { text-align: end; }
+.ck-app.dir .ck-card > .ck-muted { display: block; margin-top: var(--cnvs-sys-space-x3); font-size: var(--cnvs-base-font-size-50); }
+/* plans, changes, sources */
+.ck-app.dir .zs-plans, .ck-app.dir .zs-log, .ck-app.dir .zs-ints { display: grid; gap: var(--cnvs-sys-space-x3); }
+.ck-app.dir .zs-plans > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-plans > div > .ck-muted { flex-basis: 100%; font-size: var(--cnvs-base-font-size-50); }
+.ck-app.dir .zs-log > div { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-log > div > div { display: grid; gap: 2px; justify-items: start; }
+.ck-app.dir .zs-log b { font-weight: var(--cnvs-sys-font-weight-medium); }
+.ck-app.dir .zs-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--cnvs-base-palette-blue-500); }
+.ck-app.dir .zs-ints { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ck-app.dir .zs-ints > div { display: grid; gap: 2px; justify-items: start; padding: var(--cnvs-sys-space-x2) var(--cnvs-sys-space-x3); border: 1px solid var(--cnvs-sys-color-border-divider); border-radius: var(--cnvs-sys-shape-x1); }
+.ck-app.dir .zs-ints .ck-muted { font-size: var(--cnvs-base-font-size-50); }
+/* campaigns over time */
+.ck-app.dir .zs-gantt { display: grid; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-gantt > div { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: var(--cnvs-sys-space-x3); align-items: center; }
+.ck-app.dir .zs-gantt > div > span { font-size: var(--cnvs-base-font-size-50); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-app.dir .zs-gantt i { position: relative; display: block; height: 18px; border-radius: 3px; background: var(--cnvs-sys-color-surface-alt-default, var(--cnvs-base-palette-slate-50)); }
+.ck-app.dir .zs-gantt i b { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; }
+.ck-app.dir .zs-g-active { background: var(--cnvs-base-palette-blue-500); } .ck-app.dir .zs-g-planned { background: var(--cnvs-base-palette-slate-300); } .ck-app.dir .zs-g-completed { background: var(--zs-ok); }
+.ck-app.dir .zs-gantt i u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--cnvs-base-palette-red-500); }
+.ck-app.dir .zs-gax > span:last-child { display: flex; justify-content: space-between; }
+.ck-app.dir .zs-gax em { font-style: normal; font-size: var(--cnvs-base-font-size-50); color: var(--cnvs-sys-color-fg-muted-default); }
+/* milestones */
+.ck-app.dir .zs-ms { display: grid; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-msh { display: flex; align-items: baseline; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-msh .zm-n { font-size: var(--cnvs-base-font-size-250); }
+.ck-app.dir .zs-msr { display: flex; justify-content: space-between; border-top: 1px solid var(--cnvs-sys-color-border-divider); padding-top: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs .zw-bar { display: block; height: 8px; border-radius: 4px; background: var(--cnvs-sys-color-surface-alt-strong); overflow: hidden; }
+.ck-app.dir .zs .zw-bar b { display: block; height: 100%; background: var(--zs-ok); }
+/* gates */
+.ck-app.dir .zs-gates { display: grid; gap: var(--cnvs-sys-space-x4); }
+.ck-app.dir .zs-gates > div { display: grid; gap: var(--cnvs-sys-space-x2); }
+.ck-app.dir .zs-crit { display: flex; flex-wrap: wrap; gap: 6px; }
+.ck-app.dir .zs-crit span { padding: 2px 8px; border-radius: 999px; font-size: var(--cnvs-base-font-size-50); background: var(--cnvs-base-palette-slate-100); color: var(--cnvs-sys-color-fg-default); }
+.ck-app.dir .zs-crit .zs-c-check { background: var(--cnvs-base-palette-green-100, #dff3e4); }
+.ck-app.dir .zs-crit .zs-c-clock { background: var(--cnvs-base-palette-blue-100, #dbe9fb); }
+/* the Board's small pictures */
+.ck-app.dir .zs-mini, .zs-mini { display: grid; gap: 4px; width: 150px; padding: 6px; border: 1px solid var(--cnvs-sys-color-border-divider, #d6d9dd); border-radius: 6px; background: var(--cnvs-sys-color-surface-default, #fff); }
+.zs-mini .zs-m4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.zs-mini .zs-m2, .zs-mini .zs-m1 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
+.zs-mini .zs-m1 { grid-template-columns: 1fr; }
+.zs-mini .zs-m3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.zs-mini .zs-mside { display: grid; grid-template-columns: 1fr 34px; gap: 3px; }
+.zs-mini .zs-mb { display: block; border-radius: 2px; background: #c9d6ea; }
+.zs-mini .zs-mb-s { height: 12px; } .zs-mini .zs-mb-w { height: 26px; background: #dfe7f3; } .zs-mini .zs-mb-l { height: 30px; background: repeating-linear-gradient(#e9ecef 0 5px, #fff 5px 8px); }
+.zs-mini .zs-mb-n { height: 10px; background: #f3d9a4; } .zs-mini .zs-mside .zs-mb-n { height: auto; }
+.zs-mini .zs-mt { display: flex; gap: 6px; font-size: 9px; border-bottom: 1px solid #d6d9dd; } .zs-mini .zs-mt b { border-bottom: 2px solid #0b5cd5; }
+@media (max-width: 760px) {
+  .ck-app.dir .zs-grid.zs-w2, .ck-app.dir .zs-grid.zs-w3, .ck-app.dir .zs-side, .ck-app.dir .zs-ints { grid-template-columns: minmax(0, 1fr); }
+  .ck-app.dir .zs-lh { flex-wrap: wrap; }
+}
+.ck-app.dir .zs-grid.zs-w2 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ck-app.dir .zs-rail .zw-next-list > div > :not(.zm-ico):not(.ck-ic):not(span:nth-child(2)) { white-space: nowrap; }
+.ck-app.dir .zs-rail .zw-next-list > div > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.ck-app.dir .zs-rail .zw-next-list .ck-sp { display: none; }
