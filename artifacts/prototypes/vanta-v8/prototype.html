@@ -55161,8 +55161,9 @@ window.PA.RVSHOTS = {"v2-overview":1,"v2-controls":1,"v2-control":0,"v2-evidence
 
   // ——— Events ———
   const find = (k) => screens().find((s) => s.key === k);
-  // Pinning captures the tap before the prototype's own handlers see it.
-  document.addEventListener("click", (e) => {
+  // Pinning captures the tap before the prototype's own handlers see it: on the window, whose capture runs before any
+  // listener on the document (the V3 kit's actions capture there too, and would act on the tap first).
+  window.addEventListener("click", (e) => {
     const t = e.target; if (!arm || !t || !t.closest) return;
     if (t.closest("#rv-hint, #rv-sheet, [data-rv-arm], [data-rv-unarm], .rv-zh")) return;
     if (arm === "live") {
@@ -57629,6 +57630,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   PA.dirba.add("spoam", "POA&M overview", poam, G);
   PA.dirba.add("ssys", "System overview", system, G);
   PA.dirba.add("sauth", "Authorization overview", authorization, G);
+  // The requirements the Requirements overview counts as named by an operational issue, for the step that opens them.
+  PA.zsect = Object.assign(PA.zsect || {}, { reqsNamedByIssue: () => { const S = PA.SCTMD, R = liveReqs() || Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)); return R.filter((r) => r.iss && r.iss.length).map((r) => r.id); } });
 })();
 
 // ——— module mod-zzzz-v9-sect2.js ———

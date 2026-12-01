@@ -578,8 +578,9 @@
 
   // ——— Events ———
   const find = (k) => screens().find((s) => s.key === k);
-  // Pinning captures the tap before the prototype's own handlers see it.
-  document.addEventListener("click", (e) => {
+  // Pinning captures the tap before the prototype's own handlers see it: on the window, whose capture runs before any
+  // listener on the document (the V3 kit's actions capture there too, and would act on the tap first).
+  window.addEventListener("click", (e) => {
     const t = e.target; if (!arm || !t || !t.closest) return;
     if (t.closest("#rv-hint, #rv-sheet, [data-rv-arm], [data-rv-unarm], .rv-zh")) return;
     if (arm === "live") {

@@ -52,7 +52,7 @@
     sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
       "Add to assessment campaign": () => sv("controls", "ctl.view", { chip: "notassessed" }) },
     sreq: { "Link evidence": () => sv("requirements", "req.view", { rail: "eng", chip: "noev", q: "" }), "Allocate requirements": () => sv("requirements", "req.view", { rail: "eng", chip: "noalloc", q: "" }),
-      "Open them": () => sv("findings", "fnd.view", { chip: "open" }) },
+      "Open them": () => sv("requirements", "req.view", { rail: "eng", chip: "", q: "", codes: PA.zsect && PA.zsect.reqsNamedByIssue ? PA.zsect.reqsNamedByIssue() : null, note: "Requirements an operational issue names" }) },
     sevi: { "Review evidence": () => sv("evidence", "evd.view", { rail: "", chip: "pending" }), "Open them": () => sv("evidence", "evd.view", { rail: "", chip: "revise" }),
       "Renew evidence": () => ({ r: "assessment--chk-expiring" }) },
     sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
