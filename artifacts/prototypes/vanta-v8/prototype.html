@@ -10121,10 +10121,10 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .ck-app.dir[data-x-ractions="menu"] .ak-rh-top .btns > :first-child { font-size: 0; }
 .ck-app.dir[data-x-ractions="menu"] .ak-rh-top .btns > :first-child::before { content: "Actions ▾"; font-size: 13px; }
 /* Progress */
-.ck-app.dir[data-x-progress="bar"] .ak-donut { width: 60px; height: 6px; border-radius: 6px; -webkit-mask: none; mask: none; background: linear-gradient(90deg, var(--ok) calc(var(--p) * 1%), var(--track, #eceef1) 0); }
-.ck-app.dir[data-x-progress="ring"] .ak-donut { width: 26px; height: 26px; }
-.ck-app.dir[data-x-progress="steps"] .ak-donut { width: 60px; height: 8px; border-radius: 0; -webkit-mask: none; mask: none; background: repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 6px), linear-gradient(90deg, var(--ok) calc(var(--p) * 1%), var(--track, #eceef1) 0); }
-.ck-app.dir[data-x-progress="text"] .ak-donut { display: none; }
+.ck-app.dir[data-x-planprog="bar"] .ak-donut { width: 60px; height: 6px; border-radius: 6px; -webkit-mask: none; mask: none; background: linear-gradient(90deg, var(--ok) calc(var(--p) * 1%), var(--track, #eceef1) 0); }
+.ck-app.dir[data-x-planprog="ring"] .ak-donut { width: 26px; height: 26px; }
+.ck-app.dir[data-x-planprog="steps"] .ak-donut { width: 60px; height: 8px; border-radius: 0; -webkit-mask: none; mask: none; background: repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 6px), linear-gradient(90deg, var(--ok) calc(var(--p) * 1%), var(--track, #eceef1) 0); }
+.ck-app.dir[data-x-planprog="text"] .ak-donut { display: none; }
 /* A notice at the top */
 .ck-app.dir[data-x-banner="edge"] .ak-banner { background: #fff; border: 1px solid var(--line); border-inline-start: 4px solid var(--warn); border-radius: 4px; }
 .ck-app.dir[data-x-banner="edge"] .ak-banner.bad { border-inline-start-color: var(--bad); }
@@ -54524,7 +54524,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     { id: "late", g: "Records and related lists", t: "A date that has passed", rec: "text", scr: "zrissue", o: [["text", "Red date and days late (Vanta)"], ["badge", "Date and an Overdue badge (Canvas Kit)"], ["icon", "Clock icon, days late beside (Drata)"], ["bar", "Date over a full red bar (new)"]] },
     { id: "noowner", g: "Records and related lists", t: "Nobody owns it", rec: "dashed", scr: "zrissue", o: [["dashed", "Dashed avatar to click (Vanta)"], ["text", "No owner and Assign (Canvas Kit)"], ["button", "An Assign owner button (Drata)"], ["warn", "A warning chip (new)"]] },
     { id: "ractions", g: "Records and related lists", t: "A record's actions", rec: "buttons", scr: "zrissue", o: [["buttons", "Secondary buttons in a row (Vanta)"], ["primary", "One primary and a menu (Canvas Kit)"], ["menu", "One Actions menu (Drata)"], ["icons", "Icon buttons (new)"]] },
-    { id: "progress", g: "Records and related lists", t: "A plan's progress", rec: "bar", scr: "zrpoam", o: [["bar", "Thin bar and a count (Vanta)"], ["ring", "Ring with the fraction (V3)"], ["steps", "A dot a milestone (Drata)"], ["text", "Words only (v1)"]] },
+    { id: "planprog", g: "Records and related lists", t: "A plan's progress", rec: "bar", scr: "zrpoam", o: [["bar", "Thin bar and a count (Vanta)"], ["ring", "Ring with the fraction (V3)"], ["steps", "A dot a milestone (Drata)"], ["text", "Words only (v1)"]] },
     { id: "banner", g: "Records and related lists", t: "A notice at the top", rec: "tint", scr: "zrall", o: [["tint", "Tinted, no border (Vanta)"], ["edge", "Coloured left edge (Canvas Kit)"], ["outline", "Outlined (Drata)"], ["plain", "Icon and words only (v1)"]] },
     { id: "chip", g: "Records and related lists", t: "Chips and tags", rec: "pill", scr: "zrall", o: [["pill", "Pill with a tint (Vanta)"], ["square", "Square tag (Drata)"], ["dot", "Dot and words (Canvas Kit)"], ["text", "Words only (v1)"]] },
     { id: "approval", g: "Records and related lists", t: "An approval chain", rec: "card", scr: "zrall", o: [["card", "Steps in a card (Vanta)"], ["line", "Steps across a line (new)"], ["list", "Compact list (Drata)"]] },
@@ -54718,7 +54718,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   ROUTE_NAV[ROUTE] = "before-after";
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   if (PA.BA2 && Array.isArray(PA.BA2.groups) && !PA.BA2.groups.some((x) => x.key === "board")) PA.BA2.groups.unshift({ key: "board", short: "Board", label: "Board", intro: "" });
-  PA.board = { count: () => ROWS.length, picks: () => mix(), refresh: () => refreshLive() };
+  PA.board = { count: () => ROWS.length, picks: () => mix(), refresh: () => { refreshLive(); const all = document.getElementById("bd-all"); if (all) { all.innerHTML = allHtml(); fit(); } } };
   // The typefaces some options draw in: loaded once, by the Board only.
   if (!document.getElementById("bd-fonts")) { const l = document.createElement("link"); l.id = "bd-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Manrope:wght@400;500;700&family=Source+Serif+4:wght@600&display=swap"; document.head.appendChild(l); }
   init();
@@ -55526,7 +55526,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const ownerOf = (name, of) => (name ? avatar(name) : noOwner(of));
   // A plan's progress, as the pick draws it.
   function progress(done, total, after) {
-    const v = pk("progress", "bar"), pc = total ? Math.round((100 * done) / total) : 0, tail = after ? ` · ${esc(after)}` : "";
+    const v = pk("planprog", "bar"), pc = total ? Math.round((100 * done) / total) : 0, tail = after ? ` · ${esc(after)}` : "";
     if (v === "ring") return `<span class="zr-prog zr-prog-ring"><span class="zr-ring" style="--v:${pc}"><b>${done}/${total}</b></span><span class="ck-muted">milestones reached${tail}</span></span>`;
     if (v === "steps") return `<span class="zr-prog zr-prog-steps">${Array.from({ length: total }, (_, k) => `<i class="${k < done ? "on" : ""}"></i>`).join("")}<span class="ck-muted">${done} of ${total} milestones${tail}</span></span>`;
     if (v === "text") return `<span class="zr-prog"><span class="ck-muted">${done} of ${total} milestones reached${tail}</span></span>`;
@@ -55720,7 +55720,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   PA.dirba.addPart("late", P(() => { const c = chain(); return c ? `<div class="bd-zr bd-zr-one"><span class="ck-muted">Remediate by</span>${late(c.i.due, c.i.left)}</div>` : ""; }));
   PA.dirba.addPart("noowner", P(() => `<div class="bd-zr bd-zr-one"><span class="ck-muted">Owner</span>${noOwner("Unmet requirement REQ-100")}</div>`));
   PA.dirba.addPart("ractions", P(() => `<div class="bd-zr">${actions([["Deactivate…", "x"], ["Open POA&M item", "right"]])}</div>`));
-  PA.dirba.addPart("progress", P(() => { const c = chain(); return c && c.p ? `<div class="bd-zr">${link(c.p.title)}${progress(c.p.reached, c.p.ms.length, `planned ${dd(c.p.planned)}`)}</div>` : ""; }));
+  PA.dirba.addPart("planprog", P(() => { const c = chain(); return c && c.p ? `<div class="bd-zr">${link(c.p.title)}${progress(c.p.reached, c.p.ms.length, `planned ${dd(c.p.planned)}`)}</div>` : ""; }));
   PA.dirba.addPart("banner", P(() => `<div class="bd-zr"><div class="ak-banner warn">${CLOCK}<span class="x">Remediate by Sep 6 has passed.</span></div></div>`));
   PA.dirba.addPart("chip", P(() => `<div class="bd-zr bd-zr-one"><span class="ak-chip bad">Overdue</span><span class="ak-chip ok">Accepted</span><span class="ak-chip">Planned</span></div>`));
   PA.dirba.addPart("approval", P(() => `<div class="bd-zr">${PA.AK ? PA.AK.approval({ title: "Risk acceptance", sub: "Not requested yet", steps: [{ label: "Step 1 · ISSO", approvers: [{ who: "Priya Raghavan", state: "waiting" }] }, { label: "Step 2 · ISSM", approvers: [{ who: "Joel Barrantes", state: "waiting" }] }, { label: "Step 3 · Authorizing official", approvers: [{ who: "R. Calloway", state: "waiting" }] }] }) : ""}</div>`));
@@ -55801,7 +55801,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
         <div class="vd-file">${ic("doc")}<div><b>Remote privileged command admission test report</b><span class="ck-muted">Collected Nov 10</span></div>${iconBtn("ext", "Open the file")}</div>
       </div><div class="zp-cmp"><span class="ck-input zp-ta"><span class="ck-muted">Reply to the assessor</span></span><div class="ck-row"><span class="ck-sp"></span>${btn("Upload a new version", "secondary", null, "sm")}${btn("Comment", "primary", null, "sm")}</div></div></aside>`;
     const main = `${crumbs(["Assessments", "Expanded control set assessment"])}${ph("Requests")}
-      <div class="vd-tiles">${[["All", 14], ["Waiting", 5], ["Changes asked", 5], ["Accepted", 4]].map(([k, n], i) => `<div class="vd-tile${i ? "" : " on"}"><b>${n}</b><span>${k}</span></div>`).join("")}</div>
+      <div class="vd-tiles">${[["All", 14], ["Waiting", 6], ["Changes asked", 4], ["Accepted", 4]].map(([k, n], i) => `<div class="vd-tile${i ? "" : " on"}"><b>${n}</b><span>${k}</span></div>`).join("")}</div>
       <div class="ck-toolbar dir-tb">${search("Find requests")}${select("State")}${select("Kind")}</div>${t}`;
     return X.withPanel(frame("Assessments", main), drawer);
   }

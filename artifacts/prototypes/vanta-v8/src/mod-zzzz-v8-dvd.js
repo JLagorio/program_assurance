@@ -71,7 +71,7 @@
         <div class="vd-file">${ic("doc")}<div><b>Remote privileged command admission test report</b><span class="ck-muted">Collected Nov 10</span></div>${iconBtn("ext", "Open the file")}</div>
       </div><div class="zp-cmp"><span class="ck-input zp-ta"><span class="ck-muted">Reply to the assessor</span></span><div class="ck-row"><span class="ck-sp"></span>${btn("Upload a new version", "secondary", null, "sm")}${btn("Comment", "primary", null, "sm")}</div></div></aside>`;
     const main = `${crumbs(["Assessments", "Expanded control set assessment"])}${ph("Requests")}
-      <div class="vd-tiles">${[["All", 14], ["Waiting", 5], ["Changes asked", 5], ["Accepted", 4]].map(([k, n], i) => `<div class="vd-tile${i ? "" : " on"}"><b>${n}</b><span>${k}</span></div>`).join("")}</div>
+      <div class="vd-tiles">${[["All", 14], ["Waiting", 6], ["Changes asked", 4], ["Accepted", 4]].map(([k, n], i) => `<div class="vd-tile${i ? "" : " on"}"><b>${n}</b><span>${k}</span></div>`).join("")}</div>
       <div class="ck-toolbar dir-tb">${search("Find requests")}${select("State")}${select("Kind")}</div>${t}`;
     return X.withPanel(frame("Assessments", main), drawer);
   }

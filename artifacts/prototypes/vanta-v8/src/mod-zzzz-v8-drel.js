@@ -52,7 +52,7 @@
   const ownerOf = (name, of) => (name ? avatar(name) : noOwner(of));
   // A plan's progress, as the pick draws it.
   function progress(done, total, after) {
-    const v = pk("progress", "bar"), pc = total ? Math.round((100 * done) / total) : 0, tail = after ? ` · ${esc(after)}` : "";
+    const v = pk("planprog", "bar"), pc = total ? Math.round((100 * done) / total) : 0, tail = after ? ` · ${esc(after)}` : "";
     if (v === "ring") return `<span class="zr-prog zr-prog-ring"><span class="zr-ring" style="--v:${pc}"><b>${done}/${total}</b></span><span class="ck-muted">milestones reached${tail}</span></span>`;
     if (v === "steps") return `<span class="zr-prog zr-prog-steps">${Array.from({ length: total }, (_, k) => `<i class="${k < done ? "on" : ""}"></i>`).join("")}<span class="ck-muted">${done} of ${total} milestones${tail}</span></span>`;
     if (v === "text") return `<span class="zr-prog"><span class="ck-muted">${done} of ${total} milestones reached${tail}</span></span>`;
@@ -246,7 +246,7 @@
   PA.dirba.addPart("late", P(() => { const c = chain(); return c ? `<div class="bd-zr bd-zr-one"><span class="ck-muted">Remediate by</span>${late(c.i.due, c.i.left)}</div>` : ""; }));
   PA.dirba.addPart("noowner", P(() => `<div class="bd-zr bd-zr-one"><span class="ck-muted">Owner</span>${noOwner("Unmet requirement REQ-100")}</div>`));
   PA.dirba.addPart("ractions", P(() => `<div class="bd-zr">${actions([["Deactivate…", "x"], ["Open POA&M item", "right"]])}</div>`));
-  PA.dirba.addPart("progress", P(() => { const c = chain(); return c && c.p ? `<div class="bd-zr">${link(c.p.title)}${progress(c.p.reached, c.p.ms.length, `planned ${dd(c.p.planned)}`)}</div>` : ""; }));
+  PA.dirba.addPart("planprog", P(() => { const c = chain(); return c && c.p ? `<div class="bd-zr">${link(c.p.title)}${progress(c.p.reached, c.p.ms.length, `planned ${dd(c.p.planned)}`)}</div>` : ""; }));
   PA.dirba.addPart("banner", P(() => `<div class="bd-zr"><div class="ak-banner warn">${CLOCK}<span class="x">Remediate by Sep 6 has passed.</span></div></div>`));
   PA.dirba.addPart("chip", P(() => `<div class="bd-zr bd-zr-one"><span class="ak-chip bad">Overdue</span><span class="ak-chip ok">Accepted</span><span class="ak-chip">Planned</span></div>`));
   PA.dirba.addPart("approval", P(() => `<div class="bd-zr">${PA.AK ? PA.AK.approval({ title: "Risk acceptance", sub: "Not requested yet", steps: [{ label: "Step 1 · ISSO", approvers: [{ who: "Priya Raghavan", state: "waiting" }] }, { label: "Step 2 · ISSM", approvers: [{ who: "Joel Barrantes", state: "waiting" }] }, { label: "Step 3 · Authorizing official", approvers: [{ who: "R. Calloway", state: "waiting" }] }] }) : ""}</div>`));
