@@ -75,7 +75,14 @@
     if (!b.querySelector(".k3-pn > .k3-pn-h")) { bar.classList.remove("v10-bt-on"); if (stale && stale.isConnected) stale.remove(); return; }
     sync(b);
   }
-  const run = () => { tabs(document); folds(document); actions(document); resync(); };
+  // a preview card labels each fact by its column's heading
+  function labels(root) {
+    root.querySelectorAll("#panel .v10-cs-p > .k3-pk table").forEach((t) => {
+      const hs = t.tHead ? [...t.tHead.rows[0].cells].map((c) => c.textContent.trim()) : []; if (!hs.length) return;
+      [...(t.tBodies[0] || { rows: [] }).rows].forEach((r) => [...r.cells].forEach((c, i) => { if (hs[i] && !c.hasAttribute("data-v10l") && c.colSpan === 1) { c.setAttribute("data-v10l", hs[i]); if (i > 0 && !c.textContent.trim() && !c.querySelector("svg, img")) c.setAttribute("data-v10e", ""); } }));
+    });
+  }
+  const run = () => { tabs(document); folds(document); actions(document); labels(document); resync(); };
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("DOMContentLoaded", run); run();
 })();
