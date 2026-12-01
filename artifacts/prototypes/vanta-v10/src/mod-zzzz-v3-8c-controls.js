@@ -409,6 +409,7 @@
   const SEED = [{ name: "AC: needs evidence", state: { family: "AC", status: "no_evidence" }, by: "Ingrid Solberg", shared: true }];
   function listWSX() {
     takeQuestion();
+    const grp = get("grp", "family");
     const v = vw(), m = model(prog()), all = rowsWSX(prog()), c = counts(all), outs = outRows(), isOut = v.status === "out";
     const shown = askRows(all, outs, v), noFam = askRows(all, outs, v, { fam: true }), noSt = applyView(all, v, { status: true }), outN = outView(outs, v).length;
     const total = shown.length, pages = Math.max(1, Math.ceil(total / PER)), page = Math.min(v.page || 0, pages - 1), slice = shown.slice(page * PER, page * PER + PER);
@@ -432,15 +433,19 @@
       { label: "Responsibility", act: "k3c.f.resp", value: v.resp, options: Object.keys(RESPW).map((k) => [k, RESPW[k]]) },
       { label: "Owner", act: "k3c.f.owner", value: v.owner, options: [["none", "No owner"]].concat(people.map((p) => [p, p])) },
       { label: "Source", act: "k3c.f.source", value: v.source, options: m.rows.filter((r) => r.on || r.key === v.source).map((r) => [r.key, layerShort(r.key)]) },
-    ], views: { total: all.length, all: "All controls", presets: PRESETS.map(([label, state]) => ({ label, state, count: countState(state) })), seed: SEED, count: countState } });
+    ], right: isOut ? "" : grpMenu(grp), views: { total: all.length, all: "All controls", presets: PRESETS.map(([label, state]) => ({ label, state, count: countState(state) })), seed: SEED, count: countState } });
     const row = (r) => (r.out ? outRow(r) : { panel: "k3c-control", id: r.code, cells: [
       K.name(r.title || r.code, r.line ? "" : r.syn ? "Tailored in here: nothing recorded yet" : "Implementation not written", r.code), // the grey words name a gap; the statement itself is on the control's page
       stPill(r.status), `<span class="k3c-src" title="${esc(layerName(r.src))}">${esc(layerShort(r.src))}</span>`, respCell(r),
       K.num(compsOf(r.code).length), K.ring(r.oe, r.ob, "objectives with evidence"), K.owner(r.owner)] });
     const from = total ? page * PER + 1 : 0, to = Math.min(total, page * PER + PER), band = setBand(v);
+    // Grouped by family (the default), each family's rows under a band that names it and counts its controls in the result.
+    const famN = {}; shown.forEach((r) => { famN[r.fam] = (famN[r.fam] || 0) + 1; });
+    const body = []; let lastF = null;
+    slice.forEach((r) => { if (grp === "family" && !r.out && r.fam !== lastF) { lastF = r.fam; body.push({ group: `<span class="v10-gh"><b>${esc(r.fam)}</b> ${esc(famName(r.fam))}<span class="num">${fmt(famN[r.fam] || 0)}</span></span>` }); } body.push(row(r)); });
     const foot = `<span class="num">${fmt(from)}–${fmt(to)} of ${fmt(total)}</span>${isOut ? "" : '<span class="k3c-same">The workbook holds the same rows.</span>'}<span class="k3c-pg">${K.btn("Previous", { sm: true, act: "k3c.page", arg: page - 1, disabled: page <= 0 ? "This is the first page" : "" })}${K.btn("Next", { sm: true, act: "k3c.page", arg: page + 1, disabled: page >= pages - 1 ? "This is the last page" : "" })}</span>`;
     const table = K.table({ label: "Controls", cols: [{ label: "Control" }, { label: "Status" }, { label: "Source", cls: "nw" }, { label: "Responsibility", cls: "nw" }, { label: "Components", cls: "nw k3c-w2" }, { label: "Evidence", cls: "nw" }, { label: "Owner", cls: "k3c-own" }],
-      rows: (band && slice.length ? [{ group: band }] : []).concat(slice.map(row)), foot, empty: { title: isOut ? "Nothing is tailored out here" : "No controls match", line: isOut ? "No layer removed a control that matches." : "Clear a filter or choose another family.", action: anyFilter(v) ? K.btn("Clear filters", { sm: true, act: "k3c.clear" }) : "" } });
+      rows: (band && slice.length ? [{ group: band }] : []).concat(body), foot, empty: { title: isOut ? "Nothing is tailored out here" : "No controls match", line: isOut ? "No layer removed a control that matches." : "Clear a filter or choose another family.", action: anyFilter(v) ? K.btn("Clear filters", { sm: true, act: "k3c.clear" }) : "" } });
     return K.page({ head: head("list"), cls: "k3c", body: K.split(famRail + stRail, [cards, tools, table]) });
   }
 
@@ -491,6 +496,9 @@
   const redraw = () => K.redraw();
   const ACT = {};
   const act = (name, fn) => { ACT[name] = fn; K.on(name, fn); };
+  const GRPW = { family: "Group by family", none: "No grouping" };
+  const grpMenu = (g) => K.menu(GRPW[g] || GRPW.family, Object.keys(GRPW).map((k) => ({ label: GRPW[k], act: "k3c.grp", arg: k })), { sm: true });
+  K.on("k3c.grp", (g) => { K.set(kp("grp"), g === "none" ? "none" : "family"); redraw(); });
   K.on("k3c.fam", (id) => { setView(id === "__out" ? { status: "out", fam: "", tech: "" } : /^t:/.test(id || "") ? { tech: id.slice(2), fam: "" } : { fam: id || "", tech: "" }); redraw(); });
   K.on("k3c.chip", (id) => { const o = CHIP2[id] || {}; setView({ status: o.status || "", resp: o.resp || "" }); redraw(); });
   // The kit applies a view by calling the search's action last, with no element: a set another page named goes with the old question.

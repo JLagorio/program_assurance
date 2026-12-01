@@ -57,12 +57,12 @@
     return card(title, body, "", "zt-brk zt-brk-" + v);
   }
   // A to-do list: xs [[kind, title, due, done]].
-  function todo(v, title, xs, action) {
+  function todo(v, title, xs, action, ex) {
     const dueTxt = (d) => { if (!d) return muted("No due date"); const n = days(TODAY, d); return n < 0 ? `<span class="zt-late">${v === "drata" ? `Past due ${-n} day${n === -1 ? "" : "s"}` : `Due ${esc(dd(d))}`}</span>` : `<span class="ck-muted">Due ${esc(dd(d))}</span>`; };
     let body;
     if (v === "drata") body = `<div class="zt-up">${xs.map(([k, t, d]) => `<div><span class="ck-muted">${esc(k)}</span><b>${esc(t)}</b>${dueTxt(d)}${ic("right")}</div>`).join("")}</div>`;
     else body = `<div class="zt-todo">${xs.map(([k, t, d, done]) => `<div><i class="zt-ck${done ? " on" : ""}"></i><b>${esc(t)}</b><span class="ck-muted">${esc(k)}</span><span class="ck-sp"></span>${days(TODAY, d || TODAY) < 0 ? `<span class="zt-late">${ic("cal")}Due ${esc(dd(d))}</span>` : `<span class="ck-muted">${ic("cal")}${d ? `Due ${esc(dd(d))}` : "No due date"}</span>`}</div>`).join("")}</div>`;
-    return card(title, body, action || "", "zt-todo-c zt-todo-" + v);
+    return card(title, body + (ex ? `<p class="ck-muted zt-cap">${EX} due dates: WS-X90 records none for an evidence request.</p>` : ""), action || "", "zt-todo-c zt-todo-" + v);
   }
   // Drata's posture: one bar, the counts under each part.
   const posture = (title, xs) => card(title, `<div class="zm-leg">${xs.map(([l, , k]) => `<span><i class="zm-c zm-c-${k}"></i>${esc(l)}</span>`).join("")}</div><div class="zt-post">${xs.filter((x) => x[1]).map(([l, n, k]) => `<div style="flex:${n}"><i class="zm-c zm-c-${k}"></i><span class="zm-n">${n}</span></div>`).join("")}</div>`);
@@ -107,9 +107,9 @@
     const side = `<div class="zt-fside"><b>Status</b>${EVS.map(([k, l]) => `<span><i class="zl-box"></i>${esc(l)}<span class="zm-n">${cnt(Q, (r) => st(r) === k)}</span></span>`).join("")}<b>Kind</b>${["Document", "Test record", "Dataset"].map((k) => `<span><i class="zl-box"></i>${esc(k)}<span class="zm-n">${cnt(Q, (r) => r[7] === k)}</span></span>`).join("")}</div>`;
     const main = `${crumbs(["Programs", "WS-X90", "Assessments"])}${ph(camp[0], `${btn("Package downloads", "secondary", "", "sm")}${btn("Publish assessment results", "primary", "", "sm")}`)}
       ${facts([["Kind", esc(camp[2])], ["Period", `${esc(dd(camp[3]))} – ${esc(dd(camp[4]))}`], ["Lead assessor", avatar("D. Okafor")], ["Status", status("Active")]])}
-      <div class="zt-two">${Z.split("donut", "Evidence requests", EVS.map(([k, l]) => [l, cnt(Q, (r) => st(r) === k), "e-" + k]), "requests")}${todo(pkt(), "To-do list", open.slice(0, 5).map((r) => [r[1], st(r) === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]))}</div>
-      <p class="ck-muted zt-cap">${Q.length} of the campaign's 368 evidence requests are recorded here.</p>
-      <div class="zl-wside">${side}<div class="ck-stack">${K.search("Find evidence requests")}${table([{ t: "Control", w: "110px" }, { t: "Evidence request" }, { t: "Status", w: "190px" }, { t: "Kind", w: "120px" }, { t: "Due", w: "90px" }], Q.slice(0, 8).map((r) => [code(r[1]), link(r[3]), status(word(EVS, st(r))), esc(r[7]), esc(dd(r[10]))]))}</div></div>`;
+      <div class="zt-two">${Z.split("donut", "Evidence requests", EVS.map(([k, l]) => [l, cnt(Q, (r) => st(r) === k), "e-" + k]), "requests")}${todo(pkt(), "To-do list", open.slice(0, 5).map((r) => [r[1], st(r) === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]), "", true)}</div>
+      <p class="ck-muted zt-cap">${Q.length} of the campaign's 368 evidence requests are recorded here; their due dates are ${EX}, since WS-X90 records none for a request.</p>
+      <div class="zl-wside">${side}<div class="ck-stack">${K.search("Find evidence requests")}${table([{ t: "Control", w: "110px" }, { t: "Evidence request" }, { t: "Status", w: "190px" }, { t: "Kind", w: "120px" }, { t: "Due", w: "90px" }], Q.slice(0, 8).map((r) => [code(r[1]), link(r[3]), status(word(EVS, st(r))), esc(r[7]), `${esc(dd(r[10]))} ${EX}`]))}</div></div>`;
     return frame("Assessments", main);
   }
   // 4. Risks, as Drata's Risk Insights and Vanta's risk report.
@@ -211,7 +211,7 @@
       o: [["boxes", "Boxes (Drata Vendor Insights)"], ["summary", "Numbers in one card (Vanta Commitments)"], ["tiles", "Separate tiles (V3)"]] },
     { id: "sbrk", g: GR, t: "A breakdown", rec: "status", scr: "tfam", snip: T((k) => { const F = (B().fams || []).slice(0, 4); return breakdown(k, "Satisfied by family", ["Controls in baseline", F.reduce((a, f) => a + f[3], 0)], F.map(([cd, nm, , inb, sat]) => [`${cd} ${nm}`, sat, inb, []]), "satisfied"); }),
       o: [["status", "A list of counts (Drata Lifecycle status)"], ["coverage", "Rows with a share, opening (Vanta Coverage)"], ["bars", "Bars (Canvas Kit)"]] },
-    { id: "stodo", g: GR, t: "A to-do list", rec: "vanta", scr: "taud", snip: T((k) => todo(k, "To-do list", (B().requests || []).filter((r) => r[5] !== "accepted").slice(0, 3).map((r) => [r[1], r[5] === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]))),
+    { id: "stodo", g: GR, t: "A to-do list", rec: "vanta", scr: "taud", snip: T((k) => todo(k, "To-do list", (B().requests || []).filter((r) => r[5] !== "accepted").slice(0, 3).map((r) => [r[1], r[5] === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]), "", true)),
       o: [["vanta", "Checkbox, title, due (Vanta Access reviews)"], ["drata", "Upcoming, past due in red (Drata Dashboard)"]] },
   ]);
 

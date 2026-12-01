@@ -99,7 +99,7 @@
       stats: [[n, "Recent evidence versions", all ? `of ${all} recorded, collected since September` : "collected since September", "clip"], [pend, "Waiting on a reviewer", `of ${n}`, "bell", n], [back, "Sent back", "for a new version", "alert", n], [ok, "Accepted", `${pct(ok, n)}% of ${n}`, "check", n]],
       steps: [["bell", `${pend} evidence versions wait on a reviewer`, "Review evidence"], ["alert", `${back} evidence versions were sent back`, "Open them"], exp ? ["bell", `${exp.inputs.find((x) => x[0] === "Expiring")[1]} expire within 90 days, the first on ${dd(exp.due)}`, "Renew evidence"] : null].filter(Boolean),
       widgets: [Z.split(pk("cbreak", "bars"), "Evidence by review state", split3(EVS, E, (e) => e.state, "e-"), "evidence versions"), Z.split(pk("cbreak", "bars"), "Evidence by kind", kinds, "evidence versions"),
-        Z.due(pk("cdue", "cols"), months(E, (e) => e.collected), "Evidence collected by month"), Z.split(pk("cbreak", "bars"), "Evidence requests by review state", split3(EVS, Q, (q) => q[5], "e-"), "requests")],
+        Z.due(pk("cdue", "cols"), months(E, (e) => e.collected), "Evidence collected by month"), Z.split(pk("cbreak", "bars"), `The ${Q.length} recorded evidence requests (of the campaign's 368), by review state`, split3(EVS, Q, (q) => q[5], "e-"), "requests")],
       listTitle: "Evidence", listN: n, shown: 8,
       list: rows([{ t: "Evidence" }, { t: "Kind", w: "120px" }, { t: "Owner", w: "170px" }, { t: "Collected", w: "110px" }, { t: "Review", w: "190px" }],
         E.slice(0, 8).map((e) => [link(e.title), esc(e.kind), who(e.owner), esc(dd(e.collected)), status(word(EVS, e.state))])) });

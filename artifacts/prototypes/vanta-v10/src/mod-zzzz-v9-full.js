@@ -128,11 +128,12 @@
   }
   // An auditor's request: the assessor's recorded requests.
   const RQST = { accepted: ["ok", "Accepted"], pending: ["warn", "Waiting on evidence"], needs_revision: ["bad", "Changes asked"] };
+  const RQN = `<p class="ck-muted zt-cap">${EX} due dates: WS-X90 records none for an evidence request.</p>`;
   function auditReq(v, n) {
     const xs = (B().requests || []).slice(0, n || 99), st = (r) => chip(...RQST[r[5]]);
-    if (v === "cards") return `<div class="zf-rqcards">${xs.map((r) => `<div class="zf-rqcard"><div class="ck-row">${code(r[1])}<span class="ck-sp"></span>${st(r)}</div><b>${esc(r[3])}</b><div class="ck-row">${who(r[4])}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(r[10]))}</span></div></div>`).join("")}</div>`;
+    if (v === "cards") return `<div class="zf-rqcards">${xs.map((r) => `<div class="zf-rqcard"><div class="ck-row">${code(r[1])}<span class="ck-sp"></span>${st(r)}</div><b>${esc(r[3])}</b><div class="ck-row">${who(r[4])}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(r[10]))}</span>${EX}</div></div>`).join("")}</div>${RQN}`;
     if (v === "grouped") return Object.keys(RQST).map((k) => { const g = xs.filter((r) => r[5] === k); return g.length ? `<div class="zl-gh zl-gh-caps">${esc(RQST[k][1])}<span class="zm-n">${g.length}</span></div><div class="zf-pollist">${g.map((r) => `<div>${code(r[1])}<span class="zf-t">${esc(r[3])}</span>${who(r[4])}</div>`).join("")}</div>` : ""; }).join("");
-    return table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "State", w: "170px" }, { t: "Owner", w: "160px" }, { t: "Due", w: "90px" }], xs.map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, st(r), who(r[4]), esc(dd(r[10]))]));
+    return table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "State", w: "170px" }, { t: "Owner", w: "160px" }, { t: "Due", w: "90px" }], xs.map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, st(r), who(r[4]), `${esc(dd(r[10]))} ${EX}`])) + RQN;
   }
 
   // ═══ Working in the app ═══

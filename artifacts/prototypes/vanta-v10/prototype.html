@@ -11359,6 +11359,59 @@ a.k3-card:hover, .k3-card[data-go]:hover, a.card:hover, .card[data-go]:hover { b
 }
 [role="tab"] .num, [role="tab"] .ct, .ak-tab .ct, .k3-tab .ct { display: none !important; }
 
+/* v10: round toolbars. The search and every filter are pills; a filter opens the app's own list, not the browser's. */
+.k3-tb .k3-search input, .k3-search input { border-radius: 999px; height: 32px; padding-inline: 34px 14px; background: var(--canvas) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%236f7a87' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5l3 3'/%3E%3C/svg%3E") no-repeat 13px 50%; border: 1px solid var(--line-strong); }
+.k3-tb .k3-search input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); outline: 0; }
+.k3-tb select[data-v10-dd] { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; width: 100%; }
+.k3-tb .k3-flt { position: relative; min-width: 0; }
+.v10-dd { display: inline-flex; align-items: center; gap: 6px; height: 32px; max-width: 220px; padding: 0 10px 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--canvas); color: var(--ink-2); font: 500 12.5px/1 var(--font); cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s; }
+.v10-dd:hover { background: var(--band); color: var(--ink); }
+.v10-dd[aria-expanded="true"] { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.v10-ddv { overflow: hidden; text-overflow: ellipsis; }
+.v10-dd-c { flex: none; color: var(--ink-3); transition: transform .18s; }
+.v10-dd[aria-expanded="true"] .v10-dd-c { transform: rotate(180deg); }
+.k3-flt.on .v10-dd, .k3-rsel.on .v10-dd { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+.k3-flt.on .v10-dd .v10-dd-c { color: var(--brand-text); }
+.v10-ddl { position: fixed; z-index: 400; min-width: 220px; max-width: 320px; max-height: 340px; overflow: auto; padding: 6px; background: var(--canvas); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--v10-depth); animation: v10-dd-in .14s ease-out; }
+@keyframes v10-dd-in { from { opacity: 0; transform: translateY(-4px); } }
+.v10-ddi { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 400 13px/1.3 var(--font); text-align: start; cursor: pointer; }
+.v10-ddi:hover, .v10-ddi:focus-visible { background: var(--band); outline: 0; }
+.v10-ddi.on { color: var(--brand-text); font-weight: 600; }
+.v10-ddi[disabled] { color: var(--ink-4); cursor: default; }
+.v10-ddt { flex: none; display: inline-flex; width: 16px; }
+.v10-ddg { padding: 8px 10px 4px 28px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+/* Saved views and Group by: pills like the filters. */
+.k3-tb .k3-vbtn, .k3-tb details.k3-menu > summary.btn:not(.ink) { height: 32px; border-radius: 999px; border: 1px solid var(--line-strong); box-shadow: none; background: var(--canvas); padding: 0 12px; font: 500 12.5px/1 var(--font); }
+.k3-tb .k3-vbtn:hover, .k3-tb details.k3-menu > summary.btn:not(.ink):hover { background: var(--band); }
+.k3-table tr.k3-grow td .v10-gh { display: inline-flex; align-items: baseline; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--ink-2); }
+.k3-table tr.k3-grow td .v10-gh b { font: 600 11px/1 var(--mono); color: var(--ink); }
+.k3-table tr.k3-grow td .v10-gh .num { color: var(--ink-3); font-weight: 500; }
+.k3-table tr.k3-grow td { background: var(--band); }
+/* Next steps: number, then the words with the step under them as a blue link, never a lone button. */
+.ck-app.dir.v10-ov .zs-side .zw-next-num li { grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: start; }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li > .zw-num { grid-row: span 2; }
+.ck-app.dir.v10-ov .zw-next-num li > .ck-btn { grid-column: 2; justify-self: start; height: auto; min-height: 0; padding: 2px 0; border: 0; box-shadow: none; background: none; border-radius: 4px; color: var(--brand-text); font: 600 12.5px/18px var(--font); }
+.ck-app.dir.v10-ov .zw-next-num li > .ck-btn::after { content: "→"; margin-inline-start: 5px; transition: transform .15s; display: inline-block; }
+.ck-app.dir.v10-ov .zw-next-num li > .ck-btn:hover { background: none; text-decoration: underline; }
+.ck-app.dir.v10-ov .zw-next-num li > .ck-btn:hover::after { transform: translateX(3px); }
+.k3-tb .k3-search { flex: 1 1 200px; min-width: 160px; max-width: 320px; }
+.k3-tb .k3-search input { width: 100%; }
+.k3-tb details.k3-menu > summary.btn.ink { height: 32px; border-radius: 999px; padding: 0 14px; font: 600 12.5px/1 var(--font); }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li > .ck-btn { margin: 0 !important; }
+.ck-app.dir.v10-ov .zw-next-num li > .ck-btn svg { display: none; }
+.k3-tb .k3-flt, .k3-tb .k3-rsel { flex: none; width: auto !important; overflow: visible; }
+.k3-tb .k3-search { flex: 0 1 220px; min-width: 180px; }
+@media (min-width: 1181px) { .k3-tb { flex-wrap: wrap; row-gap: 8px; } }
+/* The overflow: a round ⋯ button, and every menu a rounded card with roomy items. */
+details.k3-menu > summary.v10-dots { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--canvas); color: var(--ink-2); }
+.k3-tb details.k3-menu > summary.v10-dots { width: 32px; height: 32px; padding: 0; border: 0; }
+details.k3-menu > summary.v10-dots:hover { background: var(--band); color: var(--ink); }
+details.k3-menu[open] > summary.v10-dots { background: var(--brand-soft); color: var(--brand-text); box-shadow: inset 0 0 0 1px var(--brand); }
+details.k3-menu > .k3-menu-l { padding: 6px; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--v10-depth); min-width: 220px; animation: v10-dd-in .14s ease-out; }
+.k3-menu-l .k3-menu-i { min-height: 34px; padding: 7px 12px; border-radius: 8px; font-size: 13px; }
+.k3-menu-l .k3-menu-i.k3-danger-t { color: var(--bad); }
+details.k3-menu > summary.v10-dots svg { width: 16px !important; height: 16px !important; flex: none; display: block !important; }
+
 </style>
 
 <template id="study-src">
@@ -36623,7 +36676,10 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
   K.esc = esc; K.fmt = fmt; K.pct = pct;
   K.i = (k) => (AK ? AK.i(k) : "");
   K.btn = (label, o = {}) => `<button type="button" class="btn${o.primary ? " ink" : ""}${o.sm ? " sm" : ""}${o.danger ? " k3-danger" : ""}${o.quiet ? " k3-quiet" : ""}"${hit(o)}${o.disabled ? ` aria-disabled="true" title="${esc(o.disabled)}"` : o.title ? ` title="${esc(o.title)}"` : ""}>${o.icon ? K.i(o.icon) : ""}${esc(label)}</button>`;
-  K.menu = (label, items, o = {}) => `<details class="k3-menu"><summary class="btn${o.primary ? " ink" : ""}${o.sm ? " sm" : ""}${o.quiet ? " k3-quiet" : ""}"${o.aria ? ` aria-label="${esc(o.aria)}"` : ""}>${esc(label)}${o.bare ? "" : '<span class="k3-caret" aria-hidden="true">⌄</span>'}</summary><div class="k3-menu-l" role="menu">${items.filter(Boolean).map((it) => `<button type="button" role="menuitem" class="k3-menu-i${it.danger ? " k3-danger-t" : ""}"${hit(it)}>${esc(it.label)}</button>`).join("")}</div></details>`;
+  // v10: "More" is a round ⋯ button named More actions, as Canvas Kit and Vanta draw an overflow.
+  const menuList = (items) => `<div class="k3-menu-l" role="menu">${items.filter(Boolean).map((it) => `<button type="button" role="menuitem" class="k3-menu-i${it.danger ? " k3-danger-t" : ""}"${hit(it)}>${esc(it.label)}</button>`).join("")}</div>`;
+  const DOTS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+  K.menu = (label, items, o = {}) => label === "More" && !o.primary ? `<details class="k3-menu v10-more"><summary class="btn v10-dots" aria-label="${esc(o.aria || "More actions")}" title="More actions">${DOTS}</summary>${menuList(items)}</details>` : `<details class="k3-menu"><summary class="btn${o.primary ? " ink" : ""}${o.sm ? " sm" : ""}${o.quiet ? " k3-quiet" : ""}"${o.aria ? ` aria-label="${esc(o.aria)}"` : ""}>${esc(label)}${o.bare ? "" : '<span class="k3-caret" aria-hidden="true">⌄</span>'}</summary><div class="k3-menu-l" role="menu">${items.filter(Boolean).map((it) => `<button type="button" role="menuitem" class="k3-menu-i${it.danger ? " k3-danger-t" : ""}"${hit(it)}>${esc(it.label)}</button>`).join("")}</div></details>`;
   K.link = (label, route) => `<a class="k3-link" href="#${esc(route)}">${esc(label)}</a>`;
   K.actLink = (label, act, arg) => `<button type="button" class="k3-link"${K.a(act, arg)}>${esc(label)}</button>`;
   K.status = (word, kind) => (word ? h.pill(kind || "", word) : '<span class="k3-none">—</span>');
@@ -42105,6 +42161,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
   const SEED = [{ name: "AC: needs evidence", state: { family: "AC", status: "no_evidence" }, by: "Ingrid Solberg", shared: true }];
   function listWSX() {
     takeQuestion();
+    const grp = get("grp", "family");
     const v = vw(), m = model(prog()), all = rowsWSX(prog()), c = counts(all), outs = outRows(), isOut = v.status === "out";
     const shown = askRows(all, outs, v), noFam = askRows(all, outs, v, { fam: true }), noSt = applyView(all, v, { status: true }), outN = outView(outs, v).length;
     const total = shown.length, pages = Math.max(1, Math.ceil(total / PER)), page = Math.min(v.page || 0, pages - 1), slice = shown.slice(page * PER, page * PER + PER);
@@ -42128,15 +42185,19 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
       { label: "Responsibility", act: "k3c.f.resp", value: v.resp, options: Object.keys(RESPW).map((k) => [k, RESPW[k]]) },
       { label: "Owner", act: "k3c.f.owner", value: v.owner, options: [["none", "No owner"]].concat(people.map((p) => [p, p])) },
       { label: "Source", act: "k3c.f.source", value: v.source, options: m.rows.filter((r) => r.on || r.key === v.source).map((r) => [r.key, layerShort(r.key)]) },
-    ], views: { total: all.length, all: "All controls", presets: PRESETS.map(([label, state]) => ({ label, state, count: countState(state) })), seed: SEED, count: countState } });
+    ], right: isOut ? "" : grpMenu(grp), views: { total: all.length, all: "All controls", presets: PRESETS.map(([label, state]) => ({ label, state, count: countState(state) })), seed: SEED, count: countState } });
     const row = (r) => (r.out ? outRow(r) : { panel: "k3c-control", id: r.code, cells: [
       K.name(r.title || r.code, r.line ? "" : r.syn ? "Tailored in here: nothing recorded yet" : "Implementation not written", r.code), // the grey words name a gap; the statement itself is on the control's page
       stPill(r.status), `<span class="k3c-src" title="${esc(layerName(r.src))}">${esc(layerShort(r.src))}</span>`, respCell(r),
       K.num(compsOf(r.code).length), K.ring(r.oe, r.ob, "objectives with evidence"), K.owner(r.owner)] });
     const from = total ? page * PER + 1 : 0, to = Math.min(total, page * PER + PER), band = setBand(v);
+    // Grouped by family (the default), each family's rows under a band that names it and counts its controls in the result.
+    const famN = {}; shown.forEach((r) => { famN[r.fam] = (famN[r.fam] || 0) + 1; });
+    const body = []; let lastF = null;
+    slice.forEach((r) => { if (grp === "family" && !r.out && r.fam !== lastF) { lastF = r.fam; body.push({ group: `<span class="v10-gh"><b>${esc(r.fam)}</b> ${esc(famName(r.fam))}<span class="num">${fmt(famN[r.fam] || 0)}</span></span>` }); } body.push(row(r)); });
     const foot = `<span class="num">${fmt(from)}–${fmt(to)} of ${fmt(total)}</span>${isOut ? "" : '<span class="k3c-same">The workbook holds the same rows.</span>'}<span class="k3c-pg">${K.btn("Previous", { sm: true, act: "k3c.page", arg: page - 1, disabled: page <= 0 ? "This is the first page" : "" })}${K.btn("Next", { sm: true, act: "k3c.page", arg: page + 1, disabled: page >= pages - 1 ? "This is the last page" : "" })}</span>`;
     const table = K.table({ label: "Controls", cols: [{ label: "Control" }, { label: "Status" }, { label: "Source", cls: "nw" }, { label: "Responsibility", cls: "nw" }, { label: "Components", cls: "nw k3c-w2" }, { label: "Evidence", cls: "nw" }, { label: "Owner", cls: "k3c-own" }],
-      rows: (band && slice.length ? [{ group: band }] : []).concat(slice.map(row)), foot, empty: { title: isOut ? "Nothing is tailored out here" : "No controls match", line: isOut ? "No layer removed a control that matches." : "Clear a filter or choose another family.", action: anyFilter(v) ? K.btn("Clear filters", { sm: true, act: "k3c.clear" }) : "" } });
+      rows: (band && slice.length ? [{ group: band }] : []).concat(body), foot, empty: { title: isOut ? "Nothing is tailored out here" : "No controls match", line: isOut ? "No layer removed a control that matches." : "Clear a filter or choose another family.", action: anyFilter(v) ? K.btn("Clear filters", { sm: true, act: "k3c.clear" }) : "" } });
     return K.page({ head: head("list"), cls: "k3c", body: K.split(famRail + stRail, [cards, tools, table]) });
   }
 
@@ -42187,6 +42248,9 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
   const redraw = () => K.redraw();
   const ACT = {};
   const act = (name, fn) => { ACT[name] = fn; K.on(name, fn); };
+  const GRPW = { family: "Group by family", none: "No grouping" };
+  const grpMenu = (g) => K.menu(GRPW[g] || GRPW.family, Object.keys(GRPW).map((k) => ({ label: GRPW[k], act: "k3c.grp", arg: k })), { sm: true });
+  K.on("k3c.grp", (g) => { K.set(kp("grp"), g === "none" ? "none" : "family"); redraw(); });
   K.on("k3c.fam", (id) => { setView(id === "__out" ? { status: "out", fam: "", tech: "" } : /^t:/.test(id || "") ? { tech: id.slice(2), fam: "" } : { fam: id || "", tech: "" }); redraw(); });
   K.on("k3c.chip", (id) => { const o = CHIP2[id] || {}; setView({ status: o.status || "", resp: o.resp || "" }); redraw(); });
   // The kit applies a view by calling the search's action last, with no element: a set another page named goes with the old question.
@@ -57172,11 +57236,12 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
   // An auditor's request: the assessor's recorded requests.
   const RQST = { accepted: ["ok", "Accepted"], pending: ["warn", "Waiting on evidence"], needs_revision: ["bad", "Changes asked"] };
+  const RQN = `<p class="ck-muted zt-cap">${EX} due dates: WS-X90 records none for an evidence request.</p>`;
   function auditReq(v, n) {
     const xs = (B().requests || []).slice(0, n || 99), st = (r) => chip(...RQST[r[5]]);
-    if (v === "cards") return `<div class="zf-rqcards">${xs.map((r) => `<div class="zf-rqcard"><div class="ck-row">${code(r[1])}<span class="ck-sp"></span>${st(r)}</div><b>${esc(r[3])}</b><div class="ck-row">${who(r[4])}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(r[10]))}</span></div></div>`).join("")}</div>`;
+    if (v === "cards") return `<div class="zf-rqcards">${xs.map((r) => `<div class="zf-rqcard"><div class="ck-row">${code(r[1])}<span class="ck-sp"></span>${st(r)}</div><b>${esc(r[3])}</b><div class="ck-row">${who(r[4])}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(r[10]))}</span>${EX}</div></div>`).join("")}</div>${RQN}`;
     if (v === "grouped") return Object.keys(RQST).map((k) => { const g = xs.filter((r) => r[5] === k); return g.length ? `<div class="zl-gh zl-gh-caps">${esc(RQST[k][1])}<span class="zm-n">${g.length}</span></div><div class="zf-pollist">${g.map((r) => `<div>${code(r[1])}<span class="zf-t">${esc(r[3])}</span>${who(r[4])}</div>`).join("")}</div>` : ""; }).join("");
-    return table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "State", w: "170px" }, { t: "Owner", w: "160px" }, { t: "Due", w: "90px" }], xs.map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, st(r), who(r[4]), esc(dd(r[10]))]));
+    return table([{ t: "Control", w: "100px" }, { t: "Asked for" }, { t: "State", w: "170px" }, { t: "Owner", w: "160px" }, { t: "Due", w: "90px" }], xs.map((r) => [code(r[1]), `<span class="zf-t">${esc(r[3])}</span>`, st(r), who(r[4]), `${esc(dd(r[10]))} ${EX}`])) + RQN;
   }
 
   // ═══ Working in the app ═══
@@ -57639,7 +57704,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       stats: [[n, "Recent evidence versions", all ? `of ${all} recorded, collected since September` : "collected since September", "clip"], [pend, "Waiting on a reviewer", `of ${n}`, "bell", n], [back, "Sent back", "for a new version", "alert", n], [ok, "Accepted", `${pct(ok, n)}% of ${n}`, "check", n]],
       steps: [["bell", `${pend} evidence versions wait on a reviewer`, "Review evidence"], ["alert", `${back} evidence versions were sent back`, "Open them"], exp ? ["bell", `${exp.inputs.find((x) => x[0] === "Expiring")[1]} expire within 90 days, the first on ${dd(exp.due)}`, "Renew evidence"] : null].filter(Boolean),
       widgets: [Z.split(pk("cbreak", "bars"), "Evidence by review state", split3(EVS, E, (e) => e.state, "e-"), "evidence versions"), Z.split(pk("cbreak", "bars"), "Evidence by kind", kinds, "evidence versions"),
-        Z.due(pk("cdue", "cols"), months(E, (e) => e.collected), "Evidence collected by month"), Z.split(pk("cbreak", "bars"), "Evidence requests by review state", split3(EVS, Q, (q) => q[5], "e-"), "requests")],
+        Z.due(pk("cdue", "cols"), months(E, (e) => e.collected), "Evidence collected by month"), Z.split(pk("cbreak", "bars"), `The ${Q.length} recorded evidence requests (of the campaign's 368), by review state`, split3(EVS, Q, (q) => q[5], "e-"), "requests")],
       listTitle: "Evidence", listN: n, shown: 8,
       list: rows([{ t: "Evidence" }, { t: "Kind", w: "120px" }, { t: "Owner", w: "170px" }, { t: "Collected", w: "110px" }, { t: "Review", w: "190px" }],
         E.slice(0, 8).map((e) => [link(e.title), esc(e.kind), who(e.owner), esc(dd(e.collected)), status(word(EVS, e.state))])) });
@@ -57829,12 +57894,12 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return card(title, body, "", "zt-brk zt-brk-" + v);
   }
   // A to-do list: xs [[kind, title, due, done]].
-  function todo(v, title, xs, action) {
+  function todo(v, title, xs, action, ex) {
     const dueTxt = (d) => { if (!d) return muted("No due date"); const n = days(TODAY, d); return n < 0 ? `<span class="zt-late">${v === "drata" ? `Past due ${-n} day${n === -1 ? "" : "s"}` : `Due ${esc(dd(d))}`}</span>` : `<span class="ck-muted">Due ${esc(dd(d))}</span>`; };
     let body;
     if (v === "drata") body = `<div class="zt-up">${xs.map(([k, t, d]) => `<div><span class="ck-muted">${esc(k)}</span><b>${esc(t)}</b>${dueTxt(d)}${ic("right")}</div>`).join("")}</div>`;
     else body = `<div class="zt-todo">${xs.map(([k, t, d, done]) => `<div><i class="zt-ck${done ? " on" : ""}"></i><b>${esc(t)}</b><span class="ck-muted">${esc(k)}</span><span class="ck-sp"></span>${days(TODAY, d || TODAY) < 0 ? `<span class="zt-late">${ic("cal")}Due ${esc(dd(d))}</span>` : `<span class="ck-muted">${ic("cal")}${d ? `Due ${esc(dd(d))}` : "No due date"}</span>`}</div>`).join("")}</div>`;
-    return card(title, body, action || "", "zt-todo-c zt-todo-" + v);
+    return card(title, body + (ex ? `<p class="ck-muted zt-cap">${EX} due dates: WS-X90 records none for an evidence request.</p>` : ""), action || "", "zt-todo-c zt-todo-" + v);
   }
   // Drata's posture: one bar, the counts under each part.
   const posture = (title, xs) => card(title, `<div class="zm-leg">${xs.map(([l, , k]) => `<span><i class="zm-c zm-c-${k}"></i>${esc(l)}</span>`).join("")}</div><div class="zt-post">${xs.filter((x) => x[1]).map(([l, n, k]) => `<div style="flex:${n}"><i class="zm-c zm-c-${k}"></i><span class="zm-n">${n}</span></div>`).join("")}</div>`);
@@ -57879,9 +57944,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const side = `<div class="zt-fside"><b>Status</b>${EVS.map(([k, l]) => `<span><i class="zl-box"></i>${esc(l)}<span class="zm-n">${cnt(Q, (r) => st(r) === k)}</span></span>`).join("")}<b>Kind</b>${["Document", "Test record", "Dataset"].map((k) => `<span><i class="zl-box"></i>${esc(k)}<span class="zm-n">${cnt(Q, (r) => r[7] === k)}</span></span>`).join("")}</div>`;
     const main = `${crumbs(["Programs", "WS-X90", "Assessments"])}${ph(camp[0], `${btn("Package downloads", "secondary", "", "sm")}${btn("Publish assessment results", "primary", "", "sm")}`)}
       ${facts([["Kind", esc(camp[2])], ["Period", `${esc(dd(camp[3]))} – ${esc(dd(camp[4]))}`], ["Lead assessor", avatar("D. Okafor")], ["Status", status("Active")]])}
-      <div class="zt-two">${Z.split("donut", "Evidence requests", EVS.map(([k, l]) => [l, cnt(Q, (r) => st(r) === k), "e-" + k]), "requests")}${todo(pkt(), "To-do list", open.slice(0, 5).map((r) => [r[1], st(r) === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]))}</div>
-      <p class="ck-muted zt-cap">${Q.length} of the campaign's 368 evidence requests are recorded here.</p>
-      <div class="zl-wside">${side}<div class="ck-stack">${K.search("Find evidence requests")}${table([{ t: "Control", w: "110px" }, { t: "Evidence request" }, { t: "Status", w: "190px" }, { t: "Kind", w: "120px" }, { t: "Due", w: "90px" }], Q.slice(0, 8).map((r) => [code(r[1]), link(r[3]), status(word(EVS, st(r))), esc(r[7]), esc(dd(r[10]))]))}</div></div>`;
+      <div class="zt-two">${Z.split("donut", "Evidence requests", EVS.map(([k, l]) => [l, cnt(Q, (r) => st(r) === k), "e-" + k]), "requests")}${todo(pkt(), "To-do list", open.slice(0, 5).map((r) => [r[1], st(r) === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]), "", true)}</div>
+      <p class="ck-muted zt-cap">${Q.length} of the campaign's 368 evidence requests are recorded here; their due dates are ${EX}, since WS-X90 records none for a request.</p>
+      <div class="zl-wside">${side}<div class="ck-stack">${K.search("Find evidence requests")}${table([{ t: "Control", w: "110px" }, { t: "Evidence request" }, { t: "Status", w: "190px" }, { t: "Kind", w: "120px" }, { t: "Due", w: "90px" }], Q.slice(0, 8).map((r) => [code(r[1]), link(r[3]), status(word(EVS, st(r))), esc(r[7]), `${esc(dd(r[10]))} ${EX}`]))}</div></div>`;
     return frame("Assessments", main);
   }
   // 4. Risks, as Drata's Risk Insights and Vanta's risk report.
@@ -57983,7 +58048,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       o: [["boxes", "Boxes (Drata Vendor Insights)"], ["summary", "Numbers in one card (Vanta Commitments)"], ["tiles", "Separate tiles (V3)"]] },
     { id: "sbrk", g: GR, t: "A breakdown", rec: "status", scr: "tfam", snip: T((k) => { const F = (B().fams || []).slice(0, 4); return breakdown(k, "Satisfied by family", ["Controls in baseline", F.reduce((a, f) => a + f[3], 0)], F.map(([cd, nm, , inb, sat]) => [`${cd} ${nm}`, sat, inb, []]), "satisfied"); }),
       o: [["status", "A list of counts (Drata Lifecycle status)"], ["coverage", "Rows with a share, opening (Vanta Coverage)"], ["bars", "Bars (Canvas Kit)"]] },
-    { id: "stodo", g: GR, t: "A to-do list", rec: "vanta", scr: "taud", snip: T((k) => todo(k, "To-do list", (B().requests || []).filter((r) => r[5] !== "accepted").slice(0, 3).map((r) => [r[1], r[5] === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]))),
+    { id: "stodo", g: GR, t: "A to-do list", rec: "vanta", scr: "taud", snip: T((k) => todo(k, "To-do list", (B().requests || []).filter((r) => r[5] !== "accepted").slice(0, 3).map((r) => [r[1], r[5] === "needs_revision" ? "Resubmit evidence" : "Review evidence", r[10]]), "", true)),
       o: [["vanta", "Checkbox, title, due (Vanta Access reviews)"], ["drata", "Upcoming, past due in red (Drata Dashboard)"]] },
   ]);
 
@@ -58172,6 +58237,52 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   new MutationObserver(kick).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
   addEventListener("resize", kick);
   kick();
+})();
+
+// ——— module mod-zzzzz-v10-4round.js ———
+// v10: the toolbar's filters as round dropdowns of the app's own, not the browser's select. Each select in a toolbar keeps its
+// place (hidden) and its handler: a pick sets its value and fires the input event the kit listens for.
+(function () {
+  const PA = window.PA; if (!PA) return;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const CARET = '<svg class="v10-dd-c" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  const TICK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  let open = null;
+  const close = (focus) => { if (!open) return; const o = open; open = null; o.list.remove(); o.btn.setAttribute("aria-expanded", "false"); if (focus) o.btn.focus(); };
+  function show(btn, sel) {
+    close(); const list = document.createElement("div"); list.className = "v10-ddl"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", sel.getAttribute("aria-label") || "");
+    const item = (o) => `<button type="button" role="option" class="v10-ddi${o.selected ? " on" : ""}" aria-selected="${o.selected}" data-v="${esc(o.value)}"${o.disabled ? " disabled" : ""}><span class="v10-ddt">${o.selected ? TICK : ""}</span><span>${esc(o.textContent.replace(/^[^:]+: /, o.selected && o.value ? "" : "$&"))}</span></button>`;
+    list.innerHTML = [...sel.children].map((c) => c.tagName === "OPTGROUP" ? `<div class="v10-ddg">${esc(c.label)}</div>${[...c.children].map(item).join("")}` : item(c)).join("");
+    document.body.appendChild(list); btn.setAttribute("aria-expanded", "true"); open = { btn, sel, list };
+    const r = btn.getBoundingClientRect(), lw = list.offsetWidth, lh = list.offsetHeight;
+    list.style.left = Math.max(8, Math.min(r.left, innerWidth - lw - 8)) + "px";
+    list.style.top = (r.bottom + 6 + lh > innerHeight - 8 && r.top - 6 - lh > 8 ? r.top - 6 - lh : r.bottom + 6) + "px";
+    (list.querySelector(".on") || list.querySelector("button")).focus();
+    list.addEventListener("click", (e) => { const b = e.target.closest(".v10-ddi"); if (!b) return; sel.value = b.getAttribute("data-v"); close(true); sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); });
+    list.addEventListener("keydown", (e) => {
+      const bs = [...list.querySelectorAll("button:not([disabled])")], i = bs.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); (bs[i + 1] || bs[0]).focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); (bs[i - 1] || bs[bs.length - 1]).focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); } else if (e.key === "Tab") close();
+    });
+  }
+  function dress(root) {
+    root.querySelectorAll(".k3-tb select:not([data-v10-dd])").forEach((sel) => {
+      sel.setAttribute("data-v10-dd", ""); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
+      const o = sel.selectedOptions[0], btn = document.createElement("button");
+      btn.type = "button"; btn.className = "v10-dd"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-label", sel.getAttribute("aria-label") || "");
+      btn.innerHTML = `<span class="v10-ddv">${esc(o ? o.textContent : "")}</span>${CARET}`;
+      btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); open && open.btn === btn ? close() : show(btn, sel); });
+      btn.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); show(btn, sel); } });
+      sel.after(btn);
+    });
+  }
+  addEventListener("scroll", (e) => { if (open && !open.list.contains(e.target)) close(); }, true);
+  addEventListener("resize", () => close());
+  addEventListener("hashchange", () => close());
+  document.addEventListener("click", (e) => { if (open && !open.list.contains(e.target) && e.target !== open.btn) close(); }, true);
+  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; dress(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener("DOMContentLoaded", () => dress(document)); dress(document);
 })();
 
 window.PA.start();
