@@ -9946,6 +9946,223 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .bd-bulk { zoom: .62; }
 .bd-pal { zoom: .7; }
 
+/* About › Before & after › Board: a record's parts (mod-zzzz-v8-drel.js), and the after kit's parts (ak-) inside every
+   preview and dialog, following the Board's picks. Mockups only. */
+.ck-app.dir .zr-rec { display: grid; gap: 18px; min-width: 0; }
+.ck-app.dir .zr-h { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.ck-app.dir .zr-ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ck-app.dir .zr-ph h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; }
+.ck-app.dir .zr-two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.ck-app.dir .zr-side { display: grid; gap: 14px; min-width: 0; }
+.ck-app.dir .zr-p { margin: 0; line-height: 21px; }
+.ck-app.dir .zr-sub { display: block; margin-top: 4px; }
+.ck-app.dir .zr-ct { font-size: 12px; font-weight: 500; color: var(--ink-3); margin-inline-start: 6px; }
+.ck-app.dir .zr-lede { margin: -6px 0 6px; color: var(--ink-3); }
+.ck-app.dir .zr-on td { background: var(--cnvs-base-palette-blue-25, #f0f6ff); }
+.ck-app.dir .zr-gl { width: 12px; height: 12px; display: inline-block; flex: none; transform: rotate(45deg); border-radius: 2px; background: var(--bad); }
+.ck-app.dir .zr-gl-ok { transform: none; border-radius: 99px; background: var(--ok); }
+.ck-app.dir h3 { font-size: 15px; }
+
+/* The preview panel */
+.ck-app.dir .zr-panel { width: 440px; }
+.ck-app.dir .zr-panel-ak { width: 520px; }
+.ck-app.dir .zr-pn { display: flex; align-items: center; gap: 4px; width: 100%; color: var(--ink-2); font-size: 14px; }
+.ck-app.dir .zr-akb { font-size: 13.5px; }
+
+/* Actions */
+.ck-app.dir .zr-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ck-app.dir .zr-acts-i .ck-ibtn { border: 1px solid var(--cnvs-sys-color-border-container, var(--line)); border-radius: 8px; }
+
+/* Facts */
+.ck-app.dir .zr-cols { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0; }
+.ck-app.dir .zr-cols > div { display: grid; gap: 6px; }
+.ck-app.dir .zr-cols dt, .ck-app.dir .zr-kv dt { font-size: 13px; color: var(--ink-3); }
+.ck-app.dir .zr-cols dd, .ck-app.dir .zr-kv dd { margin: 0; display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.ck-app.dir .zr-kv { display: grid; gap: 2px; margin: 0; }
+.ck-app.dir .zr-kv > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.ck-app.dir .zr-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; }
+.ck-app.dir .zr-strip > span { display: inline-flex; align-items: center; gap: 6px; }
+.ck-app.dir .zr-strip > i { color: var(--ink-4); font-style: normal; }
+.ck-app.dir .zr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.ck-app.dir .zr-tiles > div { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--band); }
+.ck-app.dir .zr-tiles b { font-weight: 500; display: flex; align-items: center; gap: 6px; min-height: 24px; }
+
+/* A late date */
+.ck-app.dir .zr-late-t { color: var(--bad); font-weight: 500; white-space: nowrap; }
+.ck-app.dir .zr-late-b { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ck-app.dir .zr-late-i { display: inline-flex; align-items: center; gap: 6px; color: var(--bad); font-weight: 500; white-space: nowrap; }
+.ck-app.dir .zr-late-i .ck-ic { width: 14px; height: 14px; }
+.ck-app.dir .zr-late-i .ck-muted { font-weight: 400; }
+.ck-app.dir .zr-late-bar { display: inline-grid; gap: 4px; min-width: 120px; color: var(--bad); font-weight: 500; white-space: nowrap; }
+.ck-app.dir .zr-late-bar i, .ck-app.dir .zr-prog-bar i { display: block; height: 4px; border-radius: 4px; background: var(--track, #eceef1); overflow: hidden; }
+.ck-app.dir .zr-late-bar b { display: block; height: 100%; background: var(--bad); }
+
+/* Nobody owns it */
+.ck-app.dir .zr-dash { width: 30px; height: 30px; border-radius: 99px; border: 1.5px dashed var(--ink-4); color: var(--ink-3); display: inline-grid; place-items: center; }
+.ck-app.dir .zr-dash .ck-ic { width: 15px; height: 15px; }
+.ck-app.dir .zr-no { display: inline-flex; gap: 8px; align-items: center; }
+.ck-app.dir .zr-warn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-size: 12.5px; font-weight: 500; }
+.ck-app.dir .zr-warn .ck-ic { width: 13px; height: 13px; }
+
+/* Progress */
+.ck-app.dir .zr-prog { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ck-app.dir .zr-prog-bar i { width: 140px; }
+.ck-app.dir .zr-prog-bar b { display: block; height: 100%; background: var(--ok); }
+.ck-app.dir .zr-ring { --v: 0; width: 34px; height: 34px; border-radius: 99px; display: inline-grid; place-items: center; background: conic-gradient(var(--ok) calc(var(--v) * 1%), var(--track, #eceef1) 0); position: relative; }
+.ck-app.dir .zr-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 99px; background: #fff; }
+.ck-app.dir .zr-ring b { position: relative; font-size: 10.5px; font-weight: 600; }
+.ck-app.dir .zr-prog-steps i { width: 10px; height: 10px; border-radius: 99px; border: 1.5px solid var(--ink-4); }
+.ck-app.dir .zr-prog-steps i.on { background: var(--ok); border-color: var(--ok); }
+.ck-app.dir .zr-prog-h { margin-bottom: 10px; }
+
+/* Related: cards (Vanta) */
+.ck-app.dir .zr-cards { display: grid; gap: 12px; }
+.ck-app.dir .zr-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; background: #fff; }
+.ck-app.dir .zr-card h3, .ck-app.dir .zr-rl h3, .ck-app.dir .zr-tb h3, .ck-app.dir .zr-chain h3 { margin: 0; display: flex; align-items: center; font-weight: 600; }
+.ck-app.dir .zr-card-r { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ck-app.dir .zr-card-n { min-width: 0; flex: 1; }
+.ck-app.dir .zr-card-m { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+/* Related: one list (Canvas Kit) */
+.ck-app.dir .zr-rl { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.ck-app.dir .zr-rl h3 { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.ck-app.dir .zr-rl-g { padding: 10px 16px 4px; font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.ck-app.dir .zr-rl-r { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.ck-app.dir .zr-rl-r:last-child { border-bottom: 0; }
+.ck-app.dir .zr-rl-r > .ck-ic { width: 14px; height: 14px; color: var(--ink-4); }
+.ck-app.dir .zr-rl-n { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.ck-app.dir .zr-rl-m { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+/* Related: one table (Drata) */
+.ck-app.dir .zr-tb { display: grid; gap: 10px; }
+/* Related: the chain (new) */
+.ck-app.dir .zr-chain { display: grid; gap: 10px; }
+.ck-app.dir .zr-chain-r { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
+.ck-app.dir .zr-node { display: grid; gap: 4px; align-content: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; flex: 1 1 140px; background: #fff; }
+.ck-app.dir .zr-node.here { border-color: var(--cnvs-base-palette-blue-600, #0875e1); box-shadow: inset 0 0 0 1px var(--cnvs-base-palette-blue-600, #0875e1); }
+.ck-app.dir .zr-node-k { font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.ck-app.dir .zr-node b { font-weight: 500; font-size: 13.5px; }
+.ck-app.dir .zr-node > span:last-child { font-size: 12.5px; }
+.ck-app.dir .zr-arr { align-self: center; color: var(--ink-4); }
+/* Related: a tab (V3) */
+.ck-app.dir .zr-tabs { display: grid; gap: 14px; }
+.ck-app.dir .zr-tabs-g { display: grid; gap: 8px; }
+.ck-app.dir .zr-tabs-h { font-weight: 600; }
+.ck-app.dir .zr-tabs-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+/* Related: inline (v1) */
+.ck-app.dir .zr-inl { display: grid; gap: 8px; margin: 0; }
+.ck-app.dir .zr-inl > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ck-app.dir .zr-inl dt { color: var(--ink-3); font-size: 13px; padding-top: 3px; }
+.ck-app.dir .zr-inl dd { margin: 0; display: grid; gap: 6px; }
+.ck-app.dir .zr-inl-x { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Six ways, side by side */
+.ck-app.dir .zr-six { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.ck-app.dir .zr-six-c { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--band); min-width: 0; }
+.ck-app.dir .zr-six-c.on { box-shadow: inset 0 0 0 2px var(--cnvs-base-palette-blue-600, #0875e1); }
+.ck-app.dir .zr-six-h { display: flex; align-items: center; gap: 8px; }
+.ck-app.dir .zr-six-p { font-size: 12px; color: var(--cnvs-base-palette-blue-600, #0875e1); font-weight: 600; }
+
+/* Risk record bits */
+.ck-app.dir .zr-lv { display: inline-flex; align-items: center; gap: 3px; }
+.ck-app.dir .zr-lv i { width: 6px; height: 14px; border-radius: 2px; background: var(--track, #eceef1); }
+.ck-app.dir .zr-lv-low i:nth-child(1), .ck-app.dir .zr-lv-moderate i:nth-child(-n+2), .ck-app.dir .zr-lv-high i { background: var(--warn); }
+.ck-app.dir .zr-lv-high i { background: var(--bad); }
+.ck-app.dir .zr-lv { margin-inline-end: 4px; }
+.ck-app.dir .zr-acc { display: flex; gap: 6px; flex-wrap: wrap; }
+.ck-app.dir .zr-acc-s { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+.ck-app.dir .zr-acc-s.on { border-color: var(--ink-3); color: var(--ink); }
+.ck-app.dir .zr-win { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.ck-app.dir .zr-win > div { display: grid; gap: 4px; }
+.ck-app.dir .zr-win-bar { height: 6px; border-radius: 6px; background: var(--bad-soft); position: relative; }
+.ck-app.dir .zr-win-bar b { position: absolute; inset: 0; border-radius: 6px; background: var(--bad); }
+
+/* Every preview, every dialog: the stepper and the register behind */
+.ck-app.dir .zr-step { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ck-app.dir .zr-sel { display: inline-flex; align-items: center; gap: 8px; }
+.ck-app.dir .zr-sel select { height: 32px; min-width: 260px; max-width: 360px; border: 1px solid var(--cnvs-sys-color-border-input-default, #a1aab3); border-radius: 6px; padding: 0 8px; font: inherit; background: #fff; }
+.ck-app.dir .zr-ghost { display: grid; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ck-app.dir .zr-ghost-r { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.ck-app.dir .zr-ghost-r:last-child { border-bottom: 0; }
+.ck-app.dir .zr-ghost-r.on { background: var(--cnvs-base-palette-blue-25, #f0f6ff); }
+.ck-app.dir .zr-ghost-r i { height: 10px; border-radius: 5px; background: #e9ebee; }
+.ck-app.dir .zr-ghost-r i:nth-child(2) { width: 60%; } .ck-app.dir .zr-ghost-r i:nth-child(3) { width: 40%; }
+.ck-app.dir .zr-dlg-ak { width: 560px; max-height: calc(100% - 96px); }
+.ck-app.dir .zr-dlg-ak .zp-db { overflow: auto; }
+.ck-app.dir .zr-akf { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+/* ——— The after kit's parts, following the picks ——— */
+/* Related (ak-card and ak-sec inside a preview) */
+.ck-app.dir[data-x-related="list"] .zr-akb .ak-card, .ck-app.dir[data-x-related="tabs"] .zr-akb .ak-card, .ck-app.dir[data-x-related="inline"] .zr-akb .ak-card { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; background: none; }
+.ck-app.dir[data-x-related="table"] .zr-akb .ak-card { border-radius: 4px; padding: 0; gap: 0; }
+.ck-app.dir[data-x-related="table"] .zr-akb .ak-card > * { padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.ck-app.dir[data-x-related="table"] .zr-akb .ak-card > :first-child { background: var(--band); }
+.ck-app.dir[data-x-related="table"] .zr-akb .ak-card > :last-child { border-bottom: 0; }
+.ck-app.dir[data-x-related="chain"] .zr-akb .ak-card { border-inline-start: 3px solid var(--cnvs-base-palette-blue-600, #0875e1); border-radius: 4px 12px 12px 4px; }
+/* Facts */
+.ck-app.dir[data-x-facts="kv"] .ak-facts { display: grid; gap: 0; }
+.ck-app.dir[data-x-facts="kv"] .ak-facts > div { grid-template-columns: 130px minmax(0, 1fr); align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.ck-app.dir[data-x-facts="strip"] .ak-facts { gap: 6px 18px; }
+.ck-app.dir[data-x-facts="strip"] .ak-facts > div { display: inline-flex; align-items: center; gap: 6px; }
+.ck-app.dir[data-x-facts="tiles"] .ak-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.ck-app.dir[data-x-facts="tiles"] .ak-facts > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--band); }
+/* A late date */
+.ck-app.dir[data-x-late="text"] .ak-due.bad .ak-i { display: none; }
+.ck-app.dir[data-x-late="badge"] .ak-due.bad { color: var(--ink); font-weight: 400; }
+.ck-app.dir[data-x-late="badge"] .ak-due.bad::after { content: "Overdue"; padding: 1px 8px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); font-size: 12px; font-weight: 600; }
+.ck-app.dir[data-x-late="bar"] .ak-due.bad { box-shadow: inset 0 -3px 0 var(--bad); padding-bottom: 4px; }
+/* Nobody owns it */
+.ck-app.dir[data-x-noowner="text"] .ak-owner.none .ak-av { display: none; }
+.ck-app.dir[data-x-noowner="text"] .ak-owner.none .nm::after { content: " · Assign"; color: var(--cnvs-base-palette-blue-600, #0875e1); }
+.ck-app.dir[data-x-noowner="button"] .ak-owner.none { border: 1px solid var(--cnvs-sys-color-border-input-default, #a1aab3); border-radius: 999px; padding: 2px 12px 2px 4px; }
+.ck-app.dir[data-x-noowner="warn"] .ak-owner.none { color: var(--warn); background: var(--warn-soft); border-radius: 99px; padding: 2px 10px 2px 3px; }
+.ck-app.dir[data-x-noowner="warn"] .ak-av.none { outline-color: var(--warn); color: var(--warn); }
+/* Actions: one primary and a menu, or one Actions menu */
+.ck-app.dir[data-x-ractions="primary"] .ak-rh-top .btns > :not(:last-child), .ck-app.dir[data-x-ractions="menu"] .ak-rh-top .btns > :not(:first-child) { display: none; }
+.ck-app.dir[data-x-ractions="primary"] .ak-rh-top .btns::after { content: "⋯"; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); }
+.ck-app.dir[data-x-ractions="menu"] .ak-rh-top .btns > :first-child { font-size: 0; }
+.ck-app.dir[data-x-ractions="menu"] .ak-rh-top .btns > :first-child::before { content: "Actions ▾"; font-size: 13px; }
+/* Progress */
+.ck-app.dir[data-x-progress="bar"] .ak-donut { width: 60px; height: 6px; border-radius: 6px; -webkit-mask: none; mask: none; background: linear-gradient(90deg, var(--ok) calc(var(--p) * 1%), var(--track, #eceef1) 0); }
+.ck-app.dir[data-x-progress="ring"] .ak-donut { width: 26px; height: 26px; }
+.ck-app.dir[data-x-progress="steps"] .ak-donut { width: 60px; height: 8px; border-radius: 0; -webkit-mask: none; mask: none; background: repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 6px), linear-gradient(90deg, var(--ok) calc(var(--p) * 1%), var(--track, #eceef1) 0); }
+.ck-app.dir[data-x-progress="text"] .ak-donut { display: none; }
+/* A notice at the top */
+.ck-app.dir[data-x-banner="edge"] .ak-banner { background: #fff; border: 1px solid var(--line); border-inline-start: 4px solid var(--warn); border-radius: 4px; }
+.ck-app.dir[data-x-banner="edge"] .ak-banner.bad { border-inline-start-color: var(--bad); }
+.ck-app.dir[data-x-banner="edge"] .ak-banner.info { border-inline-start-color: var(--info); }
+.ck-app.dir[data-x-banner="edge"] .ak-banner.ok { border-inline-start-color: var(--ok); }
+.ck-app.dir[data-x-banner="outline"] .ak-banner { background: #fff; border: 1px solid var(--warn); border-radius: 6px; }
+.ck-app.dir[data-x-banner="outline"] .ak-banner.bad { border-color: var(--bad); }
+.ck-app.dir[data-x-banner="outline"] .ak-banner.info { border-color: var(--info); }
+.ck-app.dir[data-x-banner="outline"] .ak-banner.ok { border-color: var(--ok); }
+.ck-app.dir[data-x-banner="plain"] .ak-banner { background: none; border: 0; padding: 4px 0; }
+/* Chips */
+.ck-app.dir[data-x-chip="square"] .ak-chip { border-radius: 4px; height: 22px; font-weight: 600; font-size: 12px; }
+.ck-app.dir[data-x-chip="dot"] .ak-chip { background: none; border: 0; padding: 0; color: var(--ink); }
+.ck-app.dir[data-x-chip="dot"] .ak-chip::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--ink-4); }
+.ck-app.dir[data-x-chip="dot"] .ak-chip.bad::before { background: var(--bad); } .ck-app.dir[data-x-chip="dot"] .ak-chip.warn::before { background: var(--warn); }
+.ck-app.dir[data-x-chip="dot"] .ak-chip.ok::before { background: var(--ok); } .ck-app.dir[data-x-chip="dot"] .ak-chip.info::before { background: var(--info); }
+.ck-app.dir[data-x-chip="text"] .ak-chip { background: none; border: 0; padding: 0; height: auto; }
+/* An approval chain */
+.ck-app.dir[data-x-approval="line"] .ak-appr { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.ck-app.dir[data-x-approval="line"] .ak-appr-h, .ck-app.dir[data-x-approval="line"] .ak-appr > .ak-facts, .ck-app.dir[data-x-approval="line"] .ak-appr > .btns, .ck-app.dir[data-x-approval="line"] .ak-appr-n { grid-column: 1 / -1; }
+.ck-app.dir[data-x-approval="line"] .ak-appr-step { padding: 10px 0 0; border-top: 3px solid var(--line); }
+.ck-app.dir[data-x-approval="list"] .ak-appr { border: 0; padding: 0; gap: 6px; }
+.ck-app.dir[data-x-approval="list"] .ak-appr-step { padding: 0; grid-template-columns: 170px minmax(0, 1fr); align-items: center; }
+.ck-app.dir[data-x-approval="list"] .ak-appr-step .k { text-transform: none; letter-spacing: 0; font-weight: 500; }
+/* Comments */
+.ck-app.dir[data-x-comment="flat"] .ak-c { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ck-app.dir[data-x-comment="bubbles"] .ak-c-b { background: var(--band); border-radius: 4px 14px 14px 14px; padding: 10px 12px; }
+
+/* Board thumbnails */
+.bd-zr { display: grid; gap: 10px; zoom: .55; }
+.bd-zr-one { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; zoom: 1; }
+.bd-zr .zr-cards, .bd-zr .zr-six { gap: 8px; }
+.ck-app.dir .zr-rl, .ck-app.dir .zr-rl-g { display: block; } .ck-app.dir .zr-rl-r { min-height: 0; }
+.ck-app.dir .zr-card-n, .ck-app.dir .zr-rl-n { min-width: 130px; }
+.ck-app.dir .zr-card-m, .ck-app.dir .zr-rl-m { white-space: normal; text-align: end; max-width: 45%; }
+.bd-zr .zr-tb th:first-child, .bd-zr .zr-tb td:first-child { width: 70px !important; }
+.bd-zr .zr-tb th:last-child, .bd-zr .zr-tb td:last-child { width: 110px !important; }
+
 /* Patterns from Vanta and Drata on WS-X90's data (mod-zzzz-v8-dvd.js). */
 .vd-ring { --sz: 112px; display: inline-grid; place-items: center; width: var(--sz); height: var(--sz); border-radius: 50%; background: conic-gradient(var(--cnvs-base-palette-green-600) calc(var(--v) * 1%), var(--cnvs-base-palette-slate-100, #e8ecf0) 0); position: relative; flex: none; }
 .vd-ring::before { content: ""; position: absolute; inset: calc(var(--sz) * .11); border-radius: 50%; background: var(--cnvs-sys-color-surface-default); }
@@ -54302,6 +54519,16 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     { id: "emptyres", g: "Panels and components", t: "A filter that finds nothing", rec: "ck", scr: "empty", o: [["ck", "Illustration and Clear filters (Canvas Kit)"], ["plain", "One line (v1)"], ["drata", "Dashed box (Drata)"], ["rows", "Inside the table (V3)"]] },
     { id: "inputs", g: "Panels and components", t: "Text fields", rec: "ck", scr: "fields", o: [["ck", "Outlined (Canvas Kit)"], ["filled", "Filled (v2)"], ["underline", "Underlined (v1)"], ["drata", "Square (Drata)"], ["pill", "Pill (new)"]] },
     { id: "checks", g: "Panels and components", t: "Checkboxes and radios", rec: "ck", scr: "bulk", o: [["ck", "Rounded square (Canvas Kit)"], ["round", "Round (new)"], ["drata", "Black (Drata)"], ["v1", "Outlined accent (v1)"]] },
+    { id: "related", g: "Records and related lists", t: "How related records show", rec: "cards", scr: "zrissue", o: [["cards", "Cards, one per kind (Vanta)"], ["list", "One related list (Canvas Kit)"], ["table", "One table (Drata)"], ["chain", "The chain, left to right (new)"], ["tabs", "A Related tab (V3)"], ["inline", "Inline beside the facts (v1)"]] },
+    { id: "facts", g: "Records and related lists", t: "A record's key facts", rec: "cols", scr: "zrissue", o: [["cols", "Columns, label over value (Vanta)"], ["kv", "Label and value rows (Canvas Kit)"], ["strip", "One line with dots (Drata)"], ["tiles", "Boxed tiles (new)"]] },
+    { id: "late", g: "Records and related lists", t: "A date that has passed", rec: "text", scr: "zrissue", o: [["text", "Red date and days late (Vanta)"], ["badge", "Date and an Overdue badge (Canvas Kit)"], ["icon", "Clock icon, days late beside (Drata)"], ["bar", "Date over a full red bar (new)"]] },
+    { id: "noowner", g: "Records and related lists", t: "Nobody owns it", rec: "dashed", scr: "zrissue", o: [["dashed", "Dashed avatar to click (Vanta)"], ["text", "No owner and Assign (Canvas Kit)"], ["button", "An Assign owner button (Drata)"], ["warn", "A warning chip (new)"]] },
+    { id: "ractions", g: "Records and related lists", t: "A record's actions", rec: "buttons", scr: "zrissue", o: [["buttons", "Secondary buttons in a row (Vanta)"], ["primary", "One primary and a menu (Canvas Kit)"], ["menu", "One Actions menu (Drata)"], ["icons", "Icon buttons (new)"]] },
+    { id: "progress", g: "Records and related lists", t: "A plan's progress", rec: "bar", scr: "zrpoam", o: [["bar", "Thin bar and a count (Vanta)"], ["ring", "Ring with the fraction (V3)"], ["steps", "A dot a milestone (Drata)"], ["text", "Words only (v1)"]] },
+    { id: "banner", g: "Records and related lists", t: "A notice at the top", rec: "tint", scr: "zrall", o: [["tint", "Tinted, no border (Vanta)"], ["edge", "Coloured left edge (Canvas Kit)"], ["outline", "Outlined (Drata)"], ["plain", "Icon and words only (v1)"]] },
+    { id: "chip", g: "Records and related lists", t: "Chips and tags", rec: "pill", scr: "zrall", o: [["pill", "Pill with a tint (Vanta)"], ["square", "Square tag (Drata)"], ["dot", "Dot and words (Canvas Kit)"], ["text", "Words only (v1)"]] },
+    { id: "approval", g: "Records and related lists", t: "An approval chain", rec: "card", scr: "zrall", o: [["card", "Steps in a card (Vanta)"], ["line", "Steps across a line (new)"], ["list", "Compact list (Drata)"]] },
+    { id: "comment", g: "Records and related lists", t: "Comments", rec: "thread", scr: "zrall", o: [["thread", "Thread with avatars (Vanta)"], ["flat", "Divided rows (Canvas Kit)"], ["bubbles", "Bubbles (new)"]] },
   ];
   ROWS.forEach((r) => { r.snip = SNIP[r.id] || part(r.id); });
 
@@ -54491,7 +54718,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   ROUTE_NAV[ROUTE] = "before-after";
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   if (PA.BA2 && Array.isArray(PA.BA2.groups) && !PA.BA2.groups.some((x) => x.key === "board")) PA.BA2.groups.unshift({ key: "board", short: "Board", label: "Board", intro: "" });
-  PA.board = { count: () => ROWS.length, picks: () => mix() };
+  PA.board = { count: () => ROWS.length, picks: () => mix(), refresh: () => refreshLive() };
   // The typefaces some options draw in: loaded once, by the Board only.
   if (!document.getElementById("bd-fonts")) { const l = document.createElement("link"); l.id = "bd-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Manrope:wght@400;500;700&family=Source+Serif+4:wght@600&display=swap"; document.head.appendChild(l); }
   init();
@@ -55242,6 +55469,262 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   PA.dirba.addPart("emptyres", P(() => { const v = pk("emptyres", "ck"); return v === "plain" ? `<div class="zp-e zp-e-plain">No evidence matches. ${link("Clear filters")}</div>` : v === "drata" ? `<div class="zp-e zp-e-drata"><b>No results</b>${btn("Clear filters", "secondary", null, "sm")}</div>` : v === "rows" ? `<div class="ck-table-w"><div class="zp-e zp-e-rows">${ic("search")}<b>No evidence matches</b></div></div>` : `<div class="zp-e"><span class="zp-ill">${ic("search")}</span><b>No evidence matches</b>${btn("Clear filters", "secondary", null, "sm")}</div>`; }));
   PA.dirba.addPart("inputs", P(() => `<div class="bd-stack"><div class="zp-field"><label>Title</label><span class="ck-input zp-in-on">Maintenance laptops<i class="zp-caret"></i></span></div><span class="ck-select">High${ic("chev")}</span></div>`));
   PA.dirba.addPart("checks", P(() => `<div class="zp-checks">${`<span>${cb(true)}Satisfied</span><span>${cb("part")}Some</span><span>${cb(false)}Not assessed</span>`}<span><span class="zp-radio on"></span>Whole control</span></div>`));
+})();
+
+// ——— module mod-zzzz-v8-drel.js ———
+// About › Before & after › Board: a record's parts as Vanta draws them, with the other ways beside them. How related records
+// show in a preview (cards, a related list, a table, a chain, a tab, inline), the key facts, a late date, a record nobody owns,
+// the record's actions and a plan's progress. Each follows the Board's picks (data-x-<row> on the frame; looks in
+// mod-zzzz-v8-drel.css) and is added to PA.dirba's screens under "Records and related lists". The operational issue, POA&M item
+// and risk are WS-X90's recorded REQ-100 chain, read from PA.riskLookup. Mockups only: nothing in the prototype changes.
+(function () {
+  const PA = window.PA; if (!PA || !PA.dirba || !PA.dirba._ || !PA.ckkit) return;
+  const X = PA.dirba._;
+  const K = PA.ckkit;
+  const { esc } = PA.h;
+  const { ic, btn, iconBtn, status, avatar, tabs, crumbs, card, table, pager, code, muted } = K;
+  const { pk, frame, ph, bar, link, withPanel, force } = X;
+
+  // ——— The recorded chain ———
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const iso = (s) => (s instanceof Date ? s.toISOString() : String(s)).slice(0, 10);
+  const dd = (s) => { if (!s) return ""; const d = new Date(iso(s) + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+  const dy = (s) => `${dd(s)}, ${iso(s).slice(0, 4)}`;
+  const SEV = { critical: "Critical", high: "High", moderate: "Moderate", low: "Low" };
+  const MS = { in_progress: "In progress", planned: "Planned", completed: "Completed" };
+  const DET = { other_than_satisfied: "Other than satisfied", satisfied: "Satisfied", partially_satisfied: "Partially satisfied" };
+  function chain() {
+    const L = PA.riskLookup; if (!L) return null;
+    const A = L.all();
+    const i = A.ISS.find((x) => x.title === "Unmet requirement REQ-100"); if (!i) return null;
+    const p = A.POAM.find((x) => x.title === i.poam) || null;
+    const r = A.RISKS.find((x) => x.title === "Risk arising from REQ-100") || null;
+    return { i, p, r, A };
+  }
+
+  // ——— Small parts ———
+  const CLOCK = '<svg class="ck-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const sevS = (s) => status(SEV[s] || s);
+  const icn = (k) => `<span class="zr-gl zr-gl-${k}" aria-hidden="true"></span>`;
+  // A late date, as the pick draws it.
+  function late(dateS, left) {
+    const v = pk("late", "text"), d = dd(dateS), n = Math.abs(left);
+    if (left >= 0) return esc(d);
+    if (v === "badge") return `<span class="zr-late-b">${esc(d)} ${status("Overdue")}</span>`;
+    if (v === "icon") return `<span class="zr-late-i">${CLOCK}${esc(d)}<span class="ck-muted">${n} days late</span></span>`;
+    if (v === "bar") return `<span class="zr-late-bar"><span>${esc(d)} · ${n}d late</span><i><b style="width:100%"></b></i></span>`;
+    return `<span class="zr-late-t">${esc(d)} · ${n}d late</span>`;
+  }
+  // Nobody owns it, as the pick draws it.
+  function noOwner(of) {
+    const v = pk("noowner", "dashed");
+    if (v === "text") return `<span class="zr-no">${muted("No owner")} ${link("Assign")}</span>`;
+    if (v === "button") return btn("Assign owner", "secondary", "user", "sm");
+    if (v === "warn") return `<span class="zr-warn">${ic("alert")}No owner</span>`;
+    return `<span class="zr-dash" title="Assign an owner to ${esc(of)}" aria-label="Assign an owner to ${esc(of)}">${ic("user")}</span>`;
+  }
+  const ownerOf = (name, of) => (name ? avatar(name) : noOwner(of));
+  // A plan's progress, as the pick draws it.
+  function progress(done, total, after) {
+    const v = pk("progress", "bar"), pc = total ? Math.round((100 * done) / total) : 0, tail = after ? ` · ${esc(after)}` : "";
+    if (v === "ring") return `<span class="zr-prog zr-prog-ring"><span class="zr-ring" style="--v:${pc}"><b>${done}/${total}</b></span><span class="ck-muted">milestones reached${tail}</span></span>`;
+    if (v === "steps") return `<span class="zr-prog zr-prog-steps">${Array.from({ length: total }, (_, k) => `<i class="${k < done ? "on" : ""}"></i>`).join("")}<span class="ck-muted">${done} of ${total} milestones${tail}</span></span>`;
+    if (v === "text") return `<span class="zr-prog"><span class="ck-muted">${done} of ${total} milestones reached${tail}</span></span>`;
+    return `<span class="zr-prog zr-prog-bar"><i><b style="width:${pc}%"></b></i><span class="ck-muted">${done} of ${total} milestones${tail}</span></span>`;
+  }
+  // A record's actions, as the pick draws them. xs: [label, icon]; the last one is the main action.
+  function actions(xs) {
+    const v = pk("ractions", "buttons"), main = xs[xs.length - 1], rest = xs.slice(0, -1);
+    if (v === "primary") return `<div class="zr-acts">${btn(main[0], "primary", null, "sm")}${iconBtn("more", "More actions")}</div>`;
+    if (v === "icons") return `<div class="zr-acts zr-acts-i">${xs.map(([t, i]) => iconBtn(i, t)).join("")}</div>`;
+    if (v === "menu") return `<div class="zr-acts">${btn("Actions", "secondary", null, "sm").replace("</button>", `${ic("chev")}</button>`)}</div>`;
+    return `<div class="zr-acts">${[...rest, main].map(([t]) => btn(t, "secondary", null, "sm")).join("")}</div>`;
+  }
+  // Key facts, as the pick draws them. rows: [label, value]
+  function facts(rows) {
+    const v = pk("facts", "cols");
+    if (v === "kv") return `<dl class="zr-kv">${rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${x}</dd></div>`).join("")}</dl>`;
+    if (v === "strip") return `<div class="zr-strip">${rows.map(([k, x]) => `<span><span class="ck-muted">${esc(k)}</span> ${x}</span>`).join('<i aria-hidden="true">·</i>')}</div>`;
+    if (v === "tiles") return `<div class="zr-tiles">${rows.map(([k, x]) => `<div><span class="ck-muted">${esc(k)}</span><b>${x}</b></div>`).join("")}</div>`;
+    return `<dl class="zr-cols">${rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${x}</dd></div>`).join("")}</dl>`;
+  }
+
+  // ——— Related records ———
+  // groups: [{ t, kind, items: [{ lead, name, sub, meta, state }] }]
+  const nm = (x) => (x.link ? link(x.name) : `<span>${x.name}</span>`);
+  function related(groups, opts) {
+    const v = pk("related", "cards"), o = opts || {};
+    const n = groups.reduce((a, g) => a + g.items.length, 0);
+    if (v === "list") return `<section class="zr-rl"><h3>Related <span class="zr-ct">${n}</span></h3>${groups.map((g) => `<div class="zr-rl-g">${esc(g.t)}</div>${g.items.length ? g.items.map((x) => `<div class="zr-rl-r">${x.lead || ""}<span class="zr-rl-n">${nm(x)}${x.sub ? `<span class="zr-rl-s">${x.sub}</span>` : ""}</span><span class="zr-rl-m">${x.meta || ""}</span>${ic("right")}</div>`).join("") : `<div class="zr-rl-r zr-rl-e">${muted(g.empty || "None")}</div>`}`).join("")}</section>`;
+    if (v === "table") return `<section class="zr-tb"><h3>Related <span class="zr-ct">${n}</span></h3>${table([{ t: "Kind", w: "120px" }, { t: "Record" }, { t: "State", w: "160px" }], groups.flatMap((g) => g.items.map((x) => [esc(g.kind), `${nm(x)}${x.sub ? `<div class="zr-sub">${x.sub}</div>` : ""}`, x.state || x.meta || ""])))}</section>`;
+    if (v === "chain") {
+      const node = (k, x, here) => `<div class="zr-node${here ? " here" : ""}"><span class="zr-node-k">${esc(k)}</span><b>${here ? esc(x.name) : nm(x)}</b><span>${x.state || x.meta || ""}</span></div>`;
+      const nodes = [];
+      groups.forEach((g, gi) => { if (gi === (o.self == null ? 1 : o.self)) nodes.push(node(o.selfKind || "This record", { name: o.selfName || "" , state: o.selfState || "" }, true)); g.items.forEach((x) => nodes.push(node(g.kind, x))); });
+      if ((o.self == null ? 1 : o.self) >= groups.length) nodes.push(node(o.selfKind || "This record", { name: o.selfName || "", state: o.selfState || "" }, true));
+      return `<section class="zr-chain"><h3>Chain</h3><div class="zr-chain-r">${nodes.join(`<span class="zr-arr" aria-hidden="true">${ic("right")}</span>`)}</div></section>`;
+    }
+    if (v === "tabs") return `<section class="zr-tabs">${tabs([["Overview"], ["Related", n], ["Activity"]], "Related")}${groups.map((g) => `<div class="zr-tabs-g"><span class="zr-tabs-h">${esc(g.t)} <span class="zr-ct">${g.items.length}</span></span>${g.items.length ? g.items.map((x) => `<div class="zr-tabs-r">${x.lead || ""}<span>${nm(x)}${x.sub ? `<span class="zr-sub">${x.sub}</span>` : ""}</span><span class="ck-sp"></span>${x.meta || ""}</div>`).join("") : muted(g.empty || "None")}</div>`).join("")}</section>`;
+    if (v === "inline") return `<dl class="zr-inl">${groups.map((g) => `<div><dt>${esc(g.t)}</dt><dd>${g.items.length ? g.items.map((x) => `<span class="zr-inl-x">${x.lead || ""}${nm(x)}${x.meta ? ` <span class="ck-muted">${x.meta}</span>` : ""}</span>`).join("") : muted(g.empty || "None")}</dd></div>`).join("")}</dl>`;
+    // cards (Vanta)
+    return `<div class="zr-cards">${groups.map((g) => `<section class="zr-card"><h3>${esc(g.t)} <span class="zr-ct">${g.items.length}</span>${g.act ? `<span class="ck-sp"></span>${g.act}` : ""}</h3>${g.items.length ? g.items.map((x) => `<div class="zr-card-r">${x.lead || ""}<span class="zr-card-n">${nm(x)}${x.sub ? `<span class="zr-sub">${x.sub}</span>` : ""}</span>${x.meta ? `<span class="zr-card-m">${x.meta}</span>` : ""}</div>`).join("") : muted(g.empty || "None")}</section>`).join("")}</div>`;
+  }
+
+  // The REQ-100 chain's groups, seen from one of its records.
+  const gFindingC = (i) => ({ t: "Assessment findings", kind: "Finding", items: i.from.map(([c, d]) => ({ lead: icn(d === "satisfied" ? "ok" : "bad"), name: `<span class="ck-code">${esc(c)}</span> ${esc(DET[d] || d)}`, state: status(DET[d] || d) })) });
+  const gPoam = (p) => ({ t: "POA&M item", kind: "POA&M item", empty: "No POA&M item yet", items: p ? [{ name: p.title, link: true, sub: progress(p.reached, p.ms.length, p.planned ? `planned ${dd(p.planned)}` : ""), state: status(MS[p.status] || p.status) }] : [] });
+  const gRisk = (r) => ({ t: "Risk", kind: "Risk", items: r ? [{ lead: sevS(r.sev), name: r.title, link: true, meta: "Acceptance not requested", state: muted("Acceptance not requested") }] : [] });
+  const gIssue = (i) => ({ t: "Operational issue", kind: "Issue", items: [{ lead: sevS(i.sev), name: i.title, link: true, meta: late(i.due, i.left), state: late(i.due, i.left) }] });
+
+  // ——— The issue's preview ———
+  function issueBody(c) {
+    const { i, p, r } = c;
+    return `<div class="zr-rec">
+      <h2 class="zr-h">${esc(i.title)}</h2>
+      ${actions([["Deactivate…", "x"], [p ? "Open POA&M item" : "Create POA&M item", "right"]])}
+      ${facts([["Severity", sevS(i.sev)], ["Opened", esc(dy(i.opened))], ["Remediate by", late(i.due, i.left)], ["Owner", ownerOf(i.owner, i.title)]])}
+      ${related([gFindingC(i), gPoam(p), gRisk(r)], { self: 1, selfKind: "Issue", selfName: i.title, selfState: late(i.due, i.left) })}
+    </div>`;
+  }
+  const navP = (label) => `<div class="zr-pn"><span>${esc(label)}</span><span class="ck-sp"></span>${iconBtn("up", "Previous")}${iconBtn("down", "Next")}${iconBtn("ext", "Open the full record")}${iconBtn("x", "Close")}</div>`;
+  const panel = (label, body) => `<aside class="ck-spanel dir-panel zr-panel" aria-label="${esc(label)}"><div class="ck-spanel-h">${navP(label)}</div><div class="ck-spanel-b">${body}</div></aside>`;
+
+  function issueRows(c, on) {
+    const list = c.A.ISS.slice().sort((a, b) => a.left - b.left).slice(0, 9);
+    if (!list.includes(c.i)) list.splice(2, 0, c.i);
+    return table([{ t: "Operational issue" }, { t: "Severity", w: "130px" }, { t: "Remediate by", w: "170px" }], list.slice(0, 9).map((x) => [link(x.title), sevS(x.sev), late(x.due, x.left)]), { foot: pager(1, 25, c.A.ISS.length) }).replace(/<tr>(?=(?:(?!<\/tr>).)*Unmet requirement REQ-100)/s, on ? '<tr class="zr-on">' : "<tr>");
+  }
+  function issuePreview() {
+    const c = chain(); if (!c) return frame("Findings", ph("Findings"));
+    const main = `${ph("Findings")}${tabs([["By issue", c.A.ISS.length], ["Assessment findings"], ["Deactivated"]], "By issue")}${bar("Find operational issues", [["Open", c.A.ISS.length]], "Open", ["Severity"], "")}${issueRows(c, true)}`;
+    return withPanel(frame("Findings", main), panel("Operational issue preview", issueBody(c)));
+  }
+
+  // ——— Related records, six ways, side by side ———
+  const SIX = [["cards", "Cards per kind (Vanta)"], ["list", "One related list (Canvas Kit)"], ["table", "One table (Drata)"], ["chain", "The chain, left to right (new)"], ["tabs", "A Related tab (V3)"], ["inline", "Inline in the facts (v1)"]];
+  function relSix() {
+    const c = chain(); if (!c) return frame("Findings", ph("Related records"));
+    const on = pk("related", "cards");
+    const cell = ([k, t]) => `<div class="zr-six-c${k === on ? " on" : ""}"><div class="zr-six-h"><b>${esc(t)}</b>${k === on ? `<span class="zr-six-p">Your pick</span>` : ""}</div>${force("related", k, () => related([gFindingC(c.i), gPoam(c.p), gRisk(c.r)], { self: 1, selfKind: "Issue", selfName: c.i.title, selfState: late(c.i.due, c.i.left) }))}</div>`;
+    return frame("Findings", `${crumbs(["Findings", "By issue"])}${ph(c.i.title)}<p class="zr-lede">What this operational issue connects to, drawn six ways. The records are the same in every one.</p><div class="zr-six">${SIX.map(cell).join("")}</div>`);
+  }
+
+  // ——— The POA&M item as a record ———
+  function poamRecord() {
+    const c = chain(); if (!c || !c.p) return frame("Findings", ph("POA&M item"));
+    const { i, p, r } = c;
+    const ms = table([{ t: "#", w: "48px" }, { t: "Milestone" }, { t: "Status", w: "150px" }, { t: "Planned", w: "120px" }, { t: "Owner", w: "150px" }], p.ms.map((m) => [esc(m.seq), esc(m.title), status(MS[m.status] || m.status), m.planned ? esc(dd(m.planned)) : muted("Not set"), ownerOf(m.owner, m.title)]));
+    const main = `${crumbs(["POA&M", p.title])}
+      <div class="zr-ph"><h1>${esc(p.title)}</h1>${actions([["Add milestone", "plus"], ["Mark milestone done", "check"]])}</div>
+      ${facts([["Status", status(MS[p.status] || p.status)], ["Planned", esc(dd(p.planned))], ["Remediate by", late(p.deadline, i.left)], ["Owner", ownerOf(p.owner, p.title)]])}
+      <div class="zr-two">
+        <div class="ck-stack">
+          ${card("Plan", `<p class="zr-p">${esc(p.plan)}</p>`)}
+          ${card("Milestones", `<div class="zr-prog-h">${progress(p.reached, p.ms.length, `planned ${dd(p.planned)}`)}</div>${ms}`)}
+        </div>
+        <div class="zr-side">${related([gIssue(i), gFindingC(i), gRisk(r)], { self: 2, selfKind: "POA&M item", selfName: p.title, selfState: status(MS[p.status]) })}</div>
+      </div>`;
+    return frame("Findings", main);
+  }
+
+  // ——— The risk as a record ———
+  function riskRecord() {
+    const c = chain(); if (!c || !c.r) return frame("Risks", ph("Risk"));
+    const { i, p, r } = c;
+    const lv = (s) => `<span class="zr-lv zr-lv-${esc(s)}"><i></i><i></i><i></i>${esc(SEV[s] || s)}</span>`;
+    const main = `${crumbs(["Risks", r.title])}
+      <div class="zr-ph"><h1>${esc(r.title)}</h1>${actions([["Request acceptance", "check"], ["Edit risk", "edit"]])}</div>
+      ${facts([["Severity", sevS(r.sev)], ["Likelihood", lv(r.lik)], ["Impact", lv(r.imp)], ["Due", esc(dd(r.due))], ["Owner", ownerOf(r.owner, r.title)]])}
+      <div class="zr-two">
+        <div class="ck-stack">
+          ${card("Threat", `<p class="zr-p">${esc(r.threat)}</p>`)}
+          ${card("Acceptance", `<div class="zr-acc"><span class="zr-acc-s">Step 1 · ISSO · Priya Raghavan</span><span class="zr-acc-s">Step 2 · ISSM · Joel Barrantes</span><span class="zr-acc-s">Step 3 · Authorizing official · R. Calloway</span></div><p class="ck-muted">Not requested yet. Request acceptance sends it to step 1.</p>`)}
+        </div>
+        <div class="zr-side">${related([gFindingC(i), gIssue(i), gPoam(p)], { self: 3, selfKind: "Risk", selfName: r.title, selfState: sevS(r.sev) })}</div>
+      </div>`;
+    return frame("Risks", main);
+  }
+
+  // ——— The issue as a full record, related down the side ———
+  function issueRecord() {
+    const c = chain(); if (!c) return frame("Findings", ph("Operational issue"));
+    const { i, p, r } = c;
+    const main = `${crumbs(["Findings", "By issue", i.title])}
+      <div class="zr-ph"><h1>${esc(i.title)}</h1>${actions([["Deactivate…", "x"], [p ? "Open POA&M item" : "Create POA&M item", "right"]])}</div>
+      ${facts([["Severity", sevS(i.sev)], ["Opened", esc(dy(i.opened))], ["Remediate by", late(i.due, i.left)], ["Owner", ownerOf(i.owner, i.title)]])}
+      ${tabs([["Overview"], ["Activity"]], "Overview")}
+      <div class="zr-two">
+        <div class="ck-stack">
+          ${card("Remediation window", `<div class="zr-win"><div><span class="ck-muted">Opened</span><b>${esc(dd(i.opened))}</b></div><i class="zr-win-bar"><b></b></i><div><span class="ck-muted">Remediate by</span><b>${late(i.due, i.left)}</b></div></div><p class="ck-muted">High severity: 30 days from the day it opened.</p>`)}
+          ${p ? card("POA&M milestones", table([{ t: "Milestone" }, { t: "Status", w: "150px" }], p.ms.map((m) => [esc(m.title), status(MS[m.status] || m.status)]))) : ""}
+        </div>
+        <div class="zr-side">${related([gFindingC(i), gPoam(p), gRisk(r)], { self: 1, selfKind: "Issue", selfName: i.title, selfState: late(i.due, i.left) })}</div>
+      </div>`;
+    return frame("Findings", main);
+  }
+
+
+  // ——— Every preview and every dialog the prototype draws, in the Board's frame ———
+  // The prototype's own panels (PA.P) and dialogs (PA.M), so every record kind and every fact is the prototype's; the
+  // Board's picks restyle their parts (mod-zzzz-v8-drel.css maps the after kit's ak- classes onto the rows).
+  const AREA = [["a-docs", "Documents"], ["a-people", "People"], ["a-risk", "Findings and risks"], ["a-tests", "Monitoring"], ["a-work", "My work"], ["cmp", "Compliance"], ["plat", "Platform"], ["pn", "Program"], ["risk", "Risk and POA&M"], ["sys", "Systems"], ["v7a", "Analysis"], ["v7o", "Organization"], ["v7p", "Program setup"], ["v8b", "Boundary"], ["v8d", "Data calls"], ["v8g", "Guidance"], ["v8w", "Workspace"], ["v2", "Hosting"], ["v2k", "Workflows"], ["v2c", "Assets"], ["v2f", "Findings"], ["v2g", "Gates"], ["v3", "Program setup"], ["ak", "Approvals"], ["se", "Evidence"], ["sh", "SSP history"], ["sctm", "SCTM"], ["ba", "Before and after"]];
+  const areaOf = (k) => { const a = AREA.filter(([p]) => k === p || k.startsWith(p + "-") || (p.length <= 3 && k.startsWith(p))).sort((x, y) => y[0].length - x[0].length)[0]; return a ? a[1] : "Other"; };
+  const SKIP = new Set(["control", "evidence", "issue", "risk", "component", "drk-demo-ctl", "ba-zoom", "v3b-zoom"]);
+  let pvList = null, dlList = null, pvAt = 0, dlAt = 0;
+  function lists() {
+    if (pvList) return;
+    pvList = []; dlList = [];
+    Object.keys(PA.P || {}).forEach((k) => { if (SKIP.has(k)) return; try { const x = PA.P[k](undefined); if (x && x.body && x.body.length > 200) pvList.push([k, x.label || k]); } catch (e) { /* needs a record */ } });
+    Object.keys(PA.M || {}).forEach((k) => { if (SKIP.has(k)) return; try { const x = PA.M[k](undefined); if (x && (x.body || "").length > 100) dlList.push([k, x.title || k]); } catch (e) { /* needs a record */ } });
+    const by = (a, b) => areaOf(a[0]).localeCompare(areaOf(b[0])) || a[1].localeCompare(b[1]);
+    pvList.sort(by); dlList.sort(by);
+    pvAt = Math.max(0, pvList.findIndex((x) => x[0] === "a-risk-issue")); dlAt = Math.max(0, dlList.findIndex((x) => x[0] === "a-risk-owner"));
+  }
+  const stepper = (kind, list, at) => `<div class="zr-step" data-zr-kind="${kind}">
+      <button type="button" class="ck-btn ck-btn-secondary ck-btn-sm" data-zr-go="${kind}:-1" aria-label="Previous">${ic("left")}</button>
+      <label class="zr-sel"><span class="ck-muted">${kind === "pv" ? "Preview" : "Dialog"}</span><select data-zr-pick="${kind}" aria-label="${kind === "pv" ? "Preview" : "Dialog"}">${AREA.map(([, a]) => a).filter((a, i, all) => all.indexOf(a) === i).concat(["Other"]).map((a) => { const xs = list.map((x, i) => [x, i]).filter(([x]) => areaOf(x[0]) === a); return xs.length ? `<optgroup label="${esc(a)}">${xs.map(([x, i]) => `<option value="${i}"${i === at ? " selected" : ""}>${esc(x[1])} · ${esc(x[0])}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></label>
+      <button type="button" class="ck-btn ck-btn-secondary ck-btn-sm" data-zr-go="${kind}:1" aria-label="Next">${ic("right")}</button>
+      <span class="ck-muted num">${at + 1} of ${list.length}</span></div>`;
+  const ghost = (n) => `<div class="zr-ghost">${Array.from({ length: n }, (_, k) => `<div class="zr-ghost-r${k === 2 ? " on" : ""}"><i></i><i></i><i></i></div>`).join("")}</div>`;
+  function everyPreview() {
+    lists(); if (!pvList.length) return frame("Programs", ph("Every preview"));
+    pvAt = Math.max(0, Math.min(pvAt, pvList.length - 1));
+    const [k, label] = pvList[pvAt];
+    let body = ""; try { body = PA.P[k](undefined).body; } catch (e) { body = muted("This preview needs a record to open."); }
+    const main = `${ph(areaOf(k))}${stepper("pv", pvList, pvAt)}${ghost(9)}`;
+    return withPanel(frame("Programs", main), `<aside class="ck-spanel dir-panel zr-panel zr-panel-ak" aria-label="${esc(label)}"><div class="ck-spanel-h">${navP(label)}</div><div class="ck-spanel-b zr-akb">${body}</div></aside>`);
+  }
+  function everyDialog() {
+    lists(); if (!dlList.length) return frame("Programs", ph("Every dialog"));
+    dlAt = Math.max(0, Math.min(dlAt, dlList.length - 1));
+    const [k, title] = dlList[dlAt];
+    let x = {}; try { x = PA.M[k](undefined) || {}; } catch (e) { x = { body: muted("This dialog needs a record to open.") }; }
+    const v = pk("dialog", "ck");
+    const box = `<div class="zp-dlg zp-dlg-m zr-dlg-ak" role="dialog" aria-label="${esc(title)}"><div class="zp-dh"><div><h2>${esc(title)}</h2></div><span class="ck-ibtn" title="Close" aria-label="Close">${ic("x")}</span></div><div class="zp-db zr-akb">${x.body || ""}</div>${x.footer ? `<div class="zp-df zr-akf">${x.footer}</div>` : ""}</div>`;
+    const html = frame("Programs", `${ph(areaOf(k))}${stepper("dl", dlList, dlAt)}${ghost(9)}`);
+    return html.replace(/<\/div>\s*$/, `<div class="zp-scrim zp-scrim-${v}">${box}</div></div>`);
+  }
+  const step = (kind, d, abs) => { lists(); const list = kind === "pv" ? pvList : dlList; const n = list.length; if (!n) return; const now = kind === "pv" ? pvAt : dlAt; const to = abs != null ? abs : (now + d + n) % n; if (kind === "pv") pvAt = to; else dlAt = to; if (PA.board && PA.board.refresh) PA.board.refresh(); const f = document.querySelector(abs != null ? `[data-zr-pick="${kind}"]` : `[data-zr-go="${kind}:${d}"]`); if (f) f.focus({ preventScroll: true }); };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-zr-go]"); if (!b) return; e.preventDefault(); const [kind, d] = b.dataset.zrGo.split(":"); step(kind, +d); });
+  document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-zr-pick]"); if (!s) return; step(s.dataset.zrPick, 0, +s.value); });
+
+  // ——— Register them ———
+  const G = "Records and related lists";
+  [["zrissue", "Operational issue preview (Vanta)", issuePreview], ["zrsix", "Related records, six ways", relSix], ["zrrec", "Operational issue record", issueRecord],
+    ["zrpoam", "POA&M item record", poamRecord], ["zrrisk", "Risk record", riskRecord], ["zrall", "Every preview in the prototype", everyPreview], ["zrdlg", "Every dialog in the prototype", everyDialog]].forEach(([id, t, f]) => PA.dirba.add(id, t, f, G));
+
+  // ——— Thumbnails for the Board's rows ———
+  const P = (f) => () => { try { return f(); } catch (e) { return ""; } };
+  PA.dirba.addPart("related", P(() => { const c = chain(); return c ? `<div class="bd-zr">${related([gFindingC(c.i), gPoam(c.p), gRisk(c.r)], { self: 1, selfKind: "Issue", selfName: c.i.title, selfState: late(c.i.due, c.i.left) })}</div>` : ""; }));
+  PA.dirba.addPart("facts", P(() => { const c = chain(); return c ? `<div class="bd-zr">${facts([["Severity", sevS(c.i.sev)], ["Opened", esc(dy(c.i.opened))], ["Remediate by", late(c.i.due, c.i.left)], ["Owner", ownerOf("", c.i.title)]])}</div>` : ""; }));
+  PA.dirba.addPart("late", P(() => { const c = chain(); return c ? `<div class="bd-zr bd-zr-one"><span class="ck-muted">Remediate by</span>${late(c.i.due, c.i.left)}</div>` : ""; }));
+  PA.dirba.addPart("noowner", P(() => `<div class="bd-zr bd-zr-one"><span class="ck-muted">Owner</span>${noOwner("Unmet requirement REQ-100")}</div>`));
+  PA.dirba.addPart("ractions", P(() => `<div class="bd-zr">${actions([["Deactivate…", "x"], ["Open POA&M item", "right"]])}</div>`));
+  PA.dirba.addPart("progress", P(() => { const c = chain(); return c && c.p ? `<div class="bd-zr">${link(c.p.title)}${progress(c.p.reached, c.p.ms.length, `planned ${dd(c.p.planned)}`)}</div>` : ""; }));
+  PA.dirba.addPart("banner", P(() => `<div class="bd-zr"><div class="ak-banner warn">${CLOCK}<span class="x">Remediate by Sep 6 has passed.</span></div></div>`));
+  PA.dirba.addPart("chip", P(() => `<div class="bd-zr bd-zr-one"><span class="ak-chip bad">Overdue</span><span class="ak-chip ok">Accepted</span><span class="ak-chip">Planned</span></div>`));
+  PA.dirba.addPart("approval", P(() => `<div class="bd-zr">${PA.AK ? PA.AK.approval({ title: "Risk acceptance", sub: "Not requested yet", steps: [{ label: "Step 1 · ISSO", approvers: [{ who: "Priya Raghavan", state: "waiting" }] }, { label: "Step 2 · ISSM", approvers: [{ who: "Joel Barrantes", state: "waiting" }] }, { label: "Step 3 · Authorizing official", approvers: [{ who: "R. Calloway", state: "waiting" }] }] }) : ""}</div>`));
+  PA.dirba.addPart("comment", P(() => `<div class="bd-zr">${PA.AK ? PA.AK.comments({ items: [{ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 17", text: "Is AC-17(4) going to be published before PDR? It is one of the gate's controls." }], composer: false }) : ""}</div>`));
 })();
 
 // ——— module mod-zzzz-v8-dvd.js ———

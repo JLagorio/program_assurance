@@ -93,6 +93,16 @@
     { id: "emptyres", g: "Panels and components", t: "A filter that finds nothing", rec: "ck", scr: "empty", o: [["ck", "Illustration and Clear filters (Canvas Kit)"], ["plain", "One line (v1)"], ["drata", "Dashed box (Drata)"], ["rows", "Inside the table (V3)"]] },
     { id: "inputs", g: "Panels and components", t: "Text fields", rec: "ck", scr: "fields", o: [["ck", "Outlined (Canvas Kit)"], ["filled", "Filled (v2)"], ["underline", "Underlined (v1)"], ["drata", "Square (Drata)"], ["pill", "Pill (new)"]] },
     { id: "checks", g: "Panels and components", t: "Checkboxes and radios", rec: "ck", scr: "bulk", o: [["ck", "Rounded square (Canvas Kit)"], ["round", "Round (new)"], ["drata", "Black (Drata)"], ["v1", "Outlined accent (v1)"]] },
+    { id: "related", g: "Records and related lists", t: "How related records show", rec: "cards", scr: "zrissue", o: [["cards", "Cards, one per kind (Vanta)"], ["list", "One related list (Canvas Kit)"], ["table", "One table (Drata)"], ["chain", "The chain, left to right (new)"], ["tabs", "A Related tab (V3)"], ["inline", "Inline beside the facts (v1)"]] },
+    { id: "facts", g: "Records and related lists", t: "A record's key facts", rec: "cols", scr: "zrissue", o: [["cols", "Columns, label over value (Vanta)"], ["kv", "Label and value rows (Canvas Kit)"], ["strip", "One line with dots (Drata)"], ["tiles", "Boxed tiles (new)"]] },
+    { id: "late", g: "Records and related lists", t: "A date that has passed", rec: "text", scr: "zrissue", o: [["text", "Red date and days late (Vanta)"], ["badge", "Date and an Overdue badge (Canvas Kit)"], ["icon", "Clock icon, days late beside (Drata)"], ["bar", "Date over a full red bar (new)"]] },
+    { id: "noowner", g: "Records and related lists", t: "Nobody owns it", rec: "dashed", scr: "zrissue", o: [["dashed", "Dashed avatar to click (Vanta)"], ["text", "No owner and Assign (Canvas Kit)"], ["button", "An Assign owner button (Drata)"], ["warn", "A warning chip (new)"]] },
+    { id: "ractions", g: "Records and related lists", t: "A record's actions", rec: "buttons", scr: "zrissue", o: [["buttons", "Secondary buttons in a row (Vanta)"], ["primary", "One primary and a menu (Canvas Kit)"], ["menu", "One Actions menu (Drata)"], ["icons", "Icon buttons (new)"]] },
+    { id: "progress", g: "Records and related lists", t: "A plan's progress", rec: "bar", scr: "zrpoam", o: [["bar", "Thin bar and a count (Vanta)"], ["ring", "Ring with the fraction (V3)"], ["steps", "A dot a milestone (Drata)"], ["text", "Words only (v1)"]] },
+    { id: "banner", g: "Records and related lists", t: "A notice at the top", rec: "tint", scr: "zrall", o: [["tint", "Tinted, no border (Vanta)"], ["edge", "Coloured left edge (Canvas Kit)"], ["outline", "Outlined (Drata)"], ["plain", "Icon and words only (v1)"]] },
+    { id: "chip", g: "Records and related lists", t: "Chips and tags", rec: "pill", scr: "zrall", o: [["pill", "Pill with a tint (Vanta)"], ["square", "Square tag (Drata)"], ["dot", "Dot and words (Canvas Kit)"], ["text", "Words only (v1)"]] },
+    { id: "approval", g: "Records and related lists", t: "An approval chain", rec: "card", scr: "zrall", o: [["card", "Steps in a card (Vanta)"], ["line", "Steps across a line (new)"], ["list", "Compact list (Drata)"]] },
+    { id: "comment", g: "Records and related lists", t: "Comments", rec: "thread", scr: "zrall", o: [["thread", "Thread with avatars (Vanta)"], ["flat", "Divided rows (Canvas Kit)"], ["bubbles", "Bubbles (new)"]] },
   ];
   ROWS.forEach((r) => { r.snip = SNIP[r.id] || part(r.id); });
 
@@ -282,7 +292,7 @@
   ROUTE_NAV[ROUTE] = "before-after";
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   if (PA.BA2 && Array.isArray(PA.BA2.groups) && !PA.BA2.groups.some((x) => x.key === "board")) PA.BA2.groups.unshift({ key: "board", short: "Board", label: "Board", intro: "" });
-  PA.board = { count: () => ROWS.length, picks: () => mix() };
+  PA.board = { count: () => ROWS.length, picks: () => mix(), refresh: () => refreshLive() };
   // The typefaces some options draw in: loaded once, by the Board only.
   if (!document.getElementById("bd-fonts")) { const l = document.createElement("link"); l.id = "bd-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Manrope:wght@400;500;700&family=Source+Serif+4:wght@600&display=swap"; document.head.appendChild(l); }
   init();
