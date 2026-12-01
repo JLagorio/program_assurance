@@ -57468,7 +57468,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ——— Risks ———
   function risks() {
-    const R = PA.riskLookup.all().RISKS, n = R.length, d = Z.D();
+    // a reassessment made in the working register (V3's rassess) stands over the recorded likelihood, impact and severity
+    const E3 = PA.v3e, ra = E3 && E3.get ? E3.get("rassess", {}) || {} : {}, SO = E3 && E3.u && E3.u.SEVOF;
+    const R = PA.riskLookup.all().RISKS.map((r) => { const o = ra[r.id]; if (!o || !(o.lik || o.imp)) return r; const lik = o.lik || r.lik, imp = o.imp || r.imp; return Object.assign({}, r, { lik, imp, sev: SO ? SO(lik, imp) : r.sev }); }), n = R.length;
+    const rsev = Z.SEVS.map(([k, l]) => [l, cnt(R, (r) => r.sev === k), k]);
     const ch = cnt(R, (r) => r.sev === "critical" || r.sev === "high"), past = cnt(R, (r) => r.due && Z.iso(r.due) < TODAY), soon = cnt(R, (r) => r.due && Z.iso(r.due) >= TODAY && Z.iso(r.due) <= "2026-12-17");
     const tc = {}; R.forEach((r) => (r.tech || []).forEach(([id, nm]) => { tc[id] = tc[id] || [id, nm, 0]; tc[id][2]++; }));
     const tops = Object.values(tc).sort((a, b) => b[2] - a[2]).slice(0, 6);
@@ -57476,7 +57479,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return section({ on: "Risks", crumbs: ["Programs", "WS-X90", "POA&M & risk"], title: "Risks", action: btn("Create risk", "primary", "plus", "sm"),
       stats: [[n, "Open risks", `${ch} critical or high`, "alert"], [cnt(R, (r) => !r.owner), "No owner", `of ${n} risks`, "user", n], [past, "Past their due date", `of ${n} risks`, "bell", n], [soon, "Due in the next 30 days", "by Dec 17", "cal", n]],
       steps: [["user", `${cnt(R, (r) => !r.owner)} risks have no owner`, "Assign owner"], ["bell", `${past} risks are past their due date`, "Open them"], ["alert", `${cnt(R, (r) => r.sev === "critical")} risks are critical`, "Open them"]],
-      widgets: [Z.matrix(pk("cmatrix", "heat"), R), Z.split(pk("cbreak", "bars"), "Risks by severity", d.rsev, "risks"), Z.due(pk("cdue", "cols"), months(R, (r) => r.due && Z.iso(r.due)), "Risks by due month"), techCard],
+      widgets: [Z.matrix(pk("cmatrix", "heat"), R), Z.split(pk("cbreak", "bars"), "Risks by severity", rsev, "risks"), Z.due(pk("cdue", "cols"), months(R, (r) => r.due && Z.iso(r.due)), "Risks by due month"), techCard],
       listTitle: "Risks", listN: n, shown: 8,
       list: rows([{ t: "Risk" }, { t: "Severity", w: "120px" }, { t: "Likelihood", w: "110px" }, { t: "Impact", w: "100px" }, { t: "Due", w: "100px" }, { t: "Owner", w: "130px" }],
         R.slice().sort((a, b) => Z.SEVS.findIndex((s) => s[0] === a.sev) - Z.SEVS.findIndex((s) => s[0] === b.sev)).slice(0, 8).map((r) => [link(r.title), status(word(Z.SEVS, r.sev)), esc(word([["low", "Low"], ["moderate", "Moderate"], ["high", "High"]], r.lik)), esc(word([["low", "Low"], ["moderate", "Moderate"], ["high", "High"]], r.imp)), r.due ? esc(dd(r.due)) : muted("No due date"), who(r.owner)])) });
@@ -57496,8 +57499,17 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
 
   // ——— System ———
+  // the working register's components inside the boundary (added, removed and edited in the app), as the workbook's
+  // [code, name, kind, level, parent]; the workbook's own where the app's register is not loaded
+  const KIND3 = { Hardware: "hardware", Subsystem: "subsystem", Software: "software" };
+  function liveEls() {
+    const F = PA.v3 && PA.v3.facts && PA.v3.facts.components; if (typeof F !== "function") return null;
+    const cs = (PA.v3.fact("components") || []).filter((c) => c.boundary === "inside"); if (!cs.length) return null;
+    const by = new Map(cs.map((c) => [c.code, c])), lvl = (c) => { let k = 1, p = c.parent; while (p && by.has(p) && k < 3) { k++; p = by.get(p).parent; } return k; };
+    return cs.map((c) => [c.code, c.name, KIND3[c.kind] || "other", lvl(c), c.parent || null]);
+  }
   function system() {
-    const E = PA.SCTMD.els || [], n = E.length, L = B().log || [], M = B().mc || [], I = B().ints || [];
+    const E = liveEls() || PA.SCTMD.els || [], n = E.length, L = B().log || [], M = B().mc || [], I = B().ints || [];
     const name = (c) => (E.find((e) => e[0] === c) || [, c])[1];
     const logCard = card("Recent changes", `<div class="zs-log">${L.slice(0, 5).map((l) => `<div><span class="zs-dot"></span><div><b>${esc(l.t)}</b>${l.ex ? ` ${EX}` : ""}<span class="ck-muted">${esc([l.sub, dd(l.when)].filter(Boolean).join(" · "))}</span></div></div>`).join("")}</div>`);
     const intCard = card("Sources", `<div class="zs-ints">${I.slice(0, 8).map((i) => `<div><b>${esc(i.name)}</b>${i.real ? "" : ` ${EX}`}<span class="ck-muted">${esc(i.use)}</span></div>`).join("")}</div>`);
