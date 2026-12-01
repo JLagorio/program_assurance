@@ -57959,20 +57959,28 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ——— Assessments ———
   function assessments() {
-    const C = (PA.data && PA.data.CAMPAIGNS) || [], F = PA.SCTMD.af || [], n = F.length;
+    // The working register's campaigns (a campaign planned there included), monitoring checks left out; else the recorded ones.
+    const C0 = (PA.data && PA.data.CAMPAIGNS) || [], AS = PA.v3e && PA.v3e.asm && PA.v3.wsx && PA.v3.wsx() ? PA.v3e.asm.assessments().filter((a) => a.kind !== "check") : null;
+    const MO = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, p2 = (v) => String(v).padStart(2, "0");
+    const win = (w) => { const m = /^(\w{3}) (\d+)(?:, (\d{4}))? – (\w{3}) (\d+), (\d{4})$/.exec(w || ""); if (!m) return ["", ""]; const y2 = +m[6], y1 = m[3] ? +m[3] : MO[m[1]] > MO[m[4]] ? y2 - 1 : y2; return [`${y1}-${p2(MO[m[1]])}-${p2(m[2])}`, `${y2}-${p2(MO[m[4]])}-${p2(m[5])}`]; };
+    const C = AS ? AS.map((a) => { const r = C0.find((x) => x[0] === a.name), [f, t] = a.from ? [a.from, a.to] : r ? [r[3], r[4]] : win(a.window); return [a.name, String(a.status || "").toLowerCase(), a.kind === "cyber" ? "Cyber test" : "Control assessment", f || "", t || ""]; }) : C0;
+    const F = PA.SCTMD.af || [], n = F.length;
     const ots = cnt(F, (f) => f.det === "other_than_satisfied"), ps = cnt(F, (f) => f.det === "partially_satisfied"), na = cnt(F, (f) => f.det === "not_assessed");
     const act = C.filter((c) => c[1] === "active"), end = act.slice().sort((a, b) => a[4].localeCompare(b[4]))[0];
     const left = end ? Math.round((new Date(end[4]) - new Date(TODAY)) / 864e5) : 0;
     // The campaigns on one time line, Aug 2026 to Sep 2027.
-    const t0 = new Date("2026-08-01"), t1 = new Date("2027-10-01"), x = (d) => (100 * (new Date(d) - t0)) / (t1 - t0);
-    const gantt = card("Assessment campaigns over time", `<div class="zs-gantt">${C.map(([t, s, k, a, b]) => `<div><span>${esc(t.replace(/^WS-X90 /, ""))}</span><i><b class="zs-g-${s}" style="left:${x(a).toFixed(1)}%;width:${Math.max(1.5, x(b) - x(a)).toFixed(1)}%"></b><u style="left:${x(TODAY).toFixed(1)}%"></u></i></div>`).join("")}<div class="zs-gax"><span></span><span>${["Aug 26", "Nov 26", "Feb 27", "May 27", "Aug 27"].map((m) => `<em>${m}</em>`).join("")}</span></div></div>`);
+    // The time line runs by quarter from Aug 2026 to the quarter after the last campaign ends.
+    const last = C.map((c) => c[4]).filter(Boolean).sort().pop() || "2027-09-30", ticks = [];
+    for (let d = new Date("2026-08-01"); ; d = new Date(d.getFullYear(), d.getMonth() + 3, 1)) { ticks.push(d); if (d.toISOString().slice(0, 10) > last) break; }
+    const t0 = ticks[0], t1 = ticks[ticks.length - 1], x = (d) => (100 * (new Date(d) - t0)) / (t1 - t0), MN = Object.keys(MO);
+    const gantt = card("Assessment campaigns over time", `<div class="zs-gantt">${C.filter((c) => c[3] && c[4]).map(([t, s, k, a, b]) => `<div><span>${esc(t.replace(/^WS-X90 /, ""))}</span><i><b class="zs-g-${s === "proposed" ? "planned" : s}" style="left:${x(a).toFixed(1)}%;width:${Math.max(1.5, x(b) - x(a)).toFixed(1)}%"></b><u style="left:${x(TODAY).toFixed(1)}%"></u></i></div>`).join("")}<div class="zs-gax"><span></span><span>${ticks.map((d) => `<em>${MN[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</em>`).join("")}</span></div></div>`);
     return section({ on: "Assessments", crumbs: ["Programs", "WS-X90", "Assessments"], title: "Assessments", action: btn("Create assessment campaign", "primary", "plus", "sm"),
-      stats: [[C.length, "Assessment campaigns", `${act.length} active, ${cnt(C, (c) => c[1] === "planned")} planned`, "clip2"], [n, "Assessment findings", `across ${new Set(F.map((f) => f.res)).size} assessment results`, "flag"], [ots + ps, "Short of satisfied", `${ots} other than satisfied`, "alert", n], [na, "Not assessed", `of ${n} findings`, "info", n]],
+      stats: [[C.length, "Assessment campaigns", `${act.length} active, ${cnt(C, (c) => c[1] === "planned")} planned${cnt(C, (c) => c[1] === "proposed") ? `, ${cnt(C, (c) => c[1] === "proposed")} proposed` : ""}`, "clip2"], [n, "Assessment findings", `across ${new Set(F.map((f) => f.res)).size} assessment results`, "flag"], [ots + ps, "Short of satisfied", `${ots} other than satisfied`, "alert", n], [na, "Not assessed", `of ${n} findings`, "info", n]],
       steps: [["alert", `${ots} assessment findings are other than satisfied`, "Open assessment findings"], end ? ["bell", `${cap(end[0].replace(/^WS-X90 /, ""))} ends ${dd(end[4])}, in ${plural(left, "day")}`, "Open campaign"] : null, C.find((c) => c[1] === "planned") ? ["clip2", `${cap(C.find((c) => c[1] === "planned")[0].replace(/^WS-X90 /, ""))} is planned for ${dd(C.find((c) => c[1] === "planned")[3])}`, "Open plan"] : null].filter(Boolean),
       widgets: [Z.split(pk("cbreak", "bars"), "Assessment findings by determination", split3(DET, F, (f) => f.det, "st-"), "findings"), gantt, Z.due(pk("cdue", "cols"), months(F, (f) => f.date), "Assessment findings by month determined")],
       listTitle: "Assessment campaigns", listN: C.length, shown: C.length,
       list: rows([{ t: "Assessment campaign" }, { t: "Kind", w: "150px" }, { t: "Status", w: "130px" }, { t: "Start", w: "110px" }, { t: "End", w: "110px" }],
-        C.map(([t, s, k, a, b]) => [link(t), esc(k), status(s === "active" ? "Active" : s === "planned" ? "Planned" : "Completed"), esc(dd(a)), esc(dd(b))])) });
+        C.map(([t, s, k, a, b]) => [link(t), esc(k), status(cap(s)), a ? esc(dd(a)) : muted("Not recorded"), b ? esc(dd(b)) : muted("Not recorded")])) });
   }
 
   // ——— Risks ———
