@@ -197,13 +197,18 @@
   };
   DRAW.eventlog = (s) => { s.main[0].plainFirst = true; s.main[0].w0 = "130px"; s.seg = [["All programs"], ["WS-X90"]]; s.segOn = "All programs"; s.tb = { ph: "Find events", filters: ["Who", "Action", "Record", "Date range"] }; s.main[0].rows = s.main[0].rows.slice(0, 10); s.main[0].foot = "1–25 of 299"; return page(s); };
   DRAW.components = (s) => { s.segPills = true; s.seg = s.seg.filter(([t]) => !/^More/.test(t)); s.tb = { ph: "Find components", filters: ["Component set", "Owner", "Type", "Business line"] }; s.main[0].rows = s.main[0].rows.slice(0, 10); s.main[0].foot = "1–25 of 52"; return page(s); };
-  DRAW.suppliers = (s) => { s.segPills = true; s.tb = { ph: "Find suppliers", filters: ["Tier", "Kind", "Review", "Owner"] }; s.main[0].rows = s.main[0].rows.slice(0, 10); return page(s); };
+  DRAW.suppliers = (s) => {
+    s.segPills = true; s.tb = { ph: "Find suppliers", filters: ["Tier", "Kind", "Review", "Owner"] };
+    s.banners = [["", "Example: Aldergrove and Kestrel, their counterfeit and DMSMS flags, the tiers and the review dates are invented. The component sets, their owners and business lines, and the six organizations are the workspace's.", ""]];
+    s.main[0].rows = s.main[0].rows.slice(0, 10).map((r) => (/Aldergrove|Kestrel/.test(r[0]) ? [`${r[0]} __extag`].concat(r.slice(1)) : r));
+    return page(s).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
+  };
   DRAW.delta = (s) => {
     s.banners = [["", "Across 5 variants, 1,111 controls are owed an assessment: those changed here and those the product gives nothing for.", "Plan delta assessment"]];
     const t = s.main[0]; t.rows = t.rows.map((r) => { const v = r.slice(4, 8).map((x) => +x.replace(/,/g, "")), tot = v.reduce((a, b) => a + b, 0) || 1; return [r[0], r[1], r[2], `__stack${v.map((x) => Math.round((100 * x) / tot)).join(",")}`].concat(r.slice(4)); });
     return page(s).replace(/__stack([\d,]+)/g, (_, xs) => `<span class="ck2-stack">${xs.split(",").map((p, i) => `<i class="s${i}" style="width:${p}%"></i>`).join("")}</span>`);
   };
-  DRAW.datacalls = (s) => { s.banners = [["cau", "6 drafted answers conflict with a source.", "Review conflicts"]]; s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Data calls"; s.tb = { ph: "Find data calls", filters: ["From", "Review", "Owner", "Approver"] }; return page(s); };
+  DRAW.datacalls = (s) => { s.banners = [["", "Example: the data calls, their approvers and their comments are invented. Their drafted answers quote WS-X90's records.", ""], ["cau", "6 drafted answers conflict with a source.", "Review conflicts"]]; s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Data calls"; s.tb = { ph: "Find data calls", filters: ["From", "Review", "Owner", "Approver"] }; return page(s); };
   DRAW.kb = (s) => { s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Knowledge base"; s.tb = { ph: "Find the knowledge base", filters: ["Kind", "Owner", "Last verified", "Expires"] }; return page(s); };
   DRAW.reports = (s) => {
     // The first six exports, their runs and schedules are the after kit's Example (REP in mod-after-work.js); the trend and the package are WS-X90's.
@@ -375,6 +380,7 @@
     const qs = [["Does the system hold a current authorization to operate?", "Matches a source", "Yes: authorized with conditions by R. Calloway on Sep 18, 2026; it expires Sep 17, 2029.", "From Authorization decision · package version 1", 0], ["Are credentialed vulnerability scans run at least weekly?", "Conflict", "ACAS scans the mission network; the last completed scan is Oct 10, 2026 (1,284 results, 26 hosts).", "From Scanner ingestion · SSP 3 RA-5", 1], ["How many POA&M items are open?", "Matches a source", "41 items: 7 completed, 33 in progress, 1 not started.", "From POA&M · WS-X90", 0]];
     const main = `${crumbs(["Library", "Data calls", "FY2027 FISMA annual data call"])}<div class="ck-ph"><div class="ck-ph-t"><h1>FY2027 FISMA annual data call</h1></div><div class="ck-ph-a">${btn("Export", "secondary")}${btn("Mark as sent", "primary")}</div></div>
       ${tabs([["Questions", 48], ["Comments", 1]], "Questions")}
+      <div class="ck-banner">${ic("dot")}<div>Example: this data call, its approvers and its comment are invented. Its drafted answers quote WS-X90's records: the authorization decision, ACAS imports, the POA&amp;M, evidence and SBOMs.</div></div>
       <div class="ck-grid ck-grid-side"><div class="ck-stack"><div class="ck-banner">${ic("dot")}<div>Mark as sent waits until all 48 answers are approved: 0 of 48 so far.</div></div>
       <div class="ck-seg" role="presentation"><span class="on">All 48</span><span>Needs answer 7</span><span>Conflict 2</span><span>Approved 0</span></div>
       ${qs.map(([q, st, a, src, c]) => `<section class="ck-card ck2-q"><div class="ck2-q-h"><b>${esc(q)}</b><span class="ck-sp"></span>${status(st)}</div><p class="ck-p">${esc(a)}</p><div class="ck2-q-f">${muted(src)}${avatar("")}<span class="ck-link">Comments (${c})</span><span class="ck-sp"></span>${btn("Approve & next", "secondary", null, "sm")}</div>${c ? `<div class="ck2-cmt">${avatar("Joel Barrantes")}${muted("ISSM · Nov 16, 09:20")}<p><span class="ck-link">@Priya Raghavan</span> the last ACAS scan is Oct 10, so weekly doesn't hold; answer as it stands, or rescan first?</p></div>` : ""}</section>`).join("")}</div>

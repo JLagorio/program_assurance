@@ -147,7 +147,7 @@
       ["Assessors", who("D. Okafor", `<span class="ck3-mini">${ic("chat")}</span>`)],
       ["Reviewers", `${who("Ingrid Solberg", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
       ["Labels", `<div class="ck3-tags">${tag("AC · Access Control")}${tag("High baseline")}${tag("Shared")}${tag("Remote access")}</div>`],
-      ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
+      ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span><span class="zf-ex">Example</span></div>`],
       ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span>${ic("check")}<span class="ck-link">Block out-of-window privileged commands at the maintenance gateway</span> <span class="ck-muted">· POA&amp;M item, Completed, 3 of 3 milestones</span></span></div>`],
     ],
     people: ["Priya Raghavan", "D. Okafor", "Ingrid Solberg", "Marcus Ryde", "Victor Amsel"],
@@ -214,13 +214,13 @@
       secs: [
         ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Priya Raghavan", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
         ["Labels", `<div class="ck3-tags">${tag("Impact High")}${tag("Increment 2")}${tag("Mission system")}${tag("Customer A")}</div>`],
-        ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
+        ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span><span class="zf-ex">Example</span></div>`],
         ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 3</span></span></div>`],
       ],
       people: ["R. Calloway", "Joel Barrantes", "Ingrid Solberg", "D. Okafor", "Priya Raghavan", "Marcus Ryde", "Victor Amsel"],
       acts: [["eye", "Watch this program"], ["copy", "Create a program from this one"], ["lock", "Lock conversation"]],
     });
-    const main = `${head(o)}<div class="ck3-grid"><div class="ck3-col">${box}${tl}${composer({ n: 9, open: 4, ph: "Leave a comment for the program team. Type @ to mention, # to link a record." })}</div>${r}</div>`;
+    const main = `${head(o)}<div class="ck3-grid"><div class="ck3-col"><div class="ck-banner">${ic("dot")}<div>Example: WS-X90 records no gate criteria. The PDR criteria, their statuses and evidence links are invented.</div></div>${box}${tl}${composer({ n: 9, open: 4, ph: "Leave a comment for the program team. Type @ to mention, # to link a record." })}</div>${r}</div>`;
     return frame("Overview", main);
   }
 
