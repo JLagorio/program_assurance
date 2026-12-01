@@ -79,7 +79,9 @@ h1, h2, h3, .k3-title, .k3-card-t, .card .t, .k3-sec-h h2 { font-weight: 600; le
 .k3-tabs { gap: 22px; }
 .k3-tab { height: 38px; font-size: 13px; color: var(--ink-3); }
 .k3-tab.on { color: var(--ink); border-bottom-color: var(--ink); border-bottom-width: 2px; }
-.k3-tab .k3-ct, .k3-tab .c, .k3-tab .num { display: none; }
+.k3-tab .k3-ct, .k3-tab .c, .k3-tab .num, [role="tab"] .ct, [role="tab"] .k3-ct, [role="tab"] > .num { display: none; }
+.ak-tab { font-size: 13px; color: var(--ink-3); }
+.ak-tab.on { color: var(--ink); }
 
 /* ——— Links and codes ——— */
 a, .ak-link, .k3-link { color: var(--brand-text); }
@@ -101,7 +103,7 @@ a, .ak-link, .k3-link { color: var(--brand-text); }
 .k3-tb .k3-flt.on select { background-color: var(--brand-soft); color: var(--brand-text); border-color: var(--brand); }
 
 /* ——— Menus, panels and dialogs: Canvas Kit shadows ——— */
-.k3-menu, .menu, .swmenu, .k3-vlist { box-shadow: var(--v10-depth); border-radius: var(--v10-r); border: 1px solid var(--line); }
+.k3-menu-l, .menu, .swmenu, .k3-vlist { box-shadow: var(--v10-depth); border-radius: var(--v10-r); border: 1px solid var(--line); }
 .panel { box-shadow: var(--shadow-panel); }
 
 /* ——— Focus: a 2px ring, offset ——— */

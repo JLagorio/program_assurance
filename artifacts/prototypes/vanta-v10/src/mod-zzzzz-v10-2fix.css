@@ -1,6 +1,6 @@
 /* v10: the section overviews sit inside the app's main column, narrower than the Board's live screen. The next steps on the
    side wrap their buttons under the words rather than run past the card; the overview keeps the page's 13px type. */
-.v10-ov { margin: 0 0 16px; font-size: 13px; }
+.ck-app.dir.v10-ov { margin: 0 0 16px; background: transparent; padding: 0; min-height: 0; }
 .ck-app.dir.v10-ov .zw-next-num li { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; }
 .ck-app.dir.v10-ov .zs-side .zw-next-num li > :last-child:is(a, button, .ck-btn) { margin-inline-start: 40px; }
 .ck-app.dir.v10-ov .zs-side .zw-next-num li > span:not(.zw-num):not(.ck-sp) { flex: 1 1 150px; min-width: 0; }
@@ -16,3 +16,33 @@
   .ck-app.dir.v10-ov .zm-strow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
   .ck-app.dir.v10-ov .zm-strow .zm-st svg { display: none; }
 }
+
+/* Polish pass (1 Dec): one style for every next step, a ring in the accent rather than red, menus with no shadow on their trigger */
+.ck-app.dir.v10-ov .zw-next-num li > .ck-btn { flex: 0 0 auto; width: auto; }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: center; }
+.ck-app.dir.v10-ov .zs-side .zw-next-num li > .ck-btn { grid-column: 2; justify-self: start; margin: 0; }
+.ck-app.dir.v10-ov .zm-s-ring { stroke: var(--brand); }
+.ck-app.dir.v10-ov .zs-grid, .ck-app.dir.v10-ov .zm-grid { align-items: stretch; }
+details.k3-menu { box-shadow: none; border: 0; border-radius: 0; }
+@media (max-width: 760px) {
+  .ck-app.dir.v10-ov .zm-grid, .ck-app.dir.v10-ov .zs-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .ck-app.dir.v10-ov .zs-side { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Records: the way back reads as the first step of the caps trail; header actions stay on one line; table cells start at the top */
+.k3-crumbline { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.k3-back { display: inline-flex; align-items: center; gap: 4px; height: 16px; padding: 0 8px 0 0; margin: 0; border: 0; border-inline-end: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none;
+  font: 500 11px/16px var(--font); text-transform: uppercase; letter-spacing: 0.05em; color: var(--brand-text); max-width: 260px; }
+.k3-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k3-back svg { width: 12px; height: 12px; }
+.k3-crumbline .k3-crumbs { padding-inline-start: 4px; }
+.k3-head-a { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; flex: none; height: auto; }
+.k3-head-r { align-items: flex-start; }
+.k3-table td, .frame table td { vertical-align: top; }
+.ck-app.dir.v10-ov .ck-card, .ck-app.dir.v10-ov .zs-main, .ck-app.dir.v10-ov .zm-grid > * { min-width: 0; }
+.ck-app.dir.v10-ov .zm-cols { gap: 4px; }
+.ck-app.dir.v10-ov .zm-cols span { white-space: normal; text-align: center; line-height: 1.2; }
+/* The trail names the levels above the page; the title already names the page */
+.k3-crumbs > [aria-current="page"], .k3-crumbs > .sep:has(+ [aria-current="page"]) { display: none; }
+.ck-app.dir.v10-ov .zm-axis { gap: 6px; }
+.ck-app.dir.v10-ov .zm-axis span:nth-child(even):not(:last-child) { visibility: hidden; }

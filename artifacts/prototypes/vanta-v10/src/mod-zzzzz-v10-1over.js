@@ -31,6 +31,12 @@
     const main = t.content.querySelector(".zs") || t.content.querySelector("main");
     if (!main) return "";
     main.querySelectorAll(".ck-crumbs, .ck-ph, .zs-list").forEach((e) => e.remove());
+    // Findings' screen opens with its next steps across the top; put them on the side, as every other place has them.
+    const first = main.firstElementChild, grid = main.querySelector(":scope > .zm-grid");
+    if (first && grid && first.querySelector(".zw-next")) {
+      const side = document.createElement("div"); side.className = "zs-side";
+      const left = document.createElement("div"); left.className = "zs-main"; grid.before(side); left.append(grid); side.append(left, first);
+    }
     return `<section class="ck-app dir v10-ov"${attrs(P)} aria-label="Overview">${main.innerHTML}</section>`;
   }
   // Put it above the list: in place of the cards the page had there, before the toolbar (after the tabs where there is none).
@@ -39,6 +45,15 @@
     const t = document.createElement("template"); t.innerHTML = html;
     const root = t.content.querySelector(".main") || t.content.firstElementChild;
     if (!root) return html;
+    // A caps trail over the title, as the program's Overview has: Programs › WS-X90
+    const head = root.querySelector(".k3-head");
+    if (head && !head.querySelector(".k3-crumbs")) {
+      const t = head.querySelector(".k3-title"), nav = document.createElement("nav");
+      nav.className = "k3-crumbs"; nav.setAttribute("aria-label", "Breadcrumb");
+      nav.innerHTML = '<a href="#portfolio">Programs</a><span class="sep" aria-hidden="true">›</span><a href="#overview">WS-X90</a>';
+      const at = t ? (t.closest(".k3-head-r") || t.parentElement) : null;
+      if (at && at.parentElement === head) head.insertBefore(nav, at); else head.prepend(nav);
+    }
     const tb = root.querySelector(".k3-tb");
     const box = document.createElement("div"); box.innerHTML = ov; const node = box.firstElementChild;
     if (tb) {
