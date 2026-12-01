@@ -93,10 +93,11 @@
   function evidence() {
     const E = B().ev ? B().ev() : [], n = E.length, Q = B().requests || [];
     const kinds = [...new Set(E.map((e) => e.kind))].map((k) => [k, cnt(E, (e) => e.kind === k), "k-" + k.toLowerCase().replace(/\W+/g, "")]).sort((a, b) => b[1] - a[1]);
+    const exp = (B().checks || []).find((c) => c.id === "expiring"), all = exp ? +((exp.inputs.find((x) => x[0] === "Expiring") || [, ""])[1].match(/of (\d+)/) || [, 0])[1] : 0;
     const pend = cnt(E, (e) => e.state === "pending"), back = cnt(E, (e) => e.state === "needs_revision"), ok = cnt(E, (e) => e.state === "accepted");
     return section({ on: "Evidence", crumbs: ["Programs", "WS-X90", "Evidence"], title: "Evidence", action: btn("Add evidence", "primary", "plus", "sm"),
-      stats: [[n, "Evidence versions", "collected since September", "clip"], [pend, "Waiting on a reviewer", `of ${n}`, "bell", n], [back, "Sent back", "for a new version", "alert", n], [ok, "Accepted", `${pct(ok, n)}% of ${n}`, "check", n]],
-      steps: [["bell", `${pend} evidence versions wait on a reviewer`, "Review evidence"], ["alert", `${back} evidence versions were sent back`, "Open them"], ["info", "No expiry date is recorded on any version", "Set expiry"]],
+      stats: [[n, "Recent evidence versions", all ? `of ${all} recorded, collected since September` : "collected since September", "clip"], [pend, "Waiting on a reviewer", `of ${n}`, "bell", n], [back, "Sent back", "for a new version", "alert", n], [ok, "Accepted", `${pct(ok, n)}% of ${n}`, "check", n]],
+      steps: [["bell", `${pend} evidence versions wait on a reviewer`, "Review evidence"], ["alert", `${back} evidence versions were sent back`, "Open them"], exp ? ["bell", `${exp.inputs.find((x) => x[0] === "Expiring")[1]} expire within 90 days, the first on ${dd(exp.due)}`, "Renew evidence"] : null].filter(Boolean),
       widgets: [Z.split(pk("cbreak", "bars"), "Evidence by review state", split3(EVS, E, (e) => e.state, "e-"), "evidence versions"), Z.split(pk("cbreak", "bars"), "Evidence by kind", kinds, "evidence versions"),
         Z.due(pk("cdue", "cols"), months(E, (e) => e.collected), "Evidence collected by month"), Z.split(pk("cbreak", "bars"), "Evidence requests by review state", split3(EVS, Q, (q) => q[5], "e-"), "requests")],
       listTitle: "Evidence", listN: n, shown: 8,
