@@ -14,13 +14,14 @@
   const keyOf = (t) => location.hash.replace(/[?].*$/, "") + "|" + (t.getAttribute("aria-label") || [...t.tHead.rows[0].cells].map((c) => c.textContent).join("/"));
   const stOf = (t) => { const k = keyOf(t); if (!ST.has(k)) ST.set(k, { col: -1, dir: 1, hidden: new Set() }); return ST.get(k); };
   const label = (th) => (th.querySelector(".v10-thl") || th).textContent.trim();
-  const val = (tr, i) => { const c = tr.cells[i]; return c ? c.textContent.replace(/\s+/g, " ").trim() : ""; };
+  // a cell that pairs a value with a mark (a plan's day beside its milestone ring) sorts by the value alone
+  const val = (tr, i) => { const c = tr.cells[i]; if (!c) return ""; const k = c.querySelector(".k3e-plan > .num"); return (k || c).textContent.replace(/\s+/g, " ").trim(); };
   // a day as the prototype prints it ("Dec 13" or "Dec 13, 2026"); a day with no year is in the prototype's year around today (Dec 1, 2026)
   // severities and statuses sort worst first, as the product vocabulary orders them
   const RANK = { critical: 0, high: 1, moderate: 2, medium: 2, low: 3, "other than satisfied": 0, "partially satisfied": 1, "not assessed": 2, "no evidence": 3, "no requirement": 4, satisfied: 5 };
   const MON = "JanFebMarAprMayJunJulAugSepOctNovDec";
   const day = (v) => { const m = /^([A-Z][a-z]{2}) (\d{1,2})(?:, (\d{4}))?$/.exec(v); if (!m) return null; const mo = MON.indexOf(m[1]) / 3; if (mo < 0 || mo % 1) return null; const y = m[3] ? +m[3] : mo >= 6 ? 2026 : 2027; return Date.UTC(y, mo, +m[2]); };
-  const empty = (v) => !v || v === "—" || v === "Unassigned";
+  const empty = (v) => !v || v === "—" || v === "Unassigned" || v === "None" || v === "No date";
   function order(t) {
     const s = stOf(t), b = t.tBodies[0]; if (!b) return;
     const sig = s.col + ":" + s.dir; if (b.getAttribute("data-v10s") === sig) return;
