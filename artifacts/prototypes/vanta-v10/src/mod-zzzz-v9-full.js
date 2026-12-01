@@ -77,7 +77,9 @@
       xs.map((p) => [link(p[1]), code(p[0]), st(p), p[6] ? esc(p[6]) : muted("Not recorded"), esc(dd(p[7])), esc(dy(p[8]))]));
   }
   // Getting started: the recorded checklist.
-  function started(v) {
+  const GSN = `<p class="ck-muted zt-cap">${EX} the checklist's steps, their order and their wording are invented; its numbers are WS-X90's.</p>`;
+  function started(v) { return startedBody(v) + GSN; }
+  function startedBody(v) {
     const S = B().gs || [], all = S.flatMap((s) => s.groups.flatMap((g) => g.items)), done = all.filter((x) => x[1]).length;
     const it = (x) => `<div class="zf-gsi${x[1] ? " on" : ""}"><span class="zw-mk ${x[1] ? "zw-mk-completed" : ""}">${x[1] ? ic("check") : ""}</span><span>${esc(x[0])}</span>${x[1] ? "" : `<span class="ck-sp"></span>${link(x[3] || "Start")}`}</div>`;
     const head = `<div class="zw-head"><span><b class="zm-n">${done} of ${all.length}</b> done</span><i class="zw-bar"><b style="width:${(100 * done) / Math.max(1, all.length)}%"></b></i></div>`;

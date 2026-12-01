@@ -205,7 +205,7 @@
       ${cmt({ who: "R. Calloway", role: "Authorizing official", when: "Nov 17", body: `<p>I'll take PDR on the 24th with the flightline risk as a condition if its response has a date and an owner by then. Everything else at 41% is fine for TMRR.</p>`, rx: [["👍", 4]] })}
       ${ev("flag", `<b>D. Okafor</b> recorded 9 draft findings in <span class="ck-link">Expanded control set assessment</span>`, "Nov 14")}
       ${ev("alert", `<b>Priya Raghavan</b> raised <span class="ck-link">A password on its own reaches WS-X90 at the flightline</span> to Critical`, "Nov 14")}
-      ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 13", body: `<p>Two design documents still need my review before PDR: the SSP's boundary section and the ISA for the ground data link.</p>`, thread: thread("SSP · revision 4", "Boundary section", "Unresolved", [["Marcus Ryde", "The ground data link is drawn outside the boundary but its ISA says inside."]]) })}
+      ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 13", body: `<p>Two design documents still need my review before PDR: the SSP's boundary section and the ISA for the ground data link.</p>`, thread: thread("SSP · revision 3", "Boundary section", "Unresolved", [["Marcus Ryde", "The ground data link is drawn outside the boundary but its ISA says inside."]]) })}
       <div class="ck3-more">${ic("commit")}<span><b>214 earlier events</b> <span class="ck-muted">since SFR on Oct 13</span></span></div>
     </div>`;
     const r = rail({
@@ -215,7 +215,7 @@
         ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Priya Raghavan", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
         ["Labels", `<div class="ck3-tags">${tag("Impact High")}${tag("Increment 2")}${tag("Mission system")}${tag("Customer A")}</div>`],
         ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
-        ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 4</span></span></div>`],
+        ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 3</span></span></div>`],
       ],
       people: ["R. Calloway", "Joel Barrantes", "Ingrid Solberg", "D. Okafor", "Priya Raghavan", "Marcus Ryde", "Victor Amsel"],
       acts: [["eye", "Watch this program"], ["copy", "Create a program from this one"], ["lock", "Lock conversation"]],

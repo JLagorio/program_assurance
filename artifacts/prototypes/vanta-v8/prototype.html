@@ -54081,7 +54081,12 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
   };
   DRAW.datacalls = (s) => { s.banners = [["cau", "6 drafted answers conflict with a source.", "Review conflicts"]]; s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Data calls"; s.tb = { ph: "Find data calls", filters: ["From", "Review", "Owner", "Approver"] }; return page(s); };
   DRAW.kb = (s) => { s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Knowledge base"; s.tb = { ph: "Find the knowledge base", filters: ["Kind", "Owner", "Last verified", "Expires"] }; return page(s); };
-  DRAW.reports = (s) => { s.tb = { ph: "Find reports", filters: ["Format", "Schedule", "Created by"] }; const t = s.main[0]; t.cols = t.cols.slice(0, 6).concat([""]); t.rows = t.rows.map((r) => r.slice(0, 6).concat(["__more"])); return page(s).replace(/__more/g, iconBtn("more", "Actions")); };
+  DRAW.reports = (s) => {
+    // The first six exports, their runs and schedules are the after kit's Example (REP in mod-after-work.js); the trend and the package are WS-X90's.
+    s.banners = [["", "Example: the OSCAL, eMASS, SCTM and risk exports, their runs and schedules are invented. The daily control status snapshot, package version 1 and what each export reads from are WS-X90's.", ""]];
+    s.tb = { ph: "Find reports", filters: ["Format", "Schedule", "Created by"] }; const t = s.main[0]; t.cols = t.cols.slice(0, 6).concat([""]); t.rows = t.rows.map((r, k) => [k < 6 ? `${r[0]} __extag` : r[0]].concat(r.slice(1, 6), ["__more"]));
+    return page(s).replace(/__more/g, iconBtn("more", "Actions")).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
+  };
   DRAW.overlays = (s) => { s.tb = { ph: "Find overlays", filters: ["State", "Catalog edition", "In WS-X90"] }; return page(s); };
   DRAW.baseline = (s) => {
     s.sub = "Root of WS-X90's stack · Release 5.2 · 370 controls";
@@ -54473,7 +54478,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       ${cmt({ who: "R. Calloway", role: "Authorizing official", when: "Nov 17", body: `<p>I'll take PDR on the 24th with the flightline risk as a condition if its response has a date and an owner by then. Everything else at 41% is fine for TMRR.</p>`, rx: [["👍", 4]] })}
       ${ev("flag", `<b>D. Okafor</b> recorded 9 draft findings in <span class="ck-link">Expanded control set assessment</span>`, "Nov 14")}
       ${ev("alert", `<b>Priya Raghavan</b> raised <span class="ck-link">A password on its own reaches WS-X90 at the flightline</span> to Critical`, "Nov 14")}
-      ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 13", body: `<p>Two design documents still need my review before PDR: the SSP's boundary section and the ISA for the ground data link.</p>`, thread: thread("SSP · revision 4", "Boundary section", "Unresolved", [["Marcus Ryde", "The ground data link is drawn outside the boundary but its ISA says inside."]]) })}
+      ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 13", body: `<p>Two design documents still need my review before PDR: the SSP's boundary section and the ISA for the ground data link.</p>`, thread: thread("SSP · revision 3", "Boundary section", "Unresolved", [["Marcus Ryde", "The ground data link is drawn outside the boundary but its ISA says inside."]]) })}
       <div class="ck3-more">${ic("commit")}<span><b>214 earlier events</b> <span class="ck-muted">since SFR on Oct 13</span></span></div>
     </div>`;
     const r = rail({
@@ -54483,7 +54488,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
         ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Priya Raghavan", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
         ["Labels", `<div class="ck3-tags">${tag("Impact High")}${tag("Increment 2")}${tag("Mission system")}${tag("Customer A")}</div>`],
         ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
-        ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 4</span></span></div>`],
+        ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 3</span></span></div>`],
       ],
       people: ["R. Calloway", "Joel Barrantes", "Ingrid Solberg", "D. Okafor", "Priya Raghavan", "Marcus Ryde", "Victor Amsel"],
       acts: [["eye", "Watch this program"], ["copy", "Create a program from this one"], ["lock", "Lock conversation"]],
@@ -56856,7 +56861,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       xs.map((p) => [link(p[1]), code(p[0]), st(p), p[6] ? esc(p[6]) : muted("Not recorded"), esc(dd(p[7])), esc(dy(p[8]))]));
   }
   // Getting started: the recorded checklist.
-  function started(v) {
+  const GSN = `<p class="ck-muted zt-cap">${EX} the checklist's steps, their order and their wording are invented; its numbers are WS-X90's.</p>`;
+  function started(v) { return startedBody(v) + GSN; }
+  function startedBody(v) {
     const S = B().gs || [], all = S.flatMap((s) => s.groups.flatMap((g) => g.items)), done = all.filter((x) => x[1]).length;
     const it = (x) => `<div class="zf-gsi${x[1] ? " on" : ""}"><span class="zw-mk ${x[1] ? "zw-mk-completed" : ""}">${x[1] ? ic("check") : ""}</span><span>${esc(x[0])}</span>${x[1] ? "" : `<span class="ck-sp"></span>${link(x[3] || "Start")}`}</div>`;
     const head = `<div class="zw-head"><span><b class="zm-n">${done} of ${all.length}</b> done</span><i class="zw-bar"><b style="width:${(100 * done) / Math.max(1, all.length)}%"></b></i></div>`;

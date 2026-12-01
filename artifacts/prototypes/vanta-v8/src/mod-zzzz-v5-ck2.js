@@ -205,7 +205,12 @@
   };
   DRAW.datacalls = (s) => { s.banners = [["cau", "6 drafted answers conflict with a source.", "Review conflicts"]]; s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Data calls"; s.tb = { ph: "Find data calls", filters: ["From", "Review", "Owner", "Approver"] }; return page(s); };
   DRAW.kb = (s) => { s.tabs = [["Data calls", 5], ["Knowledge base", 6]]; s.tabOn = "Knowledge base"; s.tb = { ph: "Find the knowledge base", filters: ["Kind", "Owner", "Last verified", "Expires"] }; return page(s); };
-  DRAW.reports = (s) => { s.tb = { ph: "Find reports", filters: ["Format", "Schedule", "Created by"] }; const t = s.main[0]; t.cols = t.cols.slice(0, 6).concat([""]); t.rows = t.rows.map((r) => r.slice(0, 6).concat(["__more"])); return page(s).replace(/__more/g, iconBtn("more", "Actions")); };
+  DRAW.reports = (s) => {
+    // The first six exports, their runs and schedules are the after kit's Example (REP in mod-after-work.js); the trend and the package are WS-X90's.
+    s.banners = [["", "Example: the OSCAL, eMASS, SCTM and risk exports, their runs and schedules are invented. The daily control status snapshot, package version 1 and what each export reads from are WS-X90's.", ""]];
+    s.tb = { ph: "Find reports", filters: ["Format", "Schedule", "Created by"] }; const t = s.main[0]; t.cols = t.cols.slice(0, 6).concat([""]); t.rows = t.rows.map((r, k) => [k < 6 ? `${r[0]} __extag` : r[0]].concat(r.slice(1, 6), ["__more"]));
+    return page(s).replace(/__more/g, iconBtn("more", "Actions")).replace(/ __extag/g, ' <span class="zf-ex">Example</span>');
+  };
   DRAW.overlays = (s) => { s.tb = { ph: "Find overlays", filters: ["State", "Catalog edition", "In WS-X90"] }; return page(s); };
   DRAW.baseline = (s) => {
     s.sub = "Root of WS-X90's stack · Release 5.2 · 370 controls";
