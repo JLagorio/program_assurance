@@ -11139,6 +11139,21 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .verpane-list a { color: var(--brand-text, var(--brand)); }
 @media (max-width: 760px) { .verpane { padding: 12px; } }
 
+/* Another app in a frame (v1, New): it fills the work area under this app's top bar. */
+.verframes { position: fixed; inset: 64px 0 0 0; z-index: 60; background: var(--page, var(--canvas)); }
+.verframes[hidden] { display: none; }
+.verframe { display: block; width: 100%; height: 100%; border: 0; }
+.verframe[hidden] { display: none; }
+
+/* Drata's note on a page it has no screen for. */
+.vernote { position: absolute; inset-block-start: 10px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 21; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font: 500 13px/18px var(--font); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
+.vernote-a { border: 0; background: transparent; padding: 0; color: inherit; font: 600 13px/18px var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vernote-a:focus-visible { outline: 2px solid var(--on-ink); outline-offset: 2px; border-radius: 2px; }
+.vernote-list { flex-basis: 100%; margin: 4px 0 2px; padding: 0; list-style: none; columns: 2 200px; max-height: 50vh; overflow: auto; }
+.vernote-list a { color: inherit; font-weight: 400; }
+/* while a frame shows, this app's phone tab bar and Feedback button give way to the framed app's own */
+.ver-framed #bottom, .ver-framed #rv-fab { display: none !important; }
+
 </style>
 
 <template id="study-src">
@@ -57886,12 +57901,16 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 })();
 
 // ——— module mod-zzzz-v9-zver.js ———
-// The version bar: one row of buttons in the top bar that shows the screen you are on as each version of the study draws it.
-// v1 (the v1 screenshot, ba/<id>-v1.png), v2 and V3 (the live app, V3 off or on), Drata (its after-screenshot, dr/aft-<id>.jpg,
-// and the Board's Drata mockups), Vanta (the screen drawn closer to Vanta, ba/<id>-after.png, and the Board's Vanta mockups),
-// Canvas Kit (its live mockup, PA.ckba) and New (the Board's screens drawn with Joe's picks, the v10 copy's look).
-// V3 is the default. v2 and V3 switch the live app; every other version covers the app with that version of the screen, matched by
-// the route (or the v2 route a V3 page replaces), else the nearest screen of the same kind, else a list of the screens it has.
+// The version bar: one row of buttons in the top bar that shows the screen you are on as each version of the study, live.
+//   v1    the v1 app (v1.html, prototype-v1.html with its storage kept apart) in a frame over this one, on the same route
+//   v2    this app with V3 off
+//   V3    this app (the default)
+//   Drata this app's Drata screens (the dr-… routes the Drata round built, PA.DRBA): a page that has one opens it, and every
+//         click inside them is live; a page with none stays V3 under a note that lists the Drata screens
+//   Vanta this app with V3 off: the Vanta round's screens became v2's (mod-zzz-canon.js), so v2 is the Vanta app
+//   Canvas Kit  the Canvas Kit mockup of the screen (PA.ckba), the one version that is drawn rather than live
+//   New   the v10 copy built to Joe's Board picks (new.html, artifacts/prototypes/vanta-v10/prototype.html) in a frame
+// A frame opens on the route you are on and stays alive while you switch away; leaving it brings this app to where you went.
 // The choice is kept for the visit (sessionStorage "pa-ver"). Nothing of v2 or V3 changes.
 (function () {
   const PA = window.PA; if (!PA || !PA.v3 || !PA.h) return;
@@ -57899,57 +57918,38 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const KEY = "pa-ver", W = 1440;
   const VERS = [["v1", "v1"], ["v2", "v2"], ["v3", "V3"], ["drata", "Drata"], ["vanta", "Vanta"], ["ck", "Canvas Kit"], ["new", "New"]];
   const NAME = Object.fromEntries(VERS);
+  const FRAMES = { v1: "v1.html", new: "new.html" };
+  const OFF = { v2: 1, vanta: 1 }; // the versions that are this app with V3 off
+  const TIP = { v1: "The v1 app", v2: "This app with V3 off", v3: "This app", drata: "The Drata round's screens, live", vanta: "The Vanta round's screens became v2: this is the v2 app", ck: "Canvas Kit mockups (drawn, not live)", new: "The new version, built to your Board picks" };
   let ver = "v3";
   try { ver = sessionStorage.getItem(KEY) || "v3"; } catch (e) { /* private mode: V3 */ }
   if (!NAME[ver]) ver = "v3";
-  let pick = 0; // which of several versions of one screen is shown
-
-  // Joe's Board picks as the v10 copy bakes them in (mod-zzzzz-v10-1over.js), over the Board's recommendations.
-  const PICKS = {
-    accent: "blue", approval: "card", avatar: "both", banner: "tint", bulk: "bar", card: "flat", cbreak: "stack", cdue: "cols", cell: "one",
-    chip: "pill", cmatrix: "dots", codes: "drata", comment: "thread", comments: "console", corners: "ck", counts: "none", cstat: "ring",
-    dborder: "ck", dcrumb: "ck", ddiv: "ck", density: "dense", details: "rail", dhead: "semi", dialog: "ck", dicon: "ck", dicsz: "ck",
-    dink: "ck", dlabel: "caps", dline: "tight", dmuted: "light", dnum: "ck", dsat: "ck", dsel: "ck", dshadow: "ck", dsize: "xs",
-    dspace: "tight", dtemp: "ck", dtrack: "titles", edit: "popover", empty: "dash", emptyres: "ck", facts: "cols", heading: "drata",
-    hover: "card", inputs: "ck", late: "icon", lcard: "vanta", lgroup: "band", link: "blue", lpage: "num", lpills: "pills", lview: "grouped",
-    menu: "ck", nav: "light", noowner: "dashed", open: "v3", overview: "band", palette: "ck", panel: "side", planprog: "bar",
-    popover: "checks", progress: "ladder", ractions: "menu", related: "cards", rrenew: "days", sbrk: "status", scount: "summary",
-    snext: "side", sover: "dash", status: "ck", stodo: "vanta", surface: "drata", tabs: "thin", toast: "ck", toolbar: "v3", top: "v3",
-    topbar: "search", type: "drata", wcheck: "vanta", width: "full", wnext: "num", xdiff: "split", xedit: "drop", xkeys: "menu",
-    xnote: "panel", xtime: "gantt", xviews: "drop",
-  };
-  const picks = () => Object.assign({}, PA.board && PA.board.picks ? PA.board.picks() : {}, PICKS);
-  const boardScreen = (id) => (PA.dirba ? PA.dirba.draw(id, picks()) : "");
-
-  // ——— What each version has, by route ———
-  // An entry: { route, title, img } (a screenshot) or { route, title, draw } (a mockup drawn when shown).
-  const once = (f) => { let v = null; return () => v || (v = f()); };
-  const dirbaTitle = (id) => ((PA.dirba && PA.dirba.list().find((x) => x[0] === id)) || [, id])[1];
-  const mock = (routes, id) => routes.map((route) => ({ route, title: dirbaTitle(id), draw: () => boardScreen(id), id }));
-  const SRC = {
-    v1: once(() => ((PA.BA2 && PA.BA2.pairs) || []).filter((p) => p.v1 && p.route).map((p) => ({ route: p.route, title: p.title, img: p.v1 }))),
-    vanta: once(() => [].concat(
-      ...((PA.BA && PA.BA.pairs) || []).filter((p) => p.after && p.route).map((p) => [p.route].concat(p.also || []).map((route) => ({ route, title: `${p.title}, drawn closer to Vanta`, img: p.after }))),
-      mock(["controls"], "tctl"), mock(["home", "overview"], "tfam"), mock(["evidence"], "tevi"), mock(["requirements"], "treq"), mock(["poam", "findings-poam"], "tpoam"))),
-    drata: once(() => [].concat(
-      ((PA.DRBA && PA.DRBA.pairs) || []).filter((p) => p.current && p.current.route && !p.new).map((p) => ({ route: p.current.route, title: `${p.title}, as Drata draws it`, img: p.aft || `dr/aft-${p.id}.jpg` })),
-      mock(["assessment--exp", "assessments"], "taud"), mock(["risks"], "trsk"), mock(["assessment--chk-stig", "checks"], "tchk"), mock(["overview"], "tins"))),
-    ck: once(() => ((PA.ckba && PA.ckba.meta) || []).filter((m) => m.route && m.now !== false).map((m) => ({ route: m.route, title: m.title, draw: () => PA.ckba.draw(m.id) }))),
-    new: once(() => [].concat(
-      mock(["system"], "ssys"), mock(["controls"], "sctl"), mock(["requirements"], "sreq"), mock(["evidence"], "sevi"), mock(["documents", "policies"], "sdoc"),
-      mock(["assessments"], "sasm"), mock(["findings"], "zdash"), mock(["findings-issues"], "zlist"), mock(["risks"], "srsk"), mock(["poam", "findings-poam"], "spoam"),
-      mock(["authorization"], "sauth"), mock(["overview", "home"], "overview"), mock(["control--AC-17(4)"], "control"), mock(["programs"], "programs"))),
-  };
-  const cur = () => decodeURIComponent((location.hash || "#home").slice(1));
+  let pick = 0; // which of several Canvas Kit mockups of one screen is shown
+  const raw = () => (location.hash || "#home").slice(1);
+  const cur = () => { try { return decodeURIComponent(raw()); } catch (e) { return raw(); } };
   const kind = (r) => String(r || "").split(/--|-|@/)[0];
-  // The versions of the screen at route r: exact (r, or the v2 page a V3 page replaces) first, else the nearest of the same kind.
-  function versionsOf(v, r) {
-    const L = SRC[v] ? SRC[v]() : [], was = PA.v3.wasOf ? PA.v3.wasOf(r) : null;
+
+  // ——— Drata: the live dr-… screens, by the route they redo ———
+  const DR = () => ((PA.DRBA && PA.DRBA.pairs) || []).filter((p) => p.current && p.current.route && p.after && p.after.route);
+  const isDr = (r) => /^dr-/.test(r);
+  function drOf(r) {
+    if (isDr(r)) return r;
+    const was = PA.v3.wasOf ? PA.v3.wasOf(r) : null, p = DR().find((x) => x.current.route === r || (was && x.current.route === was));
+    return p ? p.after.route : null;
+  }
+  const backOf = (r) => { const p = DR().find((x) => x.after.route === r); return p ? p.current.route : null; };
+  const drList = () => { const seen = new Set(); return DR().filter((p) => !seen.has(p.after.route) && seen.add(p.after.route)).map((p) => ({ route: p.after.route, title: p.title })); };
+
+  // ——— Canvas Kit: its mockups, by route ———
+  const CK = () => ((PA.ckba && PA.ckba.meta) || []).filter((m) => m.route && m.now !== false).map((m) => ({ route: m.route, title: m.title, draw: () => PA.ckba.draw(m.id) }));
+  function ckOf(r) {
+    const L = CK(), was = PA.v3.wasOf ? PA.v3.wasOf(r) : null;
     const exact = L.filter((x) => x.route === r || (was && x.route === was));
     if (exact.length) return { items: exact, near: false };
     const k = kind(r), near = L.filter((x) => kind(x.route) === k || (was && kind(x.route) === kind(was)));
     return { items: near, near: near.length > 0 };
   }
+  const has = (v, r) => (v === "drata" ? !!drOf(r) : v === "ck" ? ckOf(cur()).items.length > 0 : true);
 
   // ——— The bar ———
   function bar() {
@@ -57960,10 +57960,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       const anchor = document.getElementById("v3chip") || top.querySelector(".avatar");
       top.insertBefore(b, anchor || null);
     }
-    const r = cur();
+    const r = raw();
     b.innerHTML = `<span class="verbar-l">Version</span><span class="verbar-s">${VERS.map(([k, l]) => {
-      const live = k === "v2" || k === "v3", n = live ? 1 : versionsOf(k, r).items.length;
-      return `<button type="button" class="verbar-b${n ? "" : " is-none"}" data-ver="${k}" aria-pressed="${k === ver}"${n ? "" : ` title="No ${esc(l)} version of this screen"`}>${esc(l)}</button>`;
+      const n = has(k, r), tip = n ? TIP[k] : `No ${l} version of this screen`;
+      return `<button type="button" class="verbar-b${n ? "" : " is-none"}" data-ver="${k}" aria-pressed="${k === ver}" title="${esc(tip)}">${esc(l)}</button>`;
     }).join("")}</span>`;
     const chip = document.getElementById("v3chip"); if (chip && chip.previousElementSibling !== b) top.insertBefore(b, chip);
     // the chosen version stays in view where the bar scrolls (a phone)
@@ -57971,33 +57971,53 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     if (sc && on && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, on.offsetLeft - (sc.clientWidth - on.offsetWidth) / 2);
   }
 
-  // ——— The pane over the app ———
+  // ——— Another app in a frame (v1, New) ———
+  const frameOf = (v) => document.querySelector(`#verframes iframe[data-ver-frame="${v}"]`);
+  const frameRoute = (f) => { try { return (f.contentWindow.location.hash || "").slice(1); } catch (e) { return ""; } };
+  function frames() {
+    const shell = document.getElementById("shell"); if (!shell) return;
+    let box = document.getElementById("verframes");
+    document.documentElement.classList.toggle("ver-framed", !!FRAMES[ver]);
+    if (!FRAMES[ver]) { if (box) box.hidden = true; return; }
+    if (!box) { box = document.createElement("section"); box.id = "verframes"; box.className = "verframes"; document.body.appendChild(box); }
+    box.hidden = false; place(); box.setAttribute("aria-label", `${NAME[ver]}, the full app`);
+    let f = frameOf(ver);
+    if (!f) {
+      f = document.createElement("iframe"); f.dataset.verFrame = ver; f.className = "verframe"; f.title = `${NAME[ver]}: the full app`;
+      f.src = `${FRAMES[ver]}#${raw()}`; box.appendChild(f);
+    } else if (frameRoute(f) !== raw()) { try { f.contentWindow.location.hash = raw(); } catch (e) { /* the frame keeps its page */ } }
+    box.querySelectorAll("iframe[data-ver-frame]").forEach((x) => { x.hidden = x !== f; });
+  }
+
+  // the frame fills the window under this app's top bar (over its phone tab bar too: the framed app has its own)
+  function place() {
+    const box = document.getElementById("verframes"), top = document.querySelector("#proto .top"); if (!box || box.hidden) return;
+    box.style.top = `${Math.max(0, Math.round(top ? top.getBoundingClientRect().bottom : 0))}px`;
+  }
+
+  // ——— The Canvas Kit mockup over the app ———
   function pane() {
     const shell = document.getElementById("shell"); if (!shell) return;
     let p = document.getElementById("verpane");
-    if (ver === "v2" || ver === "v3") { if (p) p.remove(); shell.classList.remove("ver-covered"); return; }
+    if (ver !== "ck") { if (p) p.remove(); return; }
     if (!p) { p = document.createElement("section"); p.id = "verpane"; p.className = "verpane"; p.tabIndex = -1; shell.appendChild(p); }
-    shell.classList.add("ver-covered");
-    const r = cur(), { items, near } = versionsOf(ver, r), name = NAME[ver];
+    const { items, near } = ckOf(cur()), name = NAME[ver];
     p.setAttribute("aria-label", `${name} version of this screen`);
     if (!items.length) {
-      const L = SRC[ver] ? SRC[ver]() : [], seen = new Set(), list = L.filter((x) => !seen.has(x.route) && seen.add(x.route));
-      p.innerHTML = `<div class="verpane-h"><h2>No ${esc(name)} version of this screen</h2><p>${esc(name)} has ${list.length} screens. Open one, or go back to V3.</p>
+      const seen = new Set(), list = CK().filter((x) => !seen.has(x.route) && seen.add(x.route));
+      p.innerHTML = `<div class="verpane-h"><h2>No ${esc(name)} version of this screen</h2><p>${esc(name)} has ${list.length} mockups. Open one, or go back to V3.</p>
         <div class="verpane-acts"><button type="button" class="btn" data-ver="v3">Back to V3</button></div></div>
         <ul class="verpane-list">${list.map((x) => `<li><a href="#${esc(x.route)}">${esc(x.title)}</a></li>`).join("")}</ul>`;
       return;
     }
     if (pick >= items.length) pick = 0;
     const it = items[pick];
-    const body = it.img ? `<img class="verpane-img" src="${esc(it.img)}" alt="${esc(it.title)}">` : `<div class="verpane-fit" data-ver-fit>${it.draw()}</div>`;
-    p.innerHTML = `<div class="verpane-h"><h2>${esc(it.title)}</h2><p>${esc(name)}${near ? ", the nearest screen of this kind" : ""}${it.img ? " · a screenshot" : " · a mockup"}${items.length > 1 ? ` · ${pick + 1} of ${items.length}` : ""}</p>
+    p.innerHTML = `<div class="verpane-h"><h2>${esc(it.title)}</h2><p>${esc(name)}${near ? ", the nearest screen of this kind" : ""} · a mockup: Canvas Kit has no live app${items.length > 1 ? ` · ${pick + 1} of ${items.length}` : ""}</p>
       <div class="verpane-acts">${items.length > 1 ? items.map((x, i) => `<button type="button" class="btn sm" data-ver-pick="${i}" aria-pressed="${i === pick}">${i + 1}</button>`).join("") : ""}<button type="button" class="btn sm" data-ver="v3">Back to V3</button></div></div>
-      <div class="verpane-stage">${body}</div>`;
-    if (!it.img) {
-      // a mockup is inert: it shows, it does not navigate
-      p.querySelectorAll(".verpane-fit a[href]").forEach((a) => a.removeAttribute("href"));
-      fit();
-    }
+      <div class="verpane-stage"><div class="verpane-fit" data-ver-fit>${it.draw()}</div></div>`;
+    // a mockup is inert: it shows, it does not navigate
+    p.querySelectorAll(".verpane-fit a[href]").forEach((a) => a.removeAttribute("href"));
+    fit();
   }
   function fit() {
     const el = document.querySelector("[data-ver-fit]"); if (!el) return;
@@ -58007,33 +58027,60 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     el.style.height = `${Math.ceil(app.offsetHeight * z)}px`;
   }
 
-  function draw() { try { bar(); pane(); } catch (e) { /* the app keeps working without the bar */ } }
+  // ——— Drata's note, on a page it has no screen for ———
+  let listOpen = false;
+  function note() {
+    const shell = document.getElementById("shell"); if (!shell) return;
+    let n = document.getElementById("vernote");
+    if (ver !== "drata" || isDr(raw())) { if (n) n.remove(); listOpen = false; return; }
+    if (!n) { n = document.createElement("div"); n.id = "vernote"; n.className = "vernote"; n.setAttribute("role", "status"); shell.appendChild(n); }
+    const t = drOf(raw()), L = drList();
+    n.innerHTML = t
+      ? `<span>This is V3's page. Drata has its own.</span><a class="vernote-a" href="#${esc(t)}">Open Drata's</a>`
+      : `<span>Drata has no version of this page, so this is V3.</span><button type="button" class="vernote-a" aria-expanded="${listOpen}" data-ver-list>Drata's ${L.length} screens</button>${listOpen ? `<ul class="vernote-list">${L.map((x) => `<li><a href="#${esc(x.route)}">${esc(x.title)}</a></li>`).join("")}</ul>` : ""}`;
+  }
+
+  function draw() { try { bar(); frames(); pane(); note(); } catch (e) { /* the app keeps working without the bar */ } }
   function choose(v) {
     if (!NAME[v]) return;
-    ver = v; pick = 0;
+    const from = ver;
+    // leaving a frame brings this app to where you went in it
+    if (FRAMES[from] && from !== v) { const f = frameOf(from), fr = f ? frameRoute(f) : ""; if (fr && fr !== raw()) { ver = v; try { sessionStorage.setItem(KEY, v); } catch (e) { /* not kept */ } location.hash = fr; } }
+    // leaving Drata on one of its screens goes back to the page it redoes
+    if (from === "drata" && v !== "drata" && isDr(raw())) { const b = backOf(raw()); if (b) location.hash = b; }
+    ver = v; pick = 0; listOpen = false;
     try { sessionStorage.setItem(KEY, v); } catch (e) { /* not kept */ }
-    if (v === "v2" && PA.v3.on()) PA.v3.set(false);
-    else if (v !== "v2" && !PA.v3.on()) PA.v3.set(true);
+    if (OFF[v] && PA.v3.on()) PA.v3.set(false);
+    else if (!OFF[v] && !PA.v3.on()) PA.v3.set(true);
+    if (v === "drata") { const t = drOf(raw()); if (t && t !== raw()) location.hash = t; }
     draw();
     const p = document.getElementById("verpane"); if (p) p.focus({ preventScroll: true });
   }
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     const b = t.closest("[data-ver]"); if (b) { e.preventDefault(); choose(b.dataset.ver); return; }
-    const k = t.closest("[data-ver-pick]"); if (k) { e.preventDefault(); pick = +k.dataset.verPick || 0; pane(); }
+    const k = t.closest("[data-ver-pick]"); if (k) { e.preventDefault(); pick = +k.dataset.verPick || 0; pane(); return; }
+    const l = t.closest("[data-ver-list]"); if (l) { e.preventDefault(); listOpen = !listOpen; note(); return; }
     // V3's own Back to v2 switch keeps the bar in step
-    if (t.closest("[data-v3-set]")) setTimeout(() => { ver = PA.v3.on() ? (ver === "v2" ? "v3" : ver) : "v2"; try { sessionStorage.setItem(KEY, ver); } catch (err) { /* not kept */ } draw(); }, 0);
+    if (t.closest("[data-v3-set]")) setTimeout(() => { ver = PA.v3.on() ? (OFF[ver] ? "v3" : ver) : (OFF[ver] ? ver : "v2"); try { sessionStorage.setItem(KEY, ver); } catch (err) { /* not kept */ } draw(); }, 0);
   });
-  window.addEventListener("hashchange", () => { pick = 0; setTimeout(draw, 0); });
-  window.addEventListener("v3change", (e) => { const on = !!(e.detail && e.detail.on); if (!on && ver !== "v2") ver = "v2"; else if (on && ver === "v2") ver = "v3"; draw(); });
-  window.addEventListener("resize", fit);
+  // in Drata, moving to a page it redoes opens its screen, except to the page a Drata screen redoes (its See current stays on V3's)
+  const sameAs = (dr, r) => DR().some((x) => x.after.route === dr && x.current.route === r);
+  let was = raw();
+  window.addEventListener("hashchange", () => {
+    const r = raw(), prev = was; was = r; pick = 0; listOpen = false;
+    if (ver === "drata" && !isDr(r) && !(isDr(prev) && sameAs(prev, r))) { const t = drOf(r); if (t) { location.replace("#" + t); return; } }
+    setTimeout(draw, 0);
+  });
+  window.addEventListener("v3change", (e) => { const on = !!(e.detail && e.detail.on); if (!on && !OFF[ver]) ver = "v2"; else if (on && OFF[ver]) ver = "v3"; draw(); });
+  window.addEventListener("resize", () => { fit(); place(); });
   const start = () => {
-    // the visit opens where it was left: v2 switches the live app off, every other version keeps V3 on
-    if (ver === "v2" && PA.v3.on()) PA.v3.set(false, { redraw: false });
+    // the visit opens where it was left: v2 and Vanta switch the live app off, every other version keeps V3 on
+    if (OFF[ver] && PA.v3.on()) PA.v3.set(false, { redraw: false });
     draw();
   };
   if (PA.v3.ready) PA.v3.ready(start); else setTimeout(start, 0);
-  PA.ver = { get: () => ver, set: choose, versionsOf: (v) => versionsOf(v, cur()) };
+  PA.ver = { get: () => ver, set: choose, drOf: () => drOf(raw()) };
 })();
 
 window.PA.start();
