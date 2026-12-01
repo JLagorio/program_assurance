@@ -54162,7 +54162,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       ["Reviewers", `${who("Ingrid Solberg", tag("Changes requested", "cau"))}${who("Marcus Ryde", tag("Gate", ""))}`],
       ["Labels", `<div class="ck3-tags">${tag("AC · Access Control")}${tag("High baseline")}${tag("Shared")}${tag("Remote access")}</div>`],
       ["Gate", `<div class="ck3-ms"><span><span class="ck-link">PDR · Preliminary design review</span></span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
-      ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span class="ck-muted">No POA&amp;M item yet</span></div>`],
+      ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("flag")}<span class="ck-link">Privileged Commands and Access judged partially satisfied</span></span><span>${ic("check")}<span class="ck-link">Block out-of-window privileged commands at the maintenance gateway</span> <span class="ck-muted">· POA&amp;M item, Completed, 3 of 3 milestones</span></span></div>`],
     ],
     people: ["Priya Raghavan", "D. Okafor", "Ingrid Solberg", "Marcus Ryde", "Victor Amsel"],
     acts: [["eye", "Watch this control"], ["map", "Map a requirement"], ["x", "Tailor out of the baseline", true], ["lock", "Lock conversation"]],
@@ -54183,7 +54183,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       <div class="ck3-ckg"><span class="ck3-ckg-h">2 to note ${ic("chev")}</span>${warn.map(check).join("")}</div>
       <div class="ck3-ckg"><span class="ck3-ckg-h">3 passing checks ${ic("right")}</span></div>
       <div class="ck3-pv"><span class="ck3-verdict ck3-pos">${ic("okc")}</span><div><b>In the program's baseline</b><span class="ck-muted">High, then Mission Assurance Overlay, then Program tailoring. No layer removes it.</span></div></div>
-      <div class="ck3-pv"><span class="ck3-verdict ck3-neu">${ic("waitc")}</span><div><b>Sign-offs: 1 of 3</b><span class="ck-muted">Assessor judged in draft · ISSO asked for changes · Gate reviewer has not signed off</span></div></div>`;
+      <div class="ck3-pv"><span class="ck3-verdict ck3-neu">${ic("waitc")}</span><div><b>Sign-offs: 1 of 3</b><span class="ck-muted">Assessor judged in draft · ISSE asked for changes · Gate reviewer has not signed off</span></div></div>`;
     const foot = `<span class="ck3-split">${btn("Open assessment campaign", "primary", null, "sm")}<span class="ck3-split-c ck3-split-p">${ic("chev")}</span></span><p class="ck-muted">The determination is made when the campaign publishes its results. Still in progress? <span class="ck-link">Ask a reviewer to look first</span></p>`;
     const main = `${head(C)}<div class="ck3-grid ck3-grid-narrow"><div class="ck3-col">${readyC(null)}${desc}</div></div>`;
     return withPanel(frame("Controls", main), panel("Readiness", "check", body, foot));
@@ -54193,7 +54193,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       ${cmt({ who: "Victor Amsel", when: "Nov 17", body: `<p>The report records the out-of-window command as logged and admitted.</p>`, rx: [["👍", 3]] })}
       ${cmt({ who: "Marcus Ryde", role: "Gate reviewer", when: "Nov 16", body: `<p>For PDR on the 24th: is this a condition on the gate, or does it go to the POA&amp;M with a date?</p>`, rx: [["👀", 1]] })}
       ${cmt({ who: "D. Okafor", role: "Assessor", when: "Nov 14", noRx: true, body: "", thread: thread("AC-17(04)(a)[03]", "on objective [03]", "Unresolved", [["D. Okafor", "Other than satisfied until the gateway refuses a command outside the window."], ["Priya Raghavan", "Fair. The gateway has to refuse it, not just log it."]]) })}
-      ${cmt({ who: "Ingrid Solberg", role: "ISSO", when: "Nov 15", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Ingrid Solberg", "To revise: the out-of-window command was admitted."]]) })}`;
+      ${cmt({ who: "Ingrid Solberg", role: "ISSE", when: "Nov 15", noRx: true, body: "", thread: thread("Test report · v2", "on evidence", "Resolved", [["Ingrid Solberg", "To revise: the out-of-window command was admitted."]]) })}`;
     const foot = `<div class="ck3-pc-c">${av("Ingrid Solberg")}<span class="ck3-pc-i"><span class="ck-muted">Add a comment</span></span></div>`;
     const main = `${head(C)}<div class="ck3-grid ck3-grid-narrow"><div class="ck3-col">${readyC(null)}${desc}</div></div>`;
     return withPanel(frame("Controls", main), panel("Comments", "chat", body, foot));
@@ -54226,7 +54226,7 @@ window.PA_CK2 = [{"id": "activity","title": "Program activity","group": "The pro
       label: "Program details",
       since: [["check", "<b>12 evidence versions</b> accepted"], ["chat", "<b>R. Calloway</b> commented on PDR"], ["flag", "<b>9 draft findings</b> recorded"]],
       secs: [
-        ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Ingrid Solberg", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
+        ["Roles", `${who("R. Calloway", tag("AO"))}${who("Joel Barrantes", tag("ISSM"))}${who("Priya Raghavan", tag("ISSO"))}${who("D. Okafor", tag("Lead assessor"))}`],
         ["Labels", `<div class="ck3-tags">${tag("Impact High")}${tag("Increment 2")}${tag("Mission system")}${tag("Customer A")}</div>`],
         ["Next gate", `<div class="ck3-ms"><span class="ck-link">PDR · Preliminary design review</span><span class="ck-bar"><span style="width:50%"></span></span><span class="ck-muted">Due Nov 24 · 2 of 4 criteria met</span></div>`],
         ["Linked work", `<div class="ck3-lw"><span>${ic("clip2")}<span class="ck-link">Expanded control set assessment</span></span><span>${ic("award")}<span class="ck-link">PDR package · version 2</span></span><span>${ic("doc")}<span class="ck-link">SSP · revision 4</span></span></div>`],
