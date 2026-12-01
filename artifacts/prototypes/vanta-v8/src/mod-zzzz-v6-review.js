@@ -517,7 +517,9 @@
     }
     const isDr = r.startsWith("dr-");
     const v3 = !!(PA.v3 && PA.v3.on());
-    const ver = isDr ? "dr" : v3 ? "v3" : "v2";
+    // the version bar's Canvas Kit is V3 in Canvas Kit's look: its notes and votes are Canvas Kit's, not V3's
+    const ck = v3 && !isDr && !!(PA.ver && PA.ver.get && PA.ver.get() === "ck");
+    const ver = isDr ? "dr" : ck ? "ck" : v3 ? "v3" : "v2";
     let s = null, sub = 0;
     const o = origin && origin.route === r && origin.ver === ver && ss.find((x) => x.key === origin.key);
     if (o) { s = o; sub = origin.sub; }

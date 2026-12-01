@@ -39,7 +39,9 @@
     const POAM = A.POAM.map((p) => Object.assign({}, p, { ms: msNow(p) }));
     const req = I.find((x) => x.title === "Unmet requirement REQ-100");
     const plan = req ? POAM.find((p) => p.title === req.poam) : null;
-    return { A, I, R: A.RISKS, P: POAM, sev: by(I, "sev", SEVS), rsev: by(A.RISKS, "sev", SEVS), pst: by(A.POAM, "status", PST), late: I.filter((x) => x.late).length,
+    // the risks as the working register holds them (a reassessment moves its severity, likelihood and impact), else as recorded
+    const R = E3 && E3.risksNow && PA.v3 && PA.v3.wsx() ? E3.risksNow() : A.RISKS;
+    return { A, I, R, P: POAM, sev: by(I, "sev", SEVS), rsev: by(R, "sev", SEVS), pst: by(A.POAM, "status", PST), late: I.filter((x) => x.late).length,
       noOwner: I.filter((x) => !x.owner).length, ms, plan, msAll: POAM.reduce((n, p) => n + p.ms.length, 0), msDone: POAM.reduce((n, p) => n + p.ms.filter((m) => m.status === "completed").length, 0) };
   };
 
