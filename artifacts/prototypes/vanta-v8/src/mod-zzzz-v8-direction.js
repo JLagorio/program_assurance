@@ -13,8 +13,18 @@
   const ROUTE = "before-after-direction";
   const W = 1440;
 
+  // The Board's picks (mod-zzzz-v8-board.js) the screens are drawn with: each is a data-x-<row> attribute on the frame,
+  // which the end of mod-zzzz-v8-direction.css reads for the looks, and a branch below for the parts. With none, the recommendation.
+  let P = {};
+  const pk = (k, d) => P[k] || d;
+  const attrs = () => Object.keys(P).map((k) => ` data-x-${esc(k)}="${esc(P[k])}"`).join("");
   // Flat: the same frame, marked so the CSS takes its shadows off.
-  const flat = (html) => html.replace('class="ck-app"', 'class="ck-app dir"');
+  const flat = (html) => html.replace('class="ck-app"', `class="ck-app dir"${attrs()}`);
+  // An empty value: in words, a dash or nothing at all.
+  const blank = (words) => { const e = pk("empty", "dash"); return e === "words" ? muted(words) : e === "dash" ? muted("—") : ""; };
+  const who = (name) => (name ? avatar(name) : pk("empty", "dash") === "words" ? avatar("") : blank("Unassigned"));
+  const two = () => pk("cell", "one") === "two";
+  const t2 = (a, b) => `<span class="ck-t2"><span class="ck-t2a">${a}</span><span class="ck-t2b">${b}</span></span>`;
   const frame = (on, main, nav, kind) => flat(K.frame(on, main, nav, kind));
   const withPanel = (html, p) => html.replace(/<\/main>\s*<\/div>/, `</main>${p}</div>`);
 
@@ -22,17 +32,37 @@
   const ph = (title, actions) => `<div class="ck-ph"><div class="ck-ph-t"><h1>${esc(title)}</h1></div><div class="ck-ph-a">${actions || ""}</div></div>`;
   const views = (xs, on) => `<span class="dir-views">${xs.map(([t, n]) => `<span class="dir-view${t === on ? " on" : ""}">${esc(t)}${n != null ? `<span>${esc(n)}</span>` : ""}</span>`).join("")}</span>`;
   // One toolbar row: search, saved views, filters, then Columns and the one primary.
-  const bar = (ph0, vs, on, filters, primary) => `<div class="ck-toolbar dir-tb">${search(ph0)}${views(vs, on)}${filters.map(select).join("")}<span class="ck-sp"></span>${iconBtn("list", "Columns")}${primary ? btn(primary, "primary", "plus", "sm") : ""}</div>`;
-  const eye = `<span class="dir-eye" title="Preview" aria-label="Preview">${ic("dot")}</span>`;
+  const bar = (ph0, vs, on, filters, primary) => {
+    const t = pk("toolbar", "v3"), add = primary ? btn(primary, "primary", "plus", "sm") : "";
+    if (t === "v2") return `<div class="dir-tb2"><span class="ck-muted">${esc([`${vs[0][1]} in all`, ...vs.slice(1).map(([x, n]) => `${n} ${x.toLowerCase()}`)].join(" · "))}</span>
+      <div class="ck-row">${vs.slice(1).map(([x, n]) => pill(x, n)).join("")}</div>
+      <div class="ck-toolbar dir-tb">${search(ph0)}${filters.map(select).join("")}<span class="ck-sp"></span>${iconBtn("list", "Columns")}${add}</div></div>`;
+    if (t === "min") return `<div class="ck-toolbar dir-tb">${search(ph0)}${btn("Filter", "secondary", "filter", "sm")}<span class="ck-sp"></span>${add}</div>`;
+    return `<div class="ck-toolbar dir-tb">${search(ph0)}${views(vs, on)}${filters.map(select).join("")}<span class="ck-sp"></span>${iconBtn("list", "Columns")}${add}</div>`;
+  };
+  const eye0 = `<span class="dir-eye" title="Preview" aria-label="Preview">${ic("dot")}</span>`;
+  const eyeOn = () => (pk("open", "v3") === "v3" ? eye0 : "");
   const link = (t) => `<span class="ck-link">${esc(t)}</span>`;
   const num = (v) => `<span class="dir-num">${esc(v)}</span>`;
   const none = muted("None");
+  // Details beside the body, or as a row of facts above it.
+  const cols = (body, title, rows) => (pk("details", "rail") === "strip"
+    ? `<dl class="dir-facts">${rows.filter(([, v]) => v !== "").map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>${body}`
+    : `<div class="dir-cols">${body}${rail(title, rows)}</div>`);
   const rail = (title, rows, extra) => `<aside class="dir-rail" aria-label="${esc(title)}"><div class="dir-rail-h"><h3>${esc(title)}</h3>${extra || ""}</div><dl class="dir-dl">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></aside>`;
   const stat = (label, value, tone) => `<div class="dir-stat${tone ? " dir-" + tone : ""}"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
   const marks = (xs) => `<div class="dir-strip" aria-hidden="true">${xs.map(([k, n]) => `<i class="dir-m-${k}" style="flex:${n}"></i>`).join("")}</div>`;
   const key = (xs) => `<div class="dir-key">${xs.map(([k, t, n]) => `<span><i class="dir-m-${k}"></i>${esc(t)}<b>${esc(n)}</b></span>`).join("")}</div>`;
   // The control status ladder, the product's own: each step done, the current one, the rest to come.
   const ladder = (steps) => `<ol class="dir-ladder">${steps.map(([t, v, s]) => `<li class="${s}"><span class="dir-ld-i">${s === "done" ? ic("check") : ""}</span><b>${esc(t)}</b><span>${esc(v)}</span></li>`).join("")}</ol>`;
+  // Where a control stands: the ladder, rings, a readiness box or one bar.
+  const standing = (steps) => {
+    const p = pk("progress", "ladder");
+    if (p === "rings") return `<div class="dir-rings">${[["Objectives mapped", 5], ["With evidence", 5], ["Assessed", 0]].map(([t, n]) => `<div>${K.ring(n, 5)}<span class="ck-muted">${esc(t)}</span></div>`).join("")}</div>`;
+    if (p === "console") return `<div class="bd-ready">${ic("alert")}<b>Not ready for a determination</b></div><div class="ck-row"><span class="ck-muted">Objectives assessed 0 of 5</span><span class="ck-muted">Sign-offs 1 of 3</span></div>`;
+    if (p === "bar") return `<div class="dir-pbar"><div class="ck-row"><b>Assessed</b><span class="ck-sp"></span><span class="ck-muted">Step 3 of 4</span></div>${K.bar(50)}</div>`;
+    return ladder(steps);
+  };
   const ev = (icon, who, what, when) => `<li class="dir-ev"><span class="dir-ev-i">${ic(icon)}</span><span><b>${esc(who)}</b> ${what}</span><span class="ck-muted">${esc(when)}</span></li>`;
   const cm = (who, role, when, text) => `<li class="dir-cm"><span class="ck-av">${esc(who.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase())}</span><div><div class="dir-cm-h"><b>${esc(who)}</b>${role ? pill(role) : ""}<span class="ck-muted">${esc(when)}</span><span class="ck-sp"></span>${iconBtn("more", "Comment actions")}</div><p>${esc(text)}</p></div></li>`;
   const composer = (ph0) => `<div class="dir-comp"><span class="ck-av ck-av-me">IS</span><span class="ck-input dir-comp-in"><span class="ck-muted">${esc(ph0)}</span></span>${btn("Comment", "secondary", null, "sm")}</div>`;
@@ -41,57 +71,77 @@
   const AC = {
     steps: [["Requirement", "5 of 5 objectives", "done"], ["Evidence", "5 of 5 objectives", "done"], ["Assessed", "0 of 5 published", "now"], ["Satisfied", "", "todo"]],
     comps: [["Maintenance Access Gateway", "Partially implemented", "1"], ["Mission Computer", "Partially implemented", "0"], ["Platform Management Controller", "Partially implemented", "0"], ["Ground data link", "Partially implemented", "0"]],
-    details: [["Status", status("Not assessed")], ["Owner", avatar("")], ["Baseline", "NIST SP 800-53 Rev 5 High"], ["Responsibility", "This system"], ["Family", link("AC Access Control")], ["Determined by", muted("Not determined")], ["Next step", link("Open assessment campaign")]],
+    details: () => [["Status", status("Not assessed")], ["Owner", who("")], ["Baseline", "NIST SP 800-53 Rev 5 High"], ["Responsibility", "This system"], ["Family", link("AC Access Control")], ["Determined by", blank("Not determined")], ["Next step", link("Open assessment campaign")]],
   };
-  const acActivity = () => `<ol class="dir-tl">
-      ${cm("Marcus Ryde", "Gate reviewer", "Nov 17", "Is AC-17(4) going to be published before PDR? It is one of the gate's controls.")}
-      ${ev("check", "D. Okafor", `judged 5 objectives in ${link("Expanded control set assessment")}`, "Nov 14")}
-      ${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}
-      ${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}
-    </ol>`;
+
+  // ——— A record's top, between the title and the tabs ———
+  const recTop = (statusText, facts, banner) => {
+    const t = pk("top", "v3");
+    if (t === "ck") return `<div class="ck-banner">${ic("dot")}<div>${esc(banner)}</div></div>`;
+    if (t === "console") return `<div class="ck-row">${status(statusText)}<span class="ck-muted">${esc(facts)}</span></div>`;
+    return "";
+  };
+  // Comments and activity: a section of the record, an Activity tab, or a long conversation.
+  const talk = (ph0, events) => {
+    const c = pk("comments", "section");
+    if (c === "tab") return "";
+    if (c === "console") return card("Conversation", `<ol class="dir-tl dir-tl-c">
+        <li class="dir-cm dir-cm-x"><span class="ck-av">MR</span><div><div class="dir-cm-h"><b>Marcus Ryde</b>${pill("Gate reviewer")}<span class="ck-muted">commented Nov 17</span></div><p>Is AC-17(4) going to be published before PDR? It is one of the gate's controls.</p><span class="bd-react">👍 2</span></div></li>
+        <li class="dir-cm dir-cm-x"><span class="ck-av">DO</span><div><div class="dir-cm-h"><b>D. Okafor</b><span class="ck-muted">replied Nov 17</span></div><p>Results go out with the interim set on Nov 21.</p></div></li>
+        ${events}</ol>${composer(ph0)}`, count(6));
+    return card("Comments and activity", `${composer(ph0)}<ol class="dir-tl">${events}</ol>`, count(4));
+  };
+  const withTalkTab = (xs) => (pk("comments", "section") === "tab" ? [...xs, ["Activity", 4]] : xs);
 
   // ——— 1. Program overview ———
   function overview() {
+    const o = pk("overview", "band");
+    const strip = card("560 controls", `${marks([["sat", 227], ["part", 48], ["na", 86], ["ne", 185], ["nr", 14]])}${key([["sat", "Satisfied", 227], ["part", "Partially satisfied", 48], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]])}`, `<span class="ck-sp"></span>${link("Open control status")}`);
+    const gate = card("PDR · Preliminary design review", table([{ t: "Criterion" }, { t: "Status", w: "180px" }], [["PDR package", status("Completed")], ["Requirements", status("Not ready")], ["SCTM workbook", status("Completed")], ["Connections", status("Not ready")], ["Boundary", status("To review")]]), `<span class="ck-sp"></span><span class="ck-muted">Due Nov 24</span>`);
+    let body;
+    if (o === "blocks") body = `<div class="dir-blocks">${[["Controls satisfied", "41%"], ["Open operational issues", "43"], ["Open risks", "40"], ["My tasks", "4"], ["Evidence to review", "88"], ["Requirements without evidence", "286"], ["Findings open", "31"], ["POA&M items late", "6"], ["Gates passed", "3 of 7"]].map(([l, v]) => card(l, `<b class="dir-big">${esc(v)}</b>`)).join("")}</div>${gate}`;
+    else if (o === "chart") body = `${card("Controls satisfied", `<div class="ck-row"><b class="dir-big">41%</b><span class="ck-muted">227 of 560</span></div>${marks([["sat", 227], ["part", 48], ["na", 86], ["ne", 185], ["nr", 14]])}${key([["sat", "Satisfied", 227], ["part", "Partially satisfied", 48], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]])}`)}${gate}`;
+    else body = `<div class="dir-stats">${stat("Controls satisfied", "41%")}${stat("Open operational issues", "43")}${stat("Open risks", "40")}${stat("My tasks", "4")}</div>${strip}${gate}`;
     const main = `${crumbs(["Programs", "WS-X90"])}
       ${ph("WS-X90 Sentinel Mission System", `${iconBtn("more", "More actions")}${btn("Open the PDR package", "primary")}`)}
       ${tabs([["Overview"], ["Team", 15], ["Activity"]], "Overview")}
-      <div class="dir-cols">
-        <div class="ck-stack">
-          <div class="dir-stats">${stat("Controls satisfied", "41%")}${stat("Open operational issues", "43")}${stat("Open risks", "40")}${stat("My tasks", "4")}</div>
-          ${card("560 controls", `${marks([["sat", 227], ["part", 48], ["na", 86], ["ne", 185], ["nr", 14]])}${key([["sat", "Satisfied", 227], ["part", "Partially satisfied", 48], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]])}`, `<span class="ck-sp"></span>${link("Open control status")}`)}
-          ${card("PDR · Preliminary design review", table([{ t: "Criterion" }, { t: "Status", w: "180px" }], [["PDR package", status("Completed")], ["Requirements", status("Not ready")], ["SCTM workbook", status("Completed")], ["Connections", status("Not ready")], ["Boundary", status("To review")]]), `<span class="ck-sp"></span><span class="ck-muted">Due Nov 24</span>`)}
-        </div>
-        ${rail("Program details", [["Authorization", status("ATO with conditions")], ["Impact", "High"], ["Phase", "TMRR"], ["Increment", "2"], ["Authorizing official", avatar("R. Calloway")], ["ISSM", avatar("Joel Barrantes")], ["Baseline", link("WS-X90 Tailored Security Baseline")]])}
-      </div>`;
+      ${cols(`<div class="ck-stack">${body}</div>`, "Program details", [["Authorization", status("ATO with conditions")], ["Impact", "High"], ["Phase", "TMRR"], ["Increment", "2"], ["Authorizing official", who("R. Calloway")], ["ISSM", who("Joel Barrantes")], ["Baseline", link("WS-X90 Tailored Security Baseline")]])}`;
     return frame("Overview", main);
   }
 
   // ——— 2. Controls register ———
   const CTL = [["AC-1", "Policy and Procedures", "Partially satisfied", "17", "17"], ["AC-2", "Account Management", "Satisfied", "26", "26"], ["AC-2(1)", "Automated System Account Management", "Satisfied", "1", "1"], ["AC-2(2)", "Automated Temporary and Emergency Account Management", "Satisfied", "1", "1"], ["AC-2(3)", "Disable Accounts", "Satisfied", "4", "4"], ["AC-2(4)", "Automated Audit Actions", "Satisfied", "5", "5"], ["AC-2(5)", "Inactivity Logout", "No evidence", "1", "0"], ["AC-2(7)", "Privileged User Accounts", "Not assessed", "4", "4"], ["AC-2(9)", "Restrictions on Use of Shared and Group Accounts", "Satisfied", "2", "2"], ["AC-17(4)", "Privileged Commands and Access", "Not assessed", "5", "5"]];
-  const ctlCols = [{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Status", w: "190px" }, { t: "Objectives mapped", n: true, w: "150px" }, { t: "With evidence", n: true, w: "130px" }];
-  const ctlRows = (on) => CTL.map(([c, t, s, m, e]) => [`<span class="dir-name${c === on ? " on" : ""}">${code(c)}${c === on ? eye : ""}</span>`, link(t), status(s), num(m), num(e)]);
+  const nameCell = (c, on) => `<span class="dir-name${c === on ? " on" : ""}">${code(c)}${c === on ? eyeOn() : ""}</span>`;
+  function ctlTable(on, wide) {
+    if (two()) return table([{ t: "Control" }, { t: "Status", w: "190px" }, ...(wide ? [{ t: "Objectives mapped", n: true, w: "150px" }, { t: "With evidence", n: true, w: "130px" }] : [])],
+      CTL.map(([c, t, s, m, e]) => [`<span class="dir-name${c === on ? " on" : ""}">${t2(esc(t), `${esc(c)} · ${esc(m)} objectives`)}${c === on ? eyeOn() : ""}</span>`, status(s), ...(wide ? [num(m), num(e)] : [])]), { foot: pager(1, 25, 560) });
+    return table([{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Status", w: "190px" }, ...(wide ? [{ t: "Objectives mapped", n: true, w: "150px" }, { t: "With evidence", n: true, w: "130px" }] : [])],
+      CTL.map(([c, t, s, m, e]) => [nameCell(c, on), link(t), status(s), ...(wide ? [num(m), num(e)] : [])]), { foot: pager(1, 25, 560) });
+  }
   function controls() {
     const main = `${ph("Controls")}
       ${tabs([["List", 560], ["Control status"], ["Baseline"]], "List")}
       ${bar("Find controls", [["All", 560], ["No requirement", 14], ["No evidence", 185]], "All", ["Family", "Status", "Owner"], "Add control")}
-      ${table(ctlCols, ctlRows(), { foot: pager(1, 25, 560) })}`;
+      ${ctlTable("AC-2(7)", true)}`;
     return frame("Controls", main);
   }
 
   // ——— 3. Control record ———
   function control() {
+    const evs = `${ev("check", "D. Okafor", `judged 5 objectives in ${link("Expanded control set assessment")}`, "Nov 14")}
+      ${ev("edit", "Ingrid Solberg", `asked for changes on ${link("Remote privileged command admission test report")}`, "Nov 13")}
+      ${ev("doc", "Priya Raghavan", "edited the implementation statement", "Nov 12")}`;
+    const c = pk("comments", "section");
     const main = `${crumbs(["Programs", "WS-X90", "Controls", "AC-17(4)"])}
       ${ph("Privileged Commands and Access", `${iconBtn("more", "Actions")}${btn("Open assessment campaign", "primary")}`)}
-      ${tabs([["Overview"], ["Objectives", 5], ["Requirements", 2], ["Evidence", 1], ["Findings", 1]], "Overview")}
-      <div class="dir-cols">
-        <div class="ck-stack">
-          ${card("", ladder(AC.steps), "", "dir-card-ladder")}
+      ${recTop("Not assessed", "Unassigned · NIST High · Expanded control set assessment", "Expanded control set assessment holds it.")}
+      ${tabs(withTalkTab([["Overview"], ["Objectives", 5], ["Requirements", 2], ["Evidence", 1], ["Findings", 1]]), "Overview")}
+      ${cols(`<div class="ck-stack">
+          ${card("", standing(AC.steps), "", "dir-card-ladder")}
           ${card("Implementation", `<p class="dir-prose">Remote privileged access exists on two paths, both bounded. The Maintenance Access Gateway admits a privileged command from a Maintenance Laptop only when the command is on the approved list, the laptop presents a current attestation and the session falls inside a scheduled window.</p>
-            ${table([{ t: "Component" }, { t: "Status", w: "200px" }, { t: "Evidence", n: true, w: "100px" }], AC.comps.map(([a, s, e]) => [link(a), status(s), num(e)]))}`, `<span class="ck-sp"></span>${iconBtn("edit", "Edit implementation")}`)}
-          ${card("Comments and activity", `${composer("Comment on AC-17(4)")}${acActivity()}`, count(4))}
-        </div>
-        ${rail("Control details", AC.details)}
-      </div>`;
+            ${table([{ t: "Component" }, { t: "Status", w: "200px" }, { t: "Evidence", n: true, w: "100px" }], AC.comps.map(([a, s, e]) => [two() ? t2(esc(a), "Contributes to AC-17(4)") : link(a), status(s), num(e)]))}`, `<span class="ck-sp"></span>${iconBtn("edit", "Edit implementation")}`)}
+          ${c === "console" ? talk("Comment on AC-17(4)", evs) : c === "tab" ? "" : talk("Comment on AC-17(4)", `${cm("Marcus Ryde", "Gate reviewer", "Nov 17", "Is AC-17(4) going to be published before PDR? It is one of the gate's controls.")}${evs}`)}
+        </div>`, "Control details", AC.details())}`;
     return frame("Controls", main);
   }
 
@@ -100,13 +150,13 @@
     const main = `${ph("Controls")}
       ${tabs([["List", 560], ["Control status"], ["Baseline"]], "List")}
       ${bar("Find controls", [["All", 560], ["No requirement", 14]], "All", ["Status"], "Add control")}
-      ${table([{ t: "Control", w: "110px" }, { t: "Name" }, { t: "Status", w: "170px" }], CTL.map(([c, t, s]) => [`<span class="dir-name${c === "AC-17(4)" ? " on" : ""}">${code(c)}${c === "AC-17(4)" ? eye : ""}</span>`, link(t), status(s)]), { foot: pager(1, 25, 560) })}`;
+      ${ctlTable("AC-17(4)", false)}`;
     const panel = `<aside class="ck-spanel dir-panel" aria-label="Control preview">
       <div class="ck-spanel-h"><b class="ck-spanel-n">Control preview</b><span class="ck-sp"></span>${iconBtn("left", "Previous control")}<span class="ck-muted">44 of 560</span>${iconBtn("right", "Next control")}${iconBtn("ext", "Open AC-17(4)")}${iconBtn("more", "Close Control preview")}</div>
       <div class="ck-spanel-b">
         <div class="ck-row ck-spanel-t"><h3>Privileged Commands and Access</h3><span class="ck-sp"></span>${btn("Edit", "primary", null, "sm")}${iconBtn("more", "More actions")}</div>
-        <dl class="dir-dl">${[["Control", code("AC-17(4)")], ["Status", status("Not assessed")], ["Owner", avatar("")], ["Next step", link("Open assessment campaign")]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-        ${ladder(AC.steps)}
+        <dl class="dir-dl">${[["Control", code("AC-17(4)")], ["Status", status("Not assessed")], ["Owner", who("")], ["Next step", link("Open assessment campaign")]].filter(([, v]) => v !== "").map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        ${standing(AC.steps)}
         <div class="dir-sec"><div class="ck-row"><b>Requirements</b>${count(2)}</div>${table([{ t: "Requirement", w: "110px" }, { t: "Evidence", n: true }], [[link("REQ-470"), num("1")], [link("REQ-078"), num("0")]])}</div>
       </div></aside>`;
     return withPanel(frame("Controls", main), panel);
@@ -115,30 +165,58 @@
   // ——— 5. Requirements register ———
   const REQ = [["REQ-001", "AC Enforcement Requirement 001", "Navigation & Timing Subsystem", "2", "1", "Supported"], ["REQ-002", "AC Verification Requirement 002", "Protected Network Gateway", "1", "1", "Supported"], ["REQ-003", "AC Configuration Requirement 003", "Platform Management Controller", "1", "1", "Supported"], ["REQ-004", "AC Monitoring Requirement 004", "Navigation & Timing Subsystem", "1", "0", "No evidence"], ["REQ-005", "AC Enforcement Requirement 005", "Mission Computer", "1", "1", "Supported"], ["REQ-006", "AC Verification Requirement 006", "Mission Computer", "1", "1", "Supported"], ["REQ-007", "AC Configuration Requirement 007", "Protected Network Gateway", "1", "1", "Supported"], ["REQ-008", "AC Monitoring Requirement 008", "Platform Management Controller", "2", "0", "No evidence"], ["REQ-009", "AC Enforcement Requirement 009", "Mission Computer", "1", "1", "Supported"]];
   function requirements() {
+    const t = two()
+      ? table([{ t: "Requirement" }, { t: "Controls", n: true, w: "100px" }, { t: "Evidence", n: true, w: "100px" }, { t: "Status", w: "160px" }], REQ.map(([c, t0, a, n, e, s]) => [t2(esc(t0), `${esc(c)} · ${esc(a)}`), num(n), num(e), status(s)]), { foot: pager(1, 25, 654) })
+      : table([{ t: "Code", w: "110px" }, { t: "Title" }, { t: "Allocated to", w: "250px" }, { t: "Controls", n: true, w: "100px" }, { t: "Evidence", n: true, w: "100px" }, { t: "Status", w: "160px" }], REQ.map(([c, t0, a, n, e, s]) => [code(c), link(t0), esc(a), num(n), num(e), status(s)]), { foot: pager(1, 25, 654) });
     const main = `${ph("Requirements")}
       ${tabs([["All", 654], ["Engineering", 640], ["CUSA-SSRD", 14]], "All")}
       ${bar("Find requirements", [["All", 654], ["No evidence", 286]], "All", ["Status", "Component", "Owner"], "Create requirement")}
-      ${table([{ t: "Code", w: "110px" }, { t: "Title" }, { t: "Allocated to", w: "250px" }, { t: "Controls", n: true, w: "100px" }, { t: "Evidence", n: true, w: "100px" }, { t: "Status", w: "160px" }], REQ.map(([c, t, a, n, e, s]) => [code(c), link(t), esc(a), num(n), num(e), status(s)]), { foot: pager(1, 25, 654) })}`;
+      ${t}`;
+    return frame("Requirements", main);
+  }
+
+  // ——— 5b. Requirement record ———
+  function requirement() {
+    const evs = `${ev("clip", "Priya Raghavan", `linked ${link("Remote privileged command admission test report")}`, "Nov 13")}${ev("edit", "Joel Barrantes", "edited the statement", "Nov 2")}`;
+    const main = `${crumbs(["Programs", "WS-X90", "Requirements", "REQ-470"])}
+      ${ph("Privileged commands are admitted only through the Maintenance Access Gateway", `${iconBtn("more", "Actions")}${btn("Edit requirement", "primary")}`)}
+      ${recTop("Supported", "Priya Raghavan · Engineering · 2 controls", "Two controls map it; one piece of evidence supports it.")}
+      ${tabs(withTalkTab([["Overview"], ["Controls", 2], ["Evidence", 1], ["Allocation", 1], ["History"]]), "Overview")}
+      ${cols(`<div class="ck-stack">
+          ${card("Statement", `<p class="dir-prose">The system shall admit a remote privileged command only through the Maintenance Access Gateway, from an attested Maintenance Laptop, for a command on the approved list and inside a scheduled maintenance window.</p>`)}
+          ${card("Controls", table([{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Coverage", w: "180px" }], [[code("AC-17(4)"), link("Privileged Commands and Access"), "Whole control"], [code("AC-17(1)"), link("Monitoring and Control"), "AC-17(01)[01]"]]), count(2))}
+          ${talk("Comment on REQ-470", evs)}
+        </div>`, "Requirement details", [["Status", status("Supported")], ["Owner", who("Priya Raghavan")], ["Type", "Engineering"], ["Allocated to", link("Maintenance Access Gateway")], ["Source", "CUSA-SSRD 3.2.4"], ["Verification", blank("No verification method")]])}`;
     return frame("Requirements", main);
   }
 
   // ——— 6. Evidence register ———
-  const EVI = [["Authorized internal-connection register and switch enforcement state", "Dataset", "REQ-518", "Nov 15", "Priya Raghavan"], ["Destruction certificates for six retired units", "Document", "REQ-435", "Nov 15", "Victor Amsel"], ["Maintenance session teardown verification test report", "Test record", "REQ-386", "Nov 15", "Joel Barrantes"], ["Pinned toolchain record export", "Dataset", "REQ-186", "Nov 15", "Joel Barrantes"], ["Protected information location map and location-change log", "Document", "REQ-592", "Nov 15", "Priya Raghavan"], ["Time source comparison test report", "Test record", "REQ-248", "Nov 15", "Ingrid Solberg"], ["REQ-127 configuration export, AU-9(3)", "Dataset", "REQ-127", "Nov 14", "Priya Raghavan"], ["REQ-523 configuration export, SC-7(21)", "Dataset", "REQ-523", "Nov 14", "Ingrid Solberg"]];
+  const EVI = [["Authorized internal-connection register and switch enforcement state", "Dataset", "REQ-518", "Nov 15", "Priya Raghavan"], ["Destruction certificates for six retired units", "Document", "REQ-435", "Nov 15", "Victor Amsel"], ["Maintenance session teardown verification test report", "Test record", "REQ-386", "Nov 15", "Joel Barrantes"], ["Pinned toolchain record export", "Dataset", "REQ-186", "Nov 15", ""], ["Protected information location map and location-change log", "Document", "REQ-592", "Nov 15", "Priya Raghavan"], ["Time source comparison test report", "Test record", "REQ-248", "Nov 15", "Ingrid Solberg"], ["REQ-127 configuration export, AU-9(3)", "Dataset", "REQ-127", "Nov 14", ""], ["REQ-523 configuration export, SC-7(21)", "Dataset", "REQ-523", "Nov 14", "Ingrid Solberg"]];
   function evidence() {
+    const t = two()
+      ? table([{ t: "Evidence" }, { t: "Last version", w: "130px" }, { t: "Owner", w: "200px" }], EVI.map(([t0, k, r, d, o]) => [t2(esc(t0), `${esc(k)} · ${esc(r)}`), esc(d), who(o)]), { foot: pager(1, 25, 368) })
+      : table([{ t: "Evidence" }, { t: "Kind", w: "140px" }, { t: "Requirement", w: "130px" }, { t: "Last version", w: "130px" }, { t: "Owner", w: "200px" }], EVI.map(([t0, k, r, d, o]) => [link(t0), esc(k), code(r), esc(d), who(o)]), { foot: pager(1, 25, 368) });
     const main = `${ph("Evidence")}
       ${tabs([["Artifacts", 368], ["Sources"]], "Artifacts")}
       ${bar("Find evidence", [["All", 368], ["Waiting on review", 88]], "All", ["Kind", "Owner"], "Add evidence")}
-      ${table([{ t: "Evidence" }, { t: "Kind", w: "140px" }, { t: "Requirement", w: "130px" }, { t: "Last version", w: "130px" }, { t: "Owner", w: "200px" }], EVI.map(([t, k, r, d, o]) => [link(t), esc(k), code(r), esc(d), avatar(o)]), { foot: pager(1, 25, 368) })}`;
+      ${t}`;
     return frame("Evidence", main);
   }
 
   // ——— 7. Risk register ———
   const RISK = [["Payload arm and release records become unverifiable as signing keys rotate", "Critical", "Mitigate", "Nov 2", true], ["A password on its own reaches WS-X90 at the flightline", "Critical", "Mitigate", "Dec 13"], ["Risk arising from REQ-039", "High", "Mitigate", "Oct 2", true], ["Risk arising from REQ-100", "High", "Mitigate", "Oct 6", true], ["The payload interlock's trust basis is asserted and six units identify themselves", "High", "Mitigate", "Nov 15", true], ["Low-rate exhaustion and unattributable egress at the WS-X90 external boundary", "High", "Mitigate", "Nov 22"], ["The mission link is unmonitored and three firmware domains cannot be verified", "High", "Mitigate", "Nov 30"], ["An unsealed service connector leaves a physical route into the maintenance bay", "High", "Mitigate", "Dec 8"], ["Risk arising from REQ-024", "Moderate", "Mitigate", "Dec 5"]];
+  const due = (d, late) => (late ? `<span class="ck-late">${esc(d)}</span>` : esc(d));
+  function riskTable(n) {
+    const xs = RISK.slice(0, n);
+    return two()
+      ? table([{ t: "Risk" }, { t: "Severity", w: "140px" }, { t: "Due", w: "130px" }], xs.map(([t, s, r, d, late]) => [t2(esc(t), `${esc(r)} · No owner`), status(s), due(d, late)]), { foot: pager(1, 25, 40) })
+      : table([{ t: "Risk" }, { t: "Severity", w: "140px" }, { t: "Response", w: "130px" }, { t: "Due", w: "130px" }], xs.map(([t, s, r, d, late]) => [link(t), status(s), esc(r), due(d, late)]), { foot: pager(1, 25, 40) });
+  }
   function risks() {
     const main = `${ph("Risks")}
       ${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}
       ${bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity", "Response", "Owner"], "Create risk")}
-      ${table([{ t: "Risk" }, { t: "Severity", w: "140px" }, { t: "Response", w: "130px" }, { t: "Due", w: "130px" }], RISK.map(([t, s, r, d, late]) => [link(t), status(s), esc(r), late ? `<span class="ck-late">${esc(d)}</span>` : esc(d)]), { foot: pager(1, 25, 40) })}`;
+      ${riskTable(9)}`;
     return frame("Risks", main);
   }
 
@@ -146,27 +224,40 @@
   function finding() {
     const main = `${crumbs(["Programs", "WS-X90", "Findings", "AC-17(4)"])}
       ${ph("Privileged Commands and Access judged partially satisfied", `${iconBtn("more", "Actions")}${btn("Create remediation item", "primary")}`)}
-      ${tabs([["Overview"], ["Evidence", 1], ["Risks", 0]], "Overview")}
-      <div class="dir-cols">
-        <div class="ck-stack">
+      ${recTop("Partially satisfied", "D. Okafor · Draft results · Nov 14", "Draft results: nothing is decided until they are published.")}
+      ${tabs(withTalkTab([["Overview"], ["Evidence", 1], ["Risks", 0]]), "Overview")}
+      ${cols(`<div class="ck-stack">
           ${card("What the assessor found", `<p class="dir-prose">AC-17(04)(a)[03] is not met: a privileged command from the ground data link was admitted outside a scheduled maintenance window during the November 14 test.</p>`)}
           ${card("Objectives", table([{ t: "Objective", w: "200px" }, { t: "Determination" }], [[code("AC-17(04)(a)[01]"), status("Satisfied")], [code("AC-17(04)(a)[02]"), status("Satisfied")], [code("AC-17(04)(a)[03]"), status("Other than satisfied")], [code("AC-17(04)(b)[01]"), status("Satisfied")], [code("AC-17(04)(b)[02]"), status("Satisfied")]]), count(5))}
           ${card("Remediation", `<div class="dir-empty"><b>No remediation item</b>${btn("Create remediation item", "secondary", "plus", "sm")}</div>`)}
           ${card("Risks", `<div class="dir-empty"><b>No risk recorded</b>${btn("Create risk", "secondary", "plus", "sm")}</div>`)}
-        </div>
-        ${rail("Finding details", [["Determination", status("Partially satisfied")], ["Control", link("AC-17(4)")], ["Results", status("Draft")], ["Campaign", link("Expanded control set assessment")], ["Assessor", avatar("D. Okafor")], ["Judged", "Nov 14"]])}
-      </div>`;
+        </div>`, "Finding details", [["Determination", status("Partially satisfied")], ["Control", link("AC-17(4)")], ["Results", status("Draft")], ["Campaign", link("Expanded control set assessment")], ["Assessor", who("D. Okafor")], ["Judged", "Nov 14"]])}`;
     return frame("Findings", main);
   }
 
   // ——— Monitoring checks: v1 and v2's Vanta-style checks, as a register of their own ———
   const CHK = [["ACAS vulnerability scan, mission network", "Overdue", "Monthly", "Nov 15", "4", "Joel Barrantes"], ["STIG compliance scan", "Overdue", "Monthly", "Nov 11", "75", "Joel Barrantes"], ["Known-affected components, from each SBOM", "Overdue", "Each release", "Nov 9", "", "Ingrid Solberg"], ["POA&M review", "Due soon", "Monthly", "Nov 21", "", "Priya Raghavan"], ["Privileged account review", "Due soon", "Quarterly", "Dec 1", "", "Victor Amsel"], ["Audit log review sampling", "On schedule", "Quarterly", "Dec 23", "", "Nadia Fournier"], ["Configuration baseline audit", "On schedule", "Quarterly", "Dec 28", "", "Ingrid Solberg"], ["Evidence renewed before it expires", "On schedule", "Daily", "Feb 1", "", ""]];
   function checks() {
+    const t = two()
+      ? table([{ t: "Check" }, { t: "Status", w: "160px" }, { t: "Next run", w: "120px" }, { t: "Findings", n: true, w: "100px" }], CHK.map(([t0, s, c, n, f, o]) => [t2(esc(t0), `${esc(c)}${o ? ` · ${esc(o)}` : ""}`), status(s), esc(n), f ? num(f) : blank("No findings")]), { foot: pager(1, 12, 12) })
+      : table([{ t: "Check" }, { t: "Status", w: "160px" }, { t: "Cadence", w: "130px" }, { t: "Next run", w: "120px" }, { t: "Findings", n: true, w: "100px" }, { t: "Owner", w: "200px" }], CHK.map(([t0, s, c, n, f, o]) => [link(t0), status(s), esc(c), esc(n), f ? num(f) : blank("No findings"), who(o)]), { foot: pager(1, 12, 12) });
     const main = `${ph("Assessments")}
       ${tabs([["Campaigns", 4], ["Monitoring checks", 12], ["Findings", 174]], "Monitoring checks")}
       ${bar("Find checks", [["All", 12], ["Overdue", 3]], "All", ["Status", "Cadence", "Owner"], "Add check")}
-      ${table([{ t: "Check" }, { t: "Status", w: "160px" }, { t: "Cadence", w: "130px" }, { t: "Next run", w: "120px" }, { t: "Findings", n: true, w: "100px" }, { t: "Owner", w: "200px" }], CHK.map(([t, s, c, n, f, o]) => [link(t), status(s), esc(c), esc(n), f ? num(f) : muted("—"), avatar(o)]), { foot: pager(1, 12, 12) })}`;
+      ${t}`;
     return frame("Assessments", main);
+  }
+
+  // ——— Programs: the workspace's register ———
+  const PRG = [["WS-X90 Sentinel Mission System", "TMRR", "High", "41%", "40", "PDR Nov 24"], ["X800 Missile", "EMD", "High", "68%", "12", "CDR Jan 12"], ["Corporate identity provider", "Sustainment", "Moderate", "88%", "3", ""], ["R210 Standard CUSA variant", "TMRR", "High", "22%", "17", "SRR Dec 4"], ["Ground data link refresh", "MSA", "Moderate", "9%", "6", "ASR Feb 2"], ["Flight test range instrumentation", "EMD", "Low", "57%", "2", ""]];
+  function programs() {
+    const t = two()
+      ? table([{ t: "Program" }, { t: "Controls satisfied", n: true, w: "160px" }, { t: "Open risks", n: true, w: "120px" }, { t: "Next gate", w: "150px" }], PRG.map(([n, ph0, im, s, r, g]) => [t2(esc(n), `${esc(ph0)} · Impact ${esc(im)}`), num(s), num(r), g ? esc(g) : blank("No gate scheduled")]), { foot: pager(1, 6, 6) })
+      : table([{ t: "Program" }, { t: "Phase", w: "130px" }, { t: "Impact", w: "120px" }, { t: "Controls satisfied", n: true, w: "160px" }, { t: "Open risks", n: true, w: "120px" }, { t: "Next gate", w: "150px" }], PRG.map(([n, ph0, im, s, r, g]) => [link(n), esc(ph0), esc(im), num(s), num(r), g ? esc(g) : blank("No gate scheduled")]), { foot: pager(1, 6, 6) });
+    const main = `${ph("Programs")}
+      ${bar("Find programs", [["All", 6], ["Gate this month", 2]], "All", ["Phase", "Impact"], "Create program")}
+      ${t}`;
+    return frame("Programs", main, K.WNAV, "workspace");
   }
 
   // ——— 9. Create form ———
@@ -182,7 +273,7 @@
       </div></div>`;
     return frame("Risks", risksMain() + modal);
   }
-  const risksMain = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}${bar("Find risks", [["Open", 40]], "Open", ["Severity"], "Create risk")}${table([{ t: "Risk" }, { t: "Severity", w: "140px" }, { t: "Due", w: "130px" }], RISK.slice(0, 6).map(([t, s, , d]) => [link(t), status(s), esc(d)]))}`;
+  const risksMain = () => `${ph("Risks")}${tabs([["Risks", 40], ["POA&M", 31]], "Risks")}${bar("Find risks", [["Open", 40]], "Open", ["Severity"], "Create risk")}${riskTable(6)}`;
 
   // ——— 10. Phone ———
   function phone() {
@@ -192,15 +283,19 @@
     const a = dev("Control record", `<div class="ck-crumbs"><span class="ck-link">Controls</span>${ic("right")}<span>AC-17(4)</span></div>
       <h1 class="ckp-h1">Privileged Commands and Access</h1>
       <div class="ck-row">${btn("Open assessment campaign", "primary", null, "sm")}${iconBtn("more", "Actions")}</div>
-      ${ptabs([["Overview"], ["Objectives", 5], ["Requirements", 2], ["Evidence", 1]], "Overview")}
+      ${recTop("Not assessed", "Unassigned · NIST High", "Expanded control set assessment holds it.")}
+      ${ptabs(withTalkTab([["Overview"], ["Objectives", 5], ["Requirements", 2], ["Evidence", 1]]), "Overview")}
       <div class="dir-disc">${ic("right")}<b>Control details</b><span class="ck-sp"></span>${status("Not assessed")}</div>
-      ${card("", ladder(AC.steps), "", "dir-card-ladder")}
-      ${card("Comments and activity", `${composer("Comment")}<ol class="dir-tl">${ev("check", "D. Okafor", "judged 5 objectives", "Nov 14")}${ev("doc", "Priya Raghavan", "edited the implementation", "Nov 12")}</ol>`, count(4))}`);
+      ${card("", standing(AC.steps), "", "dir-card-ladder")}
+      ${talk("Comment", `${ev("check", "D. Okafor", "judged 5 objectives", "Nov 14")}${ev("doc", "Priya Raghavan", "edited the implementation", "Nov 12")}`)}`);
     const b = dev("Controls register", `<div class="ck-row"><h1 class="ckp-h1">Controls</h1><span class="ck-sp"></span>${count(560)}</div>
       <span class="ck-input ck-input-search ckp-full">${ic("search")}<span>Find controls</span></span>
       <div class="ck-row">${views([["All", 560], ["No evidence", 185]], "All")}</div>
-      <div class="ckp-list">${CTL.slice(0, 8).map(([c, t, s]) => `<div class="ckp-li dir-pli"><span class="dir-pli-t">${code(c)}<span>${esc(t)}</span></span>${status(s)}</div>`).join("")}</div>`);
-    return `<div class="ck-app dir ckp-stage" style="width:${W}px">${a}${b}</div>`;
+      <div class="ckp-list">${CTL.slice(0, 8).map(([c, t, s]) => `<div class="ckp-li dir-pli">${two() ? `<span class="dir-pli-t">${t2(esc(t), esc(c))}</span>` : `<span class="dir-pli-t">${code(c)}<span>${esc(t)}</span></span>`}${status(s)}</div>`).join("")}</div>`);
+    const c = dev("Risks", `<div class="ck-row"><h1 class="ckp-h1">Risks</h1><span class="ck-sp"></span>${btn("Create risk", "primary", "plus", "sm")}</div>
+      <span class="ck-input ck-input-search ckp-full">${ic("search")}<span>Find risks</span></span>
+      <div class="ckp-list">${RISK.slice(0, 7).map(([t, s, , d, late]) => `<div class="ckp-li dir-pli"><span class="dir-pli-t">${two() ? t2(esc(t), `Due ${esc(d)}`) : `<span>${esc(t)}</span>`}</span>${status(s)}</div>`).join("")}</div>`);
+    return `<div class="ck-app dir ckp-stage"${attrs()} style="width:${W}px">${a}${b}${c}</div>`;
   }
 
   // ——— What was chosen, from where ———
@@ -220,6 +315,8 @@
     ["evidence", "Evidence", evidence, "evidence"],
     ["risks", "Risks", risks, "risks"],
     ["checks", "Monitoring checks", checks, "assessments"],
+    ["programs", "Programs", programs, "programs"],
+    ["requirement", "Requirement record", requirement, null],
     ["finding", "Assessment finding", finding, null],
     ["form", "Create risk", form, "risks"],
     ["phone", "On a phone", phone, null],
@@ -258,5 +355,30 @@
   ROUTE_NAV[ROUTE] = "before-after";
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   // No tab of its own: the Board (mod-zzzz-v8-board.js) shows these screens as its last section.
-  PA.dirba = { count: () => SCREENS.length, draw: (id) => { const s = SCREENS.find((x) => x[0] === id); return s ? s[2]() : ""; } };
+  // draw(id, picks): one screen drawn with the Board's picks; list(): the screens in order, [id, title].
+  PA.dirba = {
+    count: () => SCREENS.length,
+    list: () => SCREENS.map(([id, t]) => [id, t]),
+    draw: (id, picks) => { const s = SCREENS.find((x) => x[0] === id); if (!s) return ""; const was = P; P = picks || {}; try { return s[2](); } finally { P = was; } },
+    // part(name, picks): one piece of a screen drawn with the picks, for the Board's thumbnails.
+    part: (name, picks) => {
+      const was = P; P = picks || {};
+      try {
+        const f = {
+          toolbar: () => bar("Find risks", [["Open", 40], ["No owner", 40]], "Open", ["Severity"], "Create risk"),
+          progress: () => standing(AC.steps),
+          top: () => `<b class="bd-h">Privileged Commands and Access</b>${recTop("Not assessed", "Unassigned · NIST High", "Expanded control set assessment holds it.")}${tabs(withTalkTab([["Overview"], ["Objectives", 5]]), "Overview")}`,
+          comments: () => (pk("comments", "section") === "tab" ? tabs([["Overview"], ["Objectives", 5], ["Activity", 4]], "Activity") : talk("Comment", ev("check", "D. Okafor", "judged 5 objectives", "Nov 14"))),
+          details: () => cols(`<div class="ck-stack">${card("Implementation", `<p class="dir-prose">Remote privileged access exists on two paths.</p>`)}</div>`, "Control details", [["Status", status("Not assessed")], ["Owner", who("")], ["Family", link("AC Access Control")]]),
+          empty: () => `<dl class="dir-dl bd-dl">${[["Owner", who("")], ["Determined", blank("Not determined")], ["Due", blank("No due date")]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`,
+          cell: () => (two() ? table([{ t: "Control" }, { t: "Status", w: "130px" }], CTL.slice(0, 2).map(([c, t, x]) => [t2(esc(t), esc(c)), status(x)]))
+            : table([{ t: "Control", w: "74px" }, { t: "Name" }, { t: "Status", w: "130px" }], CTL.slice(0, 2).map(([c, t, x]) => [code(c), link(t), status(x)]))),
+          rows: () => table([{ t: "Control", w: "74px" }, { t: "Name" }, { t: "Status", w: "130px" }], CTL.slice(5, 8).map(([c, t, x]) => [code(c), link(t), status(x)])),
+          open: () => table([{ t: "Control", w: "96px" }, { t: "Name" }], CTL.slice(8, 10).map(([c, t]) => [nameCell(c, "AC-17(4)"), link(t)])),
+          people: () => `<div class="bd-stack">${who("Priya Raghavan")}${who("Joel Barrantes")}</div>`,
+        }[name];
+        return f ? f() : "";
+      } finally { P = was; }
+    },
+  };
 })();

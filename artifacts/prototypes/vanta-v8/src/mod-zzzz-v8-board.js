@@ -1,8 +1,10 @@
-// About › Before & after › Board (route before-after-board): the design broken into parts and built back up. Atoms first
-// (surfaces, type, buttons, statuses, cards, empty values, table cells), then parts made of them (the toolbar, how a row
-// opens, a record's top, a control's progress, comments, an overview), then the screens assembled from the recommended
-// picks (PA.dirba, mod-zzzz-v8-direction.js). Each row is one small choice: the versions side by side, the recommendation
-// chosen until the reader taps another. A pick is saved in the artifact's db collection "feedback" as pick~<row>
+// About › Before & after › Board (route before-after-board): the design broken into parts and built back up. Atoms (page,
+// type, accent, corners, buttons, statuses, cards, tabs, links, people, counts, empty values, cells, row height), then
+// parts (navigation, top bar, the toolbar, how a row opens, a record's top and details, a control's progress, comments,
+// an overview). Each row is one choice with its versions side by side, each drawn with every other pick, so options mix
+// and match; the live screen beside the rows is drawn from the picks (PA.dirba, mod-zzzz-v8-direction.js, and the looks
+// in the end of mod-zzzz-v8-direction.css) and tries an option while it is pointed at. "1 or 2" puts the current pick against each other
+// option in turn, as an eye test does. A pick is saved in the artifact's db collection "feedback" as pick~<row>
 // ({ kind: "pick", row, pick, at }), or in this browser's localStorage when the db cannot be reached. Mockups only.
 (function () {
   const PA = window.PA; if (!PA || !PA.S || !PA.ckkit) return;
@@ -12,62 +14,65 @@
   const ROUTE = "before-after-board";
   const LS = "pa-board-picks";
 
-  // ——— The three looks a variant is drawn in ———
-  const today = (x) => `<div class="bd-v bd-today">${x}</div>`;
-  const ck = (x) => `<div class="ck-app bd-v bd-ck">${x}</div>`;
-  const flat = (x) => `<div class="ck-app dir bd-v bd-ck">${x}</div>`;
-  const tpill = (t) => h.pill("status", t);
+  // ——— The rows: each a choice, its options with where they come from, and the screen that shows it best ———
   const kbtn = K.btn, kst = K.status;
-
-  // ——— The rows ———
+  const part = (name) => (k, p) => (PA.dirba && PA.dirba.part ? PA.dirba.part(name, p) : "");
+  const same = (html) => () => html;
+  const SNIP = {
+    surface: same(`<div class="bd-page">${K.card("Open risks", `<b class="bd-big">40</b>`)}${K.card("Open issues", `<b class="bd-big">43</b>`)}</div>`),
+    type: same(`<div class="bd-type"><b>Privileged Commands and Access</b><span>Remote privileged access exists on two paths, both bounded.</span></div>`),
+    accent: same(`<div class="bd-stack"><div class="bd-row">${kbtn("Create risk", "primary")}<span class="ck-link">AC-17(4)</span></div>${K.tabs([["Overview"], ["Objectives", 5]], "Overview")}</div>`),
+    corners: same(`<div class="bd-stack">${K.card("Controls satisfied", `<b class="bd-big">41%</b>`)}${K.search("Find controls")}</div>`),
+    button: same(`<div class="bd-row">${kbtn("Create risk", "primary")}${kbtn("Cancel", "secondary")}</div>`),
+    status: same(`<div class="bd-row">${kst("Satisfied")}${kst("Partially satisfied")}${kst("Not assessed")}${kst("Other than satisfied")}</div>`),
+    card: same(`<div class="bd-page">${K.card("Controls satisfied", `<b class="bd-big">41%</b>`)}${K.card("Open risks", `<b class="bd-big">40</b>`)}</div>`),
+    tabs: same(K.tabs([["Overview"], ["Objectives", 5], ["Evidence", 1]], "Overview")),
+    link: same(`<div class="bd-stack">${K.crumbs(["Programs", "WS-X90", "AC-17(4)"])}<span>Mapped by <span class="ck-link">REQ-470</span> and <span class="ck-link">REQ-078</span></span></div>`),
+    avatar: part("people"),
+    counts: same(K.tabs([["Overview"], ["Objectives", 5], ["Requirements", 2]], "Overview")),
+    empty: part("empty"),
+    cell: part("cell"),
+    density: part("rows"),
+    nav: same(`<nav class="ck-side bd-navs">${[["Overview", "home"], ["Controls", "shield", 560], ["Evidence", "clip"], ["Risks", "alert"]].map(([t, i, n]) => `<span class="ck-nav${t === "Controls" ? " on" : ""}">${K.ic(i)}${t}${n != null ? K.count(n) : ""}</span>`).join("")}</nav>`),
+    topbar: same(`<header class="ck-top bd-topbar"><span class="ck-logo"><b>PA</b><span>Program Assurance</span></span><span class="ck-gsearch">${K.ic("search")}<span>Search</span><kbd>⌘K</kbd></span><span class="ck-sp"></span><span class="ck-av">IS</span></header>`),
+    toolbar: part("toolbar"),
+    open: part("open"),
+    top: part("top"),
+    details: part("details"),
+    progress: part("progress"),
+    comments: part("comments"),
+    overview: (k) => (k === "blocks" ? `<div class="bd-grid3">${Array.from({ length: 9 }, () => `<i class="bd-blk"></i>`).join("")}</div>`
+      : k === "chart" ? `<div class="ck-card bd-mini"><b class="bd-big">41%</b><div class="dir-strip"><i class="dir-m-sat" style="flex:227"></i><i class="dir-m-part" style="flex:48"></i><i class="dir-m-na" style="flex:86"></i><i class="dir-m-ne" style="flex:185"></i></div></div><div class="bd-grid3">${Array.from({ length: 3 }, () => `<i class="bd-blk"></i>`).join("")}</div>`
+      : `<div class="dir-stats bd-stats">${[["41%", "Satisfied"], ["43", "Issues"], ["40", "Risks"]].map(([v, l]) => `<div class="dir-stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div><div class="dir-strip"><i class="dir-m-sat" style="flex:227"></i><i class="dir-m-part" style="flex:48"></i><i class="dir-m-na" style="flex:86"></i><i class="dir-m-ne" style="flex:185"></i></div>`),
+  };
   const ROWS = [
     // Atoms
-    { id: "surface", g: "Atoms", t: "Page and surfaces", rec: "ck", o: [
-      ["today", "Today", today(`<div class="bd-page bd-page-w"><div class="card bd-card-s"></div><div class="card bd-card-s"></div></div>`)],
-      ["ck", "Canvas Kit", flat(`<div class="bd-page bd-page-s"><div class="ck-card bd-card-s"></div><div class="ck-card bd-card-s"></div></div>`)]] },
-    { id: "type", g: "Atoms", t: "Type", rec: "ck", o: [
-      ["today", "Today", today(`<div class="bd-type"><b>Privileged Commands and Access</b><span>Remote privileged access exists on two paths.</span></div>`)],
-      ["ck", "Canvas Kit", flat(`<div class="bd-type"><b>Privileged Commands and Access</b><span>Remote privileged access exists on two paths.</span></div>`)]] },
-    { id: "button", g: "Atoms", t: "Buttons", rec: "ck", o: [
-      ["today", "Today", today(`<div class="bd-row"><span class="btn ink">Create risk</span><span class="btn">Cancel</span></div>`)],
-      ["ck", "Canvas Kit", flat(`<div class="bd-row">${kbtn("Create risk", "primary")}${kbtn("Cancel", "secondary")}</div>`)]] },
-    { id: "status", g: "Atoms", t: "Status badges", rec: "ck", o: [
-      ["today", "Today", today(`<div class="bd-row">${tpill("Satisfied")}${tpill("Partially satisfied")}${tpill("Not assessed")}</div>`)],
-      ["ck", "Canvas Kit", flat(`<div class="bd-row">${kst("Satisfied")}${kst("Partially satisfied")}${kst("Not assessed")}</div>`)]] },
-    { id: "card", g: "Atoms", t: "Cards", rec: "flat", o: [
-      ["today", "Today", today(`<div class="bd-pad"><div class="card"><div class="t">Controls satisfied</div><div class="big num">41%</div></div></div>`)],
-      ["shadow", "Canvas Kit", ck(`<div class="bd-pad bd-page-s">${K.card("Controls satisfied", `<b class="bd-big">41%</b>`)}</div>`)],
-      ["flat", "Canvas Kit, flat", flat(`<div class="bd-pad bd-page-s">${K.card("Controls satisfied", `<b class="bd-big">41%</b>`)}</div>`)]] },
-    { id: "empty", g: "Atoms", t: "An empty value", rec: "dash", o: [
-      ["words", "In words", flat(`<dl class="dir-dl bd-dl"><div><dt>Owner</dt><dd>${K.avatar("")}</dd></div><div><dt>Due</dt><dd>${K.muted("No due date")}</dd></div></dl>`)],
-      ["dash", "A dash (v2, Vanta)", flat(`<dl class="dir-dl bd-dl"><div><dt>Owner</dt><dd>${K.muted("—")}</dd></div><div><dt>Due</dt><dd>${K.muted("—")}</dd></div></dl>`)]] },
-    { id: "cell", g: "Atoms", t: "A table cell", rec: "one", o: [
-      ["two", "Two lines", flat(`<table class="ck-table bd-tbl"><thead><tr><th>Control</th></tr></thead><tbody><tr><td><span class="ck-t2"><span class="ck-t2a">AC-2 Account Management</span><span class="ck-t2b">Implementation not written</span></span></td></tr></tbody></table>`)],
-      ["one", "One value", flat(`<table class="ck-table bd-tbl"><thead><tr><th>Control</th><th>Name</th></tr></thead><tbody><tr><td>${K.code("AC-2")}</td><td><span class="ck-link">Account Management</span></td></tr></tbody></table>`)]] },
+    { id: "surface", g: "Atoms", t: "Page", rec: "ck", scr: "overview", o: [["ck", "Slate (Canvas Kit)"], ["today", "White (V3)"], ["warm", "Warm (v1, Vanta)"], ["gray", "Cool gray (v2)"]] },
+    { id: "type", g: "Atoms", t: "Typeface", rec: "ck", scr: "control", o: [["ck", "Roboto (Canvas Kit)"], ["today", "Geist (V3)"], ["inter", "Inter (v2, Vanta)"], ["system", "System"]] },
+    { id: "accent", g: "Atoms", t: "Accent colour", rec: "blue", scr: "controls", o: [["blue", "Blue (Canvas Kit)"], ["violet", "Violet (v1, Vanta)"], ["ink", "Ink (V3)"], ["teal", "Teal"]] },
+    { id: "corners", g: "Atoms", t: "Corners", rec: "ck", scr: "overview", o: [["ck", "Canvas Kit"], ["round", "Rounder (v2, Vanta)"], ["square", "Square (v1)"]] },
+    { id: "button", g: "Atoms", t: "Buttons", rec: "ck", scr: "form", o: [["ck", "Pill (Canvas Kit)"], ["today", "Ink (V3)"], ["rect", "Rounded (v2, Vanta)"], ["soft", "Soft"]] },
+    { id: "status", g: "Atoms", t: "Status badges", rec: "ck", scr: "controls", o: [["ck", "Chip with icon (Canvas Kit)"], ["today", "Pill (V3)"], ["dot", "Dot (v1, Vanta)"], ["outline", "Outline (v2)"], ["text", "Coloured text"]] },
+    { id: "card", g: "Atoms", t: "Cards", rec: "flat", scr: "overview", o: [["flat", "Flat with a border"], ["shadow", "Shadow (Canvas Kit)"], ["plain", "No border"], ["lines", "No cards, lines (v1)"]] },
+    { id: "tabs", g: "Atoms", t: "Tabs", rec: "ck", scr: "control", o: [["ck", "Underline (Canvas Kit)"], ["thin", "Thin underline (V3)"], ["segment", "Segmented (v2, Vanta)"]] },
+    { id: "link", g: "Atoms", t: "Links", rec: "blue", scr: "requirements", o: [["blue", "Blue (Canvas Kit)"], ["ink", "Dark (V3)"], ["under", "Underlined (v2)"]] },
+    { id: "avatar", g: "Atoms", t: "People", rec: "both", scr: "evidence", o: [["both", "Initials and name"], ["name", "Name only (V3)"], ["initials", "Initials only (v2)"]] },
+    { id: "counts", g: "Atoms", t: "Counts", rec: "ck", scr: "control", o: [["ck", "Badge (Canvas Kit)"], ["plain", "Plain number (V3)"], ["none", "None"]] },
+    { id: "empty", g: "Atoms", t: "An empty value", rec: "dash", scr: "control", o: [["words", "In words (the app)"], ["dash", "A dash (v2, Vanta)"], ["blank", "Blank (v1)"]] },
+    { id: "cell", g: "Atoms", t: "A table cell", rec: "one", scr: "controls", o: [["one", "One value"], ["two", "Two lines (V3)"]] },
+    { id: "density", g: "Atoms", t: "Table rows", rec: "compact", scr: "controls", o: [["roomy", "Roomy (Canvas Kit)"], ["comfy", "Comfortable (V3)"], ["compact", "Compact"], ["dense", "Dense (v1)"]] },
     // Parts
-    { id: "toolbar", g: "Parts", t: "Above a table", rec: "v3", o: [
-      ["v2", "v2", flat(`<div class="bd-stack"><span class="ck-muted">560 controls · 14 with no requirement</span><div class="bd-row">${K.pill("Past due", 27)}${K.pill("No owner", 173)}</div><div class="bd-row">${K.search("Find controls")}${K.select("Status")}</div></div>`)],
-      ["v3", "V3", flat(`<div class="bd-row">${K.search("Find controls")}<span class="dir-view on">All<span>560</span></span><span class="dir-view">No evidence<span>185</span></span>${kbtn("Add", "primary", "plus", "sm")}</div>`)]] },
-    { id: "open", g: "Parts", t: "Clicking a row", rec: "v3", o: [
-      ["v2", "v2: opens a preview", flat(`<div class="bd-flow"><span class="bd-chip">Row</span>${K.ic("right")}<span class="bd-chip">Preview</span>${K.ic("right")}<span class="bd-chip">Page</span></div>`)],
-      ["v3", "V3: opens the page; the eye previews", flat(`<div class="bd-flow"><span class="bd-chip">Row</span>${K.ic("right")}<span class="bd-chip">Page</span></div><div class="bd-flow"><span class="bd-chip">Eye</span>${K.ic("right")}<span class="bd-chip">Preview</span></div>`)]] },
-    { id: "top", g: "Parts", t: "A record's top", rec: "v3", o: [
-      ["ck", "Banner under the title", flat(`<div class="bd-stack"><b class="bd-h">Privileged Commands and Access</b><div class="ck-banner">${K.ic("dot")}<div>Expanded control set assessment holds it.</div></div>${K.tabs([["Overview"], ["Objectives", 5]], "Overview")}</div>`)],
-      ["console", "Console (GitHub)", flat(`<div class="bd-stack"><b class="bd-h">Privileged Commands and Access</b><div class="bd-row">${kst("Not assessed")}<span class="ck-muted">Unassigned · NIST High</span></div>${K.tabs([["Overview"], ["Objectives", 5]], "Overview")}</div>`)],
-      ["v3", "V3: title, then tabs", flat(`<div class="bd-stack"><b class="bd-h">Privileged Commands and Access</b>${K.tabs([["Overview"], ["Objectives", 5]], "Overview")}</div>`)]] },
-    { id: "progress", g: "Parts", t: "Where a control stands", rec: "ladder", o: [
-      ["rings", "Rings and bars (v2)", flat(`<div class="bd-row">${K.ring(5, 5)}<span class="ck-muted">objectives with evidence</span></div>${K.bar(41)}`)],
-      ["console", "Readiness box (GitHub)", flat(`<div class="bd-ready">${K.ic("alert")}<b>Not ready for a determination</b></div><div class="bd-row"><span class="ck-muted">Checks 2 failing</span><span class="ck-muted">Sign-offs 1 of 3</span></div>`)],
-      ["ladder", "Status ladder (the app)", flat(`<ol class="dir-ladder bd-ladder">${[["Requirement", "done"], ["Evidence", "done"], ["Assessed", "now"], ["Satisfied", "todo"]].map(([t, s]) => `<li class="${s}"><span class="dir-ld-i">${s === "done" ? K.ic("check") : ""}</span><b>${t}</b><span></span></li>`).join("")}</ol>`)]] },
-    { id: "comments", g: "Parts", t: "Comments and activity", rec: "section", o: [
-      ["tab", "An Activity tab (v2)", flat(`${K.tabs([["Overview"], ["Activity"]], "Activity")}<div class="bd-line"><b>D. Okafor</b> judged 5 objectives</div>`)],
-      ["console", "A long timeline (GitHub)", flat(`<div class="bd-cbox"><b>Marcus Ryde</b> <span class="ck-muted">commented</span><p>Is AC-17(4) going to be published before PDR?</p><span class="bd-react">👍 2</span></div><div class="bd-line"><b>D. Okafor</b> judged 5 objectives</div>`)],
-      ["section", "A section on the record (the app)", flat(`<div class="dir-comp"><span class="ck-av ck-av-me">IS</span><span class="ck-input dir-comp-in"><span class="ck-muted">Comment</span></span></div><div class="bd-line"><b>D. Okafor</b> judged 5 objectives</div>`)]] },
-    { id: "overview", g: "Parts", t: "A program's overview", rec: "band", o: [
-      ["blocks", "Many blocks (today)", flat(`<div class="bd-grid3">${Array.from({ length: 9 }, () => `<i class="bd-blk"></i>`).join("")}</div>`)],
-      ["band", "One band and one chart (Vanta)", flat(`<div class="dir-stats bd-stats">${[["41%", "Satisfied"], ["43", "Issues"], ["40", "Risks"]].map(([v, l]) => `<div class="dir-stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div><div class="dir-strip"><i class="dir-m-sat" style="flex:227"></i><i class="dir-m-part" style="flex:48"></i><i class="dir-m-na" style="flex:86"></i><i class="dir-m-ne" style="flex:185"></i></div>`)]] },
+    { id: "nav", g: "Parts", t: "Navigation", rec: "light", scr: "controls", o: [["light", "Light (Canvas Kit)"], ["dark", "Dark (v1, Vanta)"], ["rail", "Icons only"]] },
+    { id: "topbar", g: "Parts", t: "Top bar", rec: "search", scr: "controls", o: [["search", "Search bar (Canvas Kit)"], ["slim", "Slim (V3)"], ["none", "None (v2)"]] },
+    { id: "toolbar", g: "Parts", t: "Above a table", rec: "v3", scr: "risks", o: [["v3", "One row (V3)"], ["v2", "Summary and pills (v2)"], ["min", "Search and Filter (v1)"]] },
+    { id: "open", g: "Parts", t: "Clicking a row", rec: "v3", scr: "preview", o: [["v3", "Opens the page; the eye previews (V3)"], ["v2", "Opens a preview (v2)"]] },
+    { id: "top", g: "Parts", t: "A record's top", rec: "v3", scr: "control", o: [["v3", "Title, then tabs (V3)"], ["ck", "Banner (Canvas Kit)"], ["console", "Status line (GitHub)"]] },
+    { id: "details", g: "Parts", t: "A record's details", rec: "rail", scr: "control", o: [["rail", "A rail beside (the app)"], ["strip", "Facts above (v2, Vanta)"]] },
+    { id: "progress", g: "Parts", t: "Where a control stands", rec: "ladder", scr: "control", o: [["ladder", "Status ladder (the app)"], ["rings", "Rings (v2)"], ["bar", "One bar (v1, Vanta)"], ["console", "Readiness box (GitHub)"]] },
+    { id: "comments", g: "Parts", t: "Comments and activity", rec: "section", scr: "control", o: [["section", "A section (the app)"], ["tab", "An Activity tab (v2)"], ["console", "A conversation (GitHub)"]] },
+    { id: "overview", g: "Parts", t: "A program's overview", rec: "band", scr: "overview", o: [["band", "A band and a chart (Vanta)"], ["chart", "Chart first (v1)"], ["blocks", "Many blocks (V3)"]] },
   ];
-  const SCREENS = [["overview", "Program overview"], ["control", "Control record"], ["controls", "Controls"], ["checks", "Monitoring checks"], ["phone", "On a phone"]];
+  ROWS.forEach((r) => { r.snip = SNIP[r.id]; });
 
   // ——— Picks: the db's feedback collection, else this browser ———
   // A pick is pending until its own write lands: a snapshot never replaces it, and the db's copy is written again once
@@ -103,36 +108,99 @@
     picks[row] = pick; pending[row] = { pick, at: new Date().toISOString() }; saveLocal(); redraw(row);
     await write(row);
   }
-  const chosen = (r) => picks[r.id] || r.rec;
+  const chosen = (r) => (r.o.some(([k]) => k === picks[r.id]) ? picks[r.id] : r.rec);
+  // Every row's choice, with one row tried another way.
+  const mix = (over) => { const o = {}; ROWS.forEach((r) => { o[r.id] = chosen(r); }); return Object.assign(o, over || {}); };
+  const attrsFor = (p) => Object.keys(p).map((k) => ` data-x-${esc(k)}="${esc(p[k])}"`).join("");
+  const thumb = (r, k, cls) => { const p = mix({ [r.id]: k }); return `<div class="ck-app dir bd-v${cls ? " " + cls : ""}"${attrsFor(p)}>${r.snip ? r.snip(k, p) : ""}</div>`; };
+  const screens = () => (PA.dirba && PA.dirba.list ? PA.dirba.list() : []);
+  const screenOf = (id, p) => (PA.dirba ? PA.dirba.draw(id, p) : "");
+  let live = "control", trying = null, eye = null;
 
-  // ——— Drawing ———
+  // ——— The board ———
   function row(r) {
     const on = chosen(r);
-    return `<section class="bd-r" id="bd-${r.id}"><h4>${esc(r.t)}</h4>
-      <div class="bd-opts" role="radiogroup" aria-label="${esc(r.t)}">${r.o.map(([k, name, html]) => `<button type="button" class="bd-opt${k === on ? " on" : ""}" role="radio" aria-checked="${k === on}" data-bd="${r.id}:${k}">
+    return `<section class="bd-r" id="bd-${r.id}"><div class="bd-r-h"><h4>${esc(r.t)}</h4><button type="button" class="btn sm bd-one" data-bd-eye-start="${r.id}">1 or 2</button></div>
+      <div class="bd-opts" role="radiogroup" aria-label="${esc(r.t)}">${r.o.map(([k, name]) => `<button type="button" class="bd-opt${k === on ? " on" : ""}" role="radio" aria-checked="${k === on}" data-bd="${r.id}:${k}">
         <span class="bd-opt-h"><span class="bd-dot" aria-hidden="true"></span><span>${esc(name)}</span>${k === r.rec ? `<span class="bd-rec">Recommended</span>` : ""}</span>
-        <span class="bd-opt-b">${html}</span></button>`).join("")}</div></section>`;
+        <span class="bd-opt-b">${thumb(r, k)}</span></button>`).join("")}</div></section>`;
   }
   const kept = () => ROWS.filter((r) => chosen(r) === r.rec).length;
   const store = () => (mode === "db" ? "Saved to the artifact" : mode === "local" ? "Saved on this device" : "");
-  function draw() {
-    const tabsHtml = S["before-after"] ? (() => { const t = document.createElement("template"); t.innerHTML = S["before-after"](); const el = t.content.querySelector(".ba-tabs"); if (el) el.querySelectorAll('[role="tab"]').forEach((x) => { const sel = x.dataset.go === ROUTE; x.setAttribute("aria-selected", String(sel)); x.classList.toggle("on", sel); }); return el ? el.outerHTML : ""; })() : "";
-    setTimeout(fit, 0);
+  const liveHtml = () => {
+    const p = trying ? mix({ [trying[0]]: trying[1] }) : mix();
+    return `<div class="bd-chips" role="group" aria-label="Screen">${screens().map(([id, t]) => `<button type="button" class="bd-chip2${id === live ? " on" : ""}" aria-pressed="${id === live}" data-bd-scr="${id}">${esc(t)}</button>`).join("")}</div>
+      <div class="ckba-fit bd-live-fit" data-bd-fit>${screenOf(live, p)}</div>`;
+  };
+  function boardHtml(tabsHtml) {
     const groups = [...new Set(ROWS.map((r) => r.g))];
     return `<div class="main ba bd">${header("Before, v1, v2 and V3", `<span class="num">${ROWS.length} choices</span><span class="num" id="bd-kept">${kept()} recommended</span><span id="bd-store">${store()}</span>`, "")}${tabsHtml}
-      <h2 class="bd-h2">Board</h2>
-      ${groups.map((g) => `<h3 class="bd-g">${esc(g)}</h3>${ROWS.filter((r) => r.g === g).map(row).join("")}`).join("")}
-      <h3 class="bd-g">Screens</h3>
-      <p class="bd-note">Built from the recommended picks.</p>
-      ${SCREENS.map(([id, t]) => `<section class="bd-s"><h4>${esc(t)}</h4><div class="ckba-fit" data-bd-fit>${PA.dirba ? PA.dirba.draw(id) : ""}</div></section>`).join("")}
+      <div class="bd-top"><h2 class="bd-h2">Board</h2><button type="button" class="btn ink" data-bd-eye-start="${ROWS[0].id}">1 or 2</button></div>
+      <div class="bd-wrap">
+        <div class="bd-list">${groups.map((g) => `<h3 class="bd-g">${esc(g)}</h3>${ROWS.filter((r) => r.g === g).map(row).join("")}`).join("")}</div>
+        <aside class="bd-live" aria-label="Live screen" id="bd-live">${liveHtml()}</aside>
+      </div>
+      <h3 class="bd-g">Every screen</h3>
+      <div class="bd-all" id="bd-all">${allHtml()}</div>
     </div>`;
   }
+  const allHtml = () => { const p = mix(); return screens().map(([id, t]) => `<section class="bd-s"><h4>${esc(t)}</h4><div class="ckba-fit" data-bd-fit>${screenOf(id, p)}</div></section>`).join(""); };
+
+  // ——— 1 or 2: the current pick against each other option in turn, one row at a time ———
+  function eyeStart(id) {
+    const i = Math.max(0, ROWS.findIndex((r) => r.id === id));
+    eyeRow(i);
+  }
+  function eyeRow(i) {
+    const r = ROWS[i]; if (!r) { eye = null; rerender(); return; }
+    const champ = chosen(r);
+    eye = { i, champ, queue: r.o.map(([k]) => k).filter((k) => k !== champ), seen: 1 };
+    rerender();
+  }
+  function eyePick(side) {
+    if (!eye) return;
+    const r = ROWS[eye.i];
+    if (side === 2) eye.champ = eye.queue[0];
+    eye.queue.shift(); eye.seen++;
+    if (!eye.queue.length) {
+      if (eye.champ !== chosen(r) || picks[r.id] == null) choose(r.id, eye.champ, true);
+      eyeRow(eye.i + 1);
+    } else rerender();
+  }
+  function eyeHtml(tabsHtml) {
+    const r = ROWS[eye.i], a = eye.champ, b = eye.queue[0];
+    const name = (k) => (r.o.find((x) => x[0] === k) || [, k])[1];
+    const side = (n, k) => `<button type="button" class="bd-side" data-bd-eye="${n}" aria-label="${n}: ${esc(name(k))}">
+        <span class="bd-side-h"><span class="bd-num">${n}</span><span class="bd-side-n">${esc(name(k))}</span></span>
+        <span class="bd-side-s">${thumb(r, k, "bd-v-big")}</span>
+        <span class="ckba-fit bd-side-f" data-bd-fit>${screenOf(r.scr, mix({ [r.id]: k }))}</span></button>`;
+    return `<div class="main ba bd bd-eyes">${header("Before, v1, v2 and V3", `<span class="num">${eye.i + 1} of ${ROWS.length}</span><span id="bd-store">${store()}</span>`, "")}${tabsHtml}
+      <div class="bd-eh"><h2 class="bd-h2" tabindex="-1" id="bd-eye-t">${esc(r.t)}</h2><span class="bd-eh-n">${eye.seen} of ${r.o.length}</span><span class="bd-sp"></span>
+        <button type="button" class="btn sm" data-bd-eye="back"${eye.i ? "" : " disabled"}>Back</button><button type="button" class="btn sm" data-bd-eye="skip">Skip</button><button type="button" class="btn sm ink" data-bd-eye="exit">Done</button></div>
+      <div class="bd-pair">${side(1, a)}${side(2, b)}</div>
+    </div>`;
+  }
+
+  // ——— Drawing ———
+  const tabsHtml = () => (S["before-after"] ? (() => { const t = document.createElement("template"); t.innerHTML = S["before-after"](); const el = t.content.querySelector(".ba-tabs"); if (el) el.querySelectorAll('[role="tab"]').forEach((x) => { const sel = x.dataset.go === ROUTE; x.setAttribute("aria-selected", String(sel)); x.classList.toggle("on", sel); }); return el ? el.outerHTML : ""; })() : "");
+  function draw() { setTimeout(fit, 0); return eye ? eyeHtml(tabsHtml()) : boardHtml(tabsHtml()); }
+  // Replace the page in place: the route stays, the scroll and focus are put back by the caller.
+  function rerender() {
+    const m = document.querySelector(".main.bd"); if (!m) return;
+    const t = document.createElement("template"); t.innerHTML = draw().trim(); m.replaceWith(t.content.firstElementChild);
+    fit();
+    if (eye) { const h = document.getElementById("bd-eye-t"); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); const sc = document.querySelector(".main.bd"); if (sc && sc.parentElement) sc.parentElement.scrollTop = 0; }
+  }
   function redraw(id) {
-    const ids = id ? [id] : ROWS.map((r) => r.id);
-    ids.forEach((x) => { const el = document.getElementById("bd-" + x); const r = ROWS.find((y) => y.id === x); if (el && r) { const t = document.createElement("template"); t.innerHTML = row(r).trim(); el.replaceWith(t.content.firstElementChild); } });
+    if (eye) { const s0 = document.getElementById("bd-store"); if (s0) s0.textContent = store(); return; }
+    ROWS.forEach((r) => { const el = document.getElementById("bd-" + r.id); if (el) { const t = document.createElement("template"); t.innerHTML = row(r).trim(); el.replaceWith(t.content.firstElementChild); } });
+    refreshLive(); const all = document.getElementById("bd-all"); if (all) all.innerHTML = allHtml();
     const k = document.getElementById("bd-kept"); if (k) k.textContent = `${kept()} recommended`;
     const s = document.getElementById("bd-store"); if (s) s.textContent = store();
+    fit();
+    if (id) { const lv = document.getElementById("bd-live"); if (lv) { lv.classList.remove("bd-flash"); void lv.offsetWidth; lv.classList.add("bd-flash"); } }
   }
+  function refreshLive() { const lv = document.getElementById("bd-live"); if (lv) { lv.innerHTML = liveHtml(); fit(); } }
   function fit() {
     document.querySelectorAll("[data-bd-fit]").forEach((el) => {
       const app = el.firstElementChild; if (!app) return;
@@ -144,14 +212,45 @@
   window.addEventListener("resize", fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   document.addEventListener("click", (e) => {
+    const s = e.target.closest("[data-bd-scr]");
+    if (s) { e.preventDefault(); live = s.dataset.bdScr; refreshLive(); const n = document.querySelector(`[data-bd-scr="${live}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    const st = e.target.closest("[data-bd-eye-start]");
+    if (st) { e.preventDefault(); eyeStart(st.dataset.bdEyeStart); return; }
+    const ey = e.target.closest("[data-bd-eye]");
+    if (ey && eye) {
+      e.preventDefault(); const v = ey.dataset.bdEye;
+      if (v === "1" || v === "2") eyePick(+v);
+      else if (v === "back") eyeRow(eye.i - 1);
+      else if (v === "skip") eyeRow(eye.i + 1);
+      else if (v === "exit") { eye = null; rerender(); }
+      return;
+    }
     const b = e.target.closest("[data-bd]"); if (!b) return;
-    e.preventDefault(); const [r, k] = b.dataset.bd.split(":"); choose(r, k);
+    e.preventDefault(); const [r, k] = b.dataset.bd.split(":"); trying = null;
+    const row0 = ROWS.find((x) => x.id === r); if (row0) live = row0.scr;
+    choose(r, k);
     const n = document.querySelector(`[data-bd="${r}:${k}"]`); if (n) n.focus({ preventScroll: true });
+  });
+  // Pointing at an option tries it on the live screen; leaving puts the pick back.
+  let tryT = 0;
+  const tryOn = (el) => {
+    const v = el ? el.dataset.bd.split(":") : null;
+    if (JSON.stringify(v) === JSON.stringify(trying)) return;
+    clearTimeout(tryT);
+    tryT = setTimeout(() => { trying = v; if (v) { const r = ROWS.find((x) => x.id === v[0]); if (r) live = r.scr; } refreshLive(); }, v ? 120 : 200);
+  };
+  document.addEventListener("pointerover", (e) => { if (eye || e.pointerType === "touch") return; const b = e.target.closest && e.target.closest(".bd-opt"); if (b) tryOn(b); else if (trying && e.target.closest && e.target.closest(".bd-list")) tryOn(null); });
+  document.addEventListener("pointerleave", () => { if (trying) tryOn(null); });
+  document.addEventListener("keydown", (e) => {
+    if (!eye || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === "1" || e.key === "2") { e.preventDefault(); eyePick(+e.key); }
+    else if (e.key === "Escape") { e.preventDefault(); eye = null; rerender(); }
   });
 
   ROUTE_NAV[ROUTE] = "before-after";
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   if (PA.BA2 && Array.isArray(PA.BA2.groups) && !PA.BA2.groups.some((x) => x.key === "board")) PA.BA2.groups.unshift({ key: "board", short: "Board", label: "Board", intro: "" });
-  PA.board = { count: () => ROWS.length, picks: () => ({ ...picks }) };
+  PA.board = { count: () => ROWS.length, picks: () => mix() };
   init();
 })();
