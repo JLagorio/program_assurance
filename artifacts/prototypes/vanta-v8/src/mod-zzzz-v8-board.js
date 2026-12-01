@@ -115,6 +115,8 @@
           if (!pending[v.row]) picks[v.row] = v.pick;
         });
         mode = "db"; saveLocal(); redraw();
+        // A cached snapshot may not hold a newer shared pick yet: replay only once the server has answered.
+        if (snap.metadata && snap.metadata.fromCache) return;
         if (!replayed) { replayed = true; Object.keys(pending).forEach(write); }
       }, () => { col = null; mode = "local"; redraw(); });
     } catch (e) { mode = "local"; }

@@ -53890,6 +53890,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
           if (!pending[v.row]) picks[v.row] = v.pick;
         });
         mode = "db"; saveLocal(); redraw();
+        // A cached snapshot may not hold a newer shared pick yet: replay only once the server has answered.
+        if (snap.metadata && snap.metadata.fromCache) return;
         if (!replayed) { replayed = true; Object.keys(pending).forEach(write); }
       }, () => { col = null; mode = "local"; redraw(); });
     } catch (e) { mode = "local"; }
@@ -54323,13 +54325,14 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
 
   // ——— Programs: the workspace's register ———
-  const PRG = [["WS-X90 Sentinel Mission System", "TMRR", "High", "41%", "40", "PDR Nov 24"], ["X800 Missile", "EMD", "High", "68%", "12", "CDR Jan 12"], ["Corporate identity provider", "Sustainment", "Moderate", "88%", "3", ""], ["R210 Standard CUSA variant", "TMRR", "High", "22%", "17", "SRR Dec 4"], ["Ground data link refresh", "MSA", "Moderate", "9%", "6", "ASR Feb 2"], ["Flight test range instrumentation", "EMD", "Low", "57%", "2", ""]];
+  // The workspace's nine recorded programs, as the Canvas Kit portfolio draws them.
+  const PRG = [["Customer A · X800 Rail Integration", "Ops", 31, "116 of 374", "SAR Dec 1", "Dan Whitfield"], ["Customer B · X800 Palletized Integration", "EMD", 39, "143 of 370", "SSP Nov 16", "Hana Lindqvist"], ["Customer C · G25 Battery Control Fielding", "TMRR", 20, "56 of 287", "PDR Nov 19", ""], ["WS-X90 Sentinel Mission System", "TMRR", 41, "227 of 560", "PDR Nov 24", "Ray Colston"], ["Legacy billing gateway", "TMRR", 0, "0 of 149", "SRR Apr 22, 2025", ""], ["Field operations mobile", "Ops", 0, "0 of 287", "IOC Nov 19", "Priya Raghavan"], ["Corporate identity provider", "TMRR", 0, "0 of 287", "RMF strategy Aug 21, 2025", ""], ["Northwind data warehouse", "EMD", 0, "0 of 287", "CDR Dec 12, 2025", "Marcus Ryde"], ["Atlas payments platform", "Test", 0, "0 of 287", "PRR Sep 4", ""]];
   function programs() {
     const t = two()
-      ? table([{ t: "Program" }, { t: "Controls satisfied", n: true, w: "160px" }, { t: "Open risks", n: true, w: "120px" }, { t: "Next gate", w: "150px" }], PRG.map(([n, ph0, im, s, r, g]) => [t2(esc(n), `${esc(ph0)} · Impact ${esc(im)}`), num(s), num(r), g ? esc(g) : blank("No gate scheduled")]), { foot: pager(1, 6, 6) })
-      : table([{ t: "Program" }, { t: "Phase", w: "130px" }, { t: "Impact", w: "120px" }, { t: "Controls satisfied", n: true, w: "160px" }, { t: "Open risks", n: true, w: "120px" }, { t: "Next gate", w: "150px" }], PRG.map(([n, ph0, im, s, r, g]) => [link(n), esc(ph0), esc(im), num(s), num(r), g ? esc(g) : blank("No gate scheduled")]), { foot: pager(1, 6, 6) });
+      ? table([{ t: "Program" }, { t: "Controls satisfied", n: true, w: "180px" }, { t: "Next gate", w: "200px" }], PRG.map(([n, ph0, s, of, g, o]) => [t2(esc(n), `${esc(ph0)}${o ? ` · ${esc(o)}` : ""}`), t2(num(s + "%"), esc(of)), esc(g)]), { foot: pager(1, 9, 9) })
+      : table([{ t: "Program" }, { t: "Phase", w: "110px" }, { t: "Controls satisfied", n: true, w: "180px" }, { t: "Next gate", w: "200px" }, { t: "Owner", w: "180px" }], PRG.map(([n, ph0, s, of, g, o]) => [link(n), esc(ph0), `${num(s + "%")} <span class="ck-muted">${esc(of)}</span>`, esc(g), who(o)]), { foot: pager(1, 9, 9) });
     const main = `${ph("Programs")}
-      ${bar("Find programs", [["All", 6], ["Gate this month", 2]], "All", ["Phase", "Impact"], "Create program")}
+      ${bar("Find programs", [["All", 9], ["Next gate past due", 4]], "All", ["Business line", "Owner"], "Create program")}
       ${t}`;
     return frame("Programs", main, K.WNAV, "workspace");
   }
