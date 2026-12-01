@@ -29,6 +29,9 @@
     tabs: same(K.tabs([["Overview"], ["Objectives", 5], ["Evidence", 1]], "Overview")),
     link: same(`<div class="bd-stack">${K.crumbs(["Programs", "WS-X90", "AC-17(4)"])}<span>Mapped by <span class="ck-link">REQ-470</span> and <span class="ck-link">REQ-078</span></span></div>`),
     avatar: part("people"),
+    heading: same(`<div class="ck-stack bd-hd">${K.crumbs(["Programs", "WS-X90", "AC-17(4)"])}<div class="ck-ph"><div class="ck-ph-t"><h1>Privileged Commands and Access</h1></div></div></div>`),
+    codes: same(`<div class="bd-row">${K.code("AC-2")}${K.code("AC-17(4)")}${K.code("REQ-470")}</div>`),
+    width: (k) => `<div class="bd-width bd-width-${k}"><i></i><i></i><i></i></div>`,
     counts: same(K.tabs([["Overview"], ["Objectives", 5], ["Requirements", 2]], "Overview")),
     empty: part("empty"),
     cell: part("cell"),
@@ -41,36 +44,42 @@
     details: part("details"),
     progress: part("progress"),
     comments: part("comments"),
-    overview: (k) => (k === "blocks" ? `<div class="bd-grid3">${Array.from({ length: 9 }, () => `<i class="bd-blk"></i>`).join("")}</div>`
+    overview: (k) => (k === "drata" ? `<div class="dir-score-b bd-score"><span class="dir-score-r" style="--v:41"><b>41%</b></span><div class="bd-stack"><i class="bd-blk"></i><i class="bd-blk"></i><i class="bd-blk"></i></div></div>`
+      : k === "ck" ? `<div class="bd-grid3 bd-grid4">${Array.from({ length: 4 }, () => `<i class="bd-blk"></i>`).join("")}</div><div class="bd-grid3 bd-grid2"><i class="bd-blk bd-blk-t"></i><i class="bd-blk bd-blk-t"></i></div>`
+      : k === "story" ? `<div class="dir-story"><b class="dir-huge bd-huge">41%</b><span>of 560 satisfied</span></div><div class="dir-strip"><i class="dir-m-sat" style="flex:227"></i><i class="dir-m-part" style="flex:48"></i><i class="dir-m-na" style="flex:86"></i><i class="dir-m-ne" style="flex:185"></i></div>`
+      : k === "blocks" ? `<div class="bd-grid3">${Array.from({ length: 9 }, () => `<i class="bd-blk"></i>`).join("")}</div>`
       : k === "chart" ? `<div class="ck-card bd-mini"><b class="bd-big">41%</b><div class="dir-strip"><i class="dir-m-sat" style="flex:227"></i><i class="dir-m-part" style="flex:48"></i><i class="dir-m-na" style="flex:86"></i><i class="dir-m-ne" style="flex:185"></i></div></div><div class="bd-grid3">${Array.from({ length: 3 }, () => `<i class="bd-blk"></i>`).join("")}</div>`
       : `<div class="dir-stats bd-stats">${[["41%", "Satisfied"], ["43", "Issues"], ["40", "Risks"]].map(([v, l]) => `<div class="dir-stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div><div class="dir-strip"><i class="dir-m-sat" style="flex:227"></i><i class="dir-m-part" style="flex:48"></i><i class="dir-m-na" style="flex:86"></i><i class="dir-m-ne" style="flex:185"></i></div>`),
   };
   const ROWS = [
     // Atoms
-    { id: "surface", g: "Atoms", t: "Page", rec: "ck", scr: "overview", o: [["ck", "Slate (Canvas Kit)"], ["today", "White (V3)"], ["warm", "Warm (v1, Vanta)"], ["gray", "Cool gray (v2)"]] },
-    { id: "type", g: "Atoms", t: "Typeface", rec: "ck", scr: "control", o: [["ck", "Roboto (Canvas Kit)"], ["today", "Geist (V3)"], ["inter", "Inter (v2, Vanta)"], ["system", "System"]] },
-    { id: "accent", g: "Atoms", t: "Accent colour", rec: "blue", scr: "controls", o: [["blue", "Blue (Canvas Kit)"], ["violet", "Violet (v1, Vanta)"], ["ink", "Ink (V3)"], ["teal", "Teal"]] },
-    { id: "corners", g: "Atoms", t: "Corners", rec: "ck", scr: "overview", o: [["ck", "Canvas Kit"], ["round", "Rounder (v2, Vanta)"], ["square", "Square (v1)"]] },
-    { id: "button", g: "Atoms", t: "Buttons", rec: "ck", scr: "form", o: [["ck", "Pill (Canvas Kit)"], ["today", "Ink (V3)"], ["rect", "Rounded (v2, Vanta)"], ["soft", "Soft"]] },
-    { id: "status", g: "Atoms", t: "Status badges", rec: "ck", scr: "controls", o: [["ck", "Chip with icon (Canvas Kit)"], ["today", "Pill (V3)"], ["dot", "Dot (v1, Vanta)"], ["outline", "Outline (v2)"], ["text", "Coloured text"]] },
-    { id: "card", g: "Atoms", t: "Cards", rec: "flat", scr: "overview", o: [["flat", "Flat with a border"], ["shadow", "Shadow (Canvas Kit)"], ["plain", "No border"], ["lines", "No cards, lines (v1)"]] },
-    { id: "tabs", g: "Atoms", t: "Tabs", rec: "ck", scr: "control", o: [["ck", "Underline (Canvas Kit)"], ["thin", "Thin underline (V3)"], ["segment", "Segmented (v2, Vanta)"]] },
-    { id: "link", g: "Atoms", t: "Links", rec: "blue", scr: "requirements", o: [["blue", "Blue (Canvas Kit)"], ["ink", "Dark (V3)"], ["under", "Underlined (v2)"]] },
-    { id: "avatar", g: "Atoms", t: "People", rec: "both", scr: "evidence", o: [["both", "Initials and name"], ["name", "Name only (V3)"], ["initials", "Initials only (v2)"]] },
-    { id: "counts", g: "Atoms", t: "Counts", rec: "ck", scr: "control", o: [["ck", "Badge (Canvas Kit)"], ["plain", "Plain number (V3)"], ["none", "None"]] },
-    { id: "empty", g: "Atoms", t: "An empty value", rec: "dash", scr: "control", o: [["words", "In words (the app)"], ["dash", "A dash (v2, Vanta)"], ["blank", "Blank (v1)"]] },
-    { id: "cell", g: "Atoms", t: "A table cell", rec: "one", scr: "controls", o: [["one", "One value"], ["two", "Two lines (V3)"]] },
-    { id: "density", g: "Atoms", t: "Table rows", rec: "compact", scr: "controls", o: [["roomy", "Roomy (Canvas Kit)"], ["comfy", "Comfortable (V3)"], ["compact", "Compact"], ["dense", "Dense (v1)"]] },
+    { id: "surface", g: "Atoms", t: "Page", rec: "ck", scr: "overview", o: [["ck", "Slate (Canvas Kit)"], ["today", "White (V3)"], ["warm", "Warm (v1)"], ["gray", "Cool gray (v2)"], ["drata", "Paper (Drata)"], ["mist", "Mist blue (new)"], ["lavender", "Lavender (new)"]] },
+    { id: "type", g: "Atoms", t: "Typeface", rec: "ck", scr: "control", o: [["ck", "Roboto (Canvas Kit)"], ["today", "Geist (V3)"], ["inter", "Inter (v2)"], ["system", "System (v1)"], ["drata", "DM Sans (Drata)"], ["plex", "IBM Plex Sans (new)"], ["manrope", "Manrope (new)"], ["serif", "Serif titles (new)"]] },
+    { id: "accent", g: "Atoms", t: "Accent colour", rec: "blue", scr: "controls", o: [["blue", "Blue (Canvas Kit)"], ["violet", "Violet (v1)"], ["indigo", "Indigo (v2)"], ["ink", "Ink (V3)"], ["drata", "Forest (Drata)"], ["teal", "Teal (new)"], ["magenta", "Magenta (new)"], ["orange", "Orange (new)"]] },
+    { id: "corners", g: "Atoms", t: "Corners", rec: "ck", scr: "overview", o: [["ck", "Canvas Kit"], ["square", "Square (v1)"], ["round", "Round (v2)"], ["today", "Soft (V3)"], ["drata", "Tight (Drata)"], ["pill", "Extra round (new)"]] },
+    { id: "button", g: "Atoms", t: "Buttons", rec: "ck", scr: "form", o: [["ck", "Pill (Canvas Kit)"], ["v1", "Caps (v1)"], ["rect", "Rounded (v2)"], ["today", "Ink (V3)"], ["drata", "Quiet (Drata)"], ["soft", "Soft (new)"], ["lift", "Raised (new)"]] },
+    { id: "status", g: "Atoms", t: "Status badges", rec: "ck", scr: "controls", o: [["ck", "Chip with icon (Canvas Kit)"], ["dot", "Dot (v1)"], ["outline", "Outline (v2)"], ["today", "Pill (V3)"], ["drata", "Mono chip (Drata)"], ["text", "Coloured text (new)"], ["bar", "Side bar (new)"], ["solid", "Solid (new)"]] },
+    { id: "card", g: "Atoms", t: "Cards", rec: "flat", scr: "overview", o: [["flat", "Flat with a border"], ["shadow", "Shadow (Canvas Kit)"], ["lines", "No cards, lines (v1)"], ["plain", "No border (v2)"], ["today", "Soft border (V3)"], ["drata", "Header band (Drata)"], ["tint", "Tinted (new)"], ["accent", "Accent top (new)"]] },
+    { id: "tabs", g: "Atoms", t: "Tabs", rec: "ck", scr: "control", o: [["ck", "Underline (Canvas Kit)"], ["pills", "Pills (v1)"], ["segment", "Segmented (v2)"], ["thin", "Thin underline (V3)"], ["drata", "Folder (Drata)"], ["caps", "Small caps (new)"]] },
+    { id: "heading", g: "Atoms", t: "Page titles", rec: "ck", scr: "control", o: [["ck", "Large (Canvas Kit)"], ["v2", "Small (v2)"], ["today", "Medium (V3)"], ["drata", "Caps trail (Drata)"], ["display", "Display (new)"]] },
+    { id: "link", g: "Atoms", t: "Links", rec: "blue", scr: "requirements", o: [["blue", "Blue (Canvas Kit)"], ["v1", "Bold accent (v1)"], ["under", "Underlined (v2)"], ["ink", "Dark (V3)"], ["drata", "Dotted (Drata)"]] },
+    { id: "codes", g: "Atoms", t: "Codes like AC-2", rec: "plain", scr: "controls", o: [["plain", "Plain (Canvas Kit)"], ["muted", "Muted (v1)"], ["chip", "Chip (v2)"], ["bold", "Bold (V3)"], ["drata", "Boxed mono (Drata)"], ["mono", "Mono (new)"]] },
+    { id: "avatar", g: "Atoms", t: "People", rec: "both", scr: "evidence", o: [["both", "Initials and name (Canvas Kit)"], ["initials", "Initials only (v2)"], ["name", "Name only (V3)"], ["ring", "Outlined (Drata)"], ["square", "Square (new)"]] },
+    { id: "counts", g: "Atoms", t: "Counts", rec: "ck", scr: "control", o: [["ck", "Badge (Canvas Kit)"], ["none", "None (v1)"], ["plain", "Plain number (V3)"], ["drata", "Brackets (Drata)"], ["accent", "Accent badge (new)"]] },
+    { id: "empty", g: "Atoms", t: "An empty value", rec: "dash", scr: "control", o: [["words", "In words (the app)"], ["blank", "Blank (v1)"], ["dash", "A dash (v2)"], ["drata", "Not set chip (Drata)"], ["hint", "Italic words (new)"]] },
+    { id: "cell", g: "Atoms", t: "A table cell", rec: "one", scr: "controls", o: [["one", "Code, then name (Canvas Kit)"], ["two", "Two lines (V3)"], ["joined", "Code and name as one link (Drata)"]] },
+    { id: "density", g: "Atoms", t: "Table rows", rec: "compact", scr: "controls", o: [["roomy", "Roomy (Canvas Kit)"], ["dense", "Dense (v1)"], ["comfy", "Comfortable (V3)"], ["drata", "Caps headers (Drata)"], ["compact", "Compact (new)"], ["zebra", "Striped (new)"]] },
     // Parts
-    { id: "nav", g: "Parts", t: "Navigation", rec: "light", scr: "controls", o: [["light", "Light (Canvas Kit)"], ["dark", "Dark (v1, Vanta)"], ["rail", "Icons only"]] },
-    { id: "topbar", g: "Parts", t: "Top bar", rec: "search", scr: "controls", o: [["search", "Search bar (Canvas Kit)"], ["slim", "Slim (V3)"], ["none", "None (v2)"]] },
-    { id: "toolbar", g: "Parts", t: "Above a table", rec: "v3", scr: "risks", o: [["v3", "One row (V3)"], ["v2", "Summary and pills (v2)"], ["min", "Search and Filter (v1)"]] },
-    { id: "open", g: "Parts", t: "Clicking a row", rec: "v3", scr: "preview", o: [["v3", "Opens the page; the eye previews (V3)"], ["v2", "Opens a preview (v2)"]] },
-    { id: "top", g: "Parts", t: "A record's top", rec: "v3", scr: "control", o: [["v3", "Title, then tabs (V3)"], ["ck", "Banner (Canvas Kit)"], ["console", "Status line (GitHub)"]] },
-    { id: "details", g: "Parts", t: "A record's details", rec: "rail", scr: "control", o: [["rail", "A rail beside (the app)"], ["strip", "Facts above (v2, Vanta)"]] },
-    { id: "progress", g: "Parts", t: "Where a control stands", rec: "ladder", scr: "control", o: [["ladder", "Status ladder (the app)"], ["rings", "Rings (v2)"], ["bar", "One bar (v1, Vanta)"], ["console", "Readiness box (GitHub)"]] },
-    { id: "comments", g: "Parts", t: "Comments and activity", rec: "section", scr: "control", o: [["section", "A section (the app)"], ["tab", "An Activity tab (v2)"], ["console", "A conversation (GitHub)"]] },
-    { id: "overview", g: "Parts", t: "A program's overview", rec: "band", scr: "overview", o: [["band", "A band and a chart (Vanta)"], ["chart", "Chart first (v1)"], ["blocks", "Many blocks (V3)"]] },
+    { id: "nav", g: "Parts", t: "Navigation", rec: "light", scr: "controls", o: [["light", "Light (Canvas Kit)"], ["dark", "Dark (v1)"], ["white", "White with a bar (V3)"], ["drata", "Navy (Drata)"], ["rail", "Icons only (new)"], ["tint", "Accent tint (new)"]] },
+    { id: "topbar", g: "Parts", t: "Top bar", rec: "search", scr: "controls", o: [["search", "Search bar (Canvas Kit)"], ["none", "None (v2)"], ["slim", "Slim (V3)"], ["dark", "Dark (Drata)"], ["center", "Centered search (new)"]] },
+    { id: "width", g: "Parts", t: "Page width", rec: "full", scr: "risks", o: [["full", "Full (Canvas Kit)"], ["wide", "Wide, left (V3)"], ["center", "Centered (new)"]] },
+    { id: "toolbar", g: "Parts", t: "Above a table", rec: "v3", scr: "risks", o: [["v3", "One row (V3)"], ["min", "Search and Filter (v1)"], ["v2", "Summary and pills (v2)"], ["drata", "Filter chips (Drata)"], ["ck", "Segmented views (Canvas Kit)"], ["cmd", "One command bar (new)"]] },
+    { id: "open", g: "Parts", t: "Clicking a row", rec: "v3", scr: "preview", o: [["v3", "Page; the eye previews (V3)"], ["v2", "Opens a preview (v2)"], ["drata", "Drawer with a chevron (Drata)"], ["ck", "New tab icon (Canvas Kit)"]] },
+    { id: "top", g: "Parts", t: "A record's top", rec: "v3", scr: "control", o: [["v3", "Title, then tabs (V3)"], ["v2", "Status under the title (v2)"], ["ck", "Banner (Canvas Kit)"], ["drata", "Review line (Drata)"], ["console", "Status line (GitHub)"], ["facts", "Fact chips (new)"]] },
+    { id: "details", g: "Parts", t: "A record's details", rec: "rail", scr: "control", o: [["rail", "A rail beside (the app)"], ["tab", "A Details tab (v1)"], ["strip", "Facts above (v2)"], ["drata", "Folded away (Drata)"], ["left", "Rail on the left (new)"]] },
+    { id: "progress", g: "Parts", t: "Where a control stands", rec: "ladder", scr: "control", o: [["ladder", "Status ladder (the app)"], ["bar", "One bar (v1)"], ["rings", "Rings (v2)"], ["drata", "Checklist (Drata)"], ["ck", "Stepper (Canvas Kit)"], ["console", "Readiness box (GitHub)"], ["big", "One big number (new)"]] },
+    { id: "comments", g: "Parts", t: "Comments and activity", rec: "section", scr: "control", o: [["section", "A section (the app)"], ["tab", "An Activity tab (v2)"], ["drata", "Folded away (Drata)"], ["ck", "A feed with Add comment (Canvas Kit)"], ["console", "A conversation (GitHub)"]] },
+    { id: "overview", g: "Parts", t: "A program's overview", rec: "band", scr: "overview", o: [["band", "A band and a chart (v2)"], ["chart", "Chart first (v1)"], ["blocks", "Many blocks (V3)"], ["drata", "Score ring and checklist (Drata)"], ["ck", "Tiles and two cards (Canvas Kit)"], ["story", "One big number (new)"]] },
   ];
   ROWS.forEach((r) => { r.snip = SNIP[r.id]; });
 
@@ -258,5 +267,7 @@
   const g = function () { return draw(); }; g.__v2c = true; S[ROUTE] = g;
   if (PA.BA2 && Array.isArray(PA.BA2.groups) && !PA.BA2.groups.some((x) => x.key === "board")) PA.BA2.groups.unshift({ key: "board", short: "Board", label: "Board", intro: "" });
   PA.board = { count: () => ROWS.length, picks: () => mix() };
+  // The typefaces some options draw in: loaded once, by the Board only.
+  if (!document.getElementById("bd-fonts")) { const l = document.createElement("link"); l.id = "bd-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Manrope:wght@400;500;700&family=Source+Serif+4:wght@600&display=swap"; document.head.appendChild(l); }
   init();
 })();

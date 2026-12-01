@@ -108,3 +108,21 @@
 .bd-opt-h { flex-wrap: wrap; row-gap: 4px; }
 .bd-opt-h > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
 .bd-rec { margin-inline-start: 0; }
+.bd-hd .ck-ph h1 { font-size: 22px; line-height: 1.25; }
+.bd-hd .ck-crumbs { margin: 0; }
+.bd-width { display: grid; gap: 6px; padding: 8px; border-radius: 6px; background: var(--cnvs-base-palette-slate-100); }
+.bd-width i { height: 14px; border-radius: 3px; background: #fff; border: 1px solid var(--cnvs-sys-color-border-container); }
+.bd-width-wide i { width: 78%; }
+.bd-width-center i { width: 62%; margin-inline: auto; }
+.bd-score .dir-score-r { width: 72px; height: 72px; }
+.bd-score .dir-score-r::before { inset: 8px; }
+.bd-score .dir-score-r b { font-size: 16px; }
+.bd-score > .bd-stack { flex: 1; }
+.bd-grid4 { grid-template-columns: repeat(4, 1fr); }
+.bd-grid2 { grid-template-columns: repeat(2, 1fr); margin-top: 6px; }
+.bd-blk-t { height: 48px; }
+.bd-huge { font-size: 40px; }
+.bd-v .dir-stepper b { font-size: 12px; }
+.bd-v .dir-stepper li:not(:last-child)::after { min-width: 8px; }
+.bd-v .dir-bignum b { font-size: 28px; }
+.bd-v .dir-cols-l { grid-template-columns: 150px minmax(0, 1fr); }

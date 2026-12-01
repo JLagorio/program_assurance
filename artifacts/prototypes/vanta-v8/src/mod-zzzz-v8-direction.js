@@ -21,7 +21,7 @@
   // Flat: the same frame, marked so the CSS takes its shadows off.
   const flat = (html) => html.replace('class="ck-app"', `class="ck-app dir"${attrs()}`);
   // An empty value: in words, a dash or nothing at all.
-  const blank = (words) => { const e = pk("empty", "dash"); return e === "words" ? muted(words) : e === "dash" ? muted("—") : ""; };
+  const blank = (words) => { const e = pk("empty", "dash"); return e === "words" ? muted(words) : e === "dash" ? muted("—") : e === "drata" ? `<span class="dir-notset">Not set</span>` : e === "hint" ? `<span class="dir-hint">${esc(words)}</span>` : ""; };
   const who = (name) => (name ? avatar(name) : pk("empty", "dash") === "words" ? avatar("") : blank("Unassigned"));
   const two = () => pk("cell", "one") === "two";
   const t2 = (a, b) => `<span class="ck-t2"><span class="ck-t2a">${a}</span><span class="ck-t2b">${b}</span></span>`;
@@ -37,18 +37,27 @@
     if (t === "v2") return `<div class="dir-tb2"><span class="ck-muted">${esc([`${vs[0][1]} in all`, ...vs.slice(1).map(([x, n]) => `${n} ${x.toLowerCase()}`)].join(" · "))}</span>
       <div class="ck-row">${vs.slice(1).map(([x, n]) => pill(x, n)).join("")}</div>
       <div class="ck-toolbar dir-tb">${search(ph0)}${filters.map(select).join("")}<span class="ck-sp"></span>${iconBtn("list", "Columns")}${add}</div></div>`;
+    if (t === "drata") return `<div class="dir-tb2"><div class="ck-toolbar dir-tb">${search(ph0)}<span class="ck-sp"></span>${iconBtn("list", "Columns")}${add}</div>
+      <div class="ck-row dir-fchips">${filters.map((f) => `<span class="dir-fchip">${esc(f)}: <b>Any</b>${ic("chev")}</span>`).join("")}<span class="dir-fchip dir-fchip-add">${ic("plus")}Add filter</span></div></div>`;
+    if (t === "ck") return `<div class="ck-toolbar dir-tb"><span class="ck-seg">${vs.map(([x, n]) => `<span class="${x === on ? "on" : ""}">${esc(x)} ${esc(n)}</span>`).join("")}</span><span class="ck-sp"></span>${search(ph0)}${iconBtn("filter", "Filter")}${add}</div>`;
+    if (t === "cmd") return `<div class="ck-toolbar dir-tb"><span class="ck-input dir-cmd">${ic("search")}<span class="dir-tok">${esc(vs[0][0])}</span><span class="ck-muted">${esc(ph0)} or filter by ${esc(filters.map((f) => f.toLowerCase()).join(", "))}…</span><kbd>/</kbd></span>${add}</div>`;
     if (t === "min") return `<div class="ck-toolbar dir-tb">${search(ph0)}${btn("Filter", "secondary", "filter", "sm")}<span class="ck-sp"></span>${add}</div>`;
     return `<div class="ck-toolbar dir-tb">${search(ph0)}${views(vs, on)}${filters.map(select).join("")}<span class="ck-sp"></span>${iconBtn("list", "Columns")}${add}</div>`;
   };
   const eye0 = `<span class="dir-eye" title="Preview" aria-label="Preview">${ic("dot")}</span>`;
-  const eyeOn = () => (pk("open", "v3") === "v3" ? eye0 : "");
+  const eyeOn = () => { const o = pk("open", "v3"); return o === "v3" ? eye0 : o === "drata" ? `<span class="dir-chev" aria-hidden="true">${ic("right")}</span>` : o === "ck" ? `<span class="dir-chev" aria-hidden="true">${ic("ext")}</span>` : ""; };
   const link = (t) => `<span class="ck-link">${esc(t)}</span>`;
   const num = (v) => `<span class="dir-num">${esc(v)}</span>`;
   const none = muted("None");
   // Details beside the body, or as a row of facts above it.
-  const cols = (body, title, rows) => (pk("details", "rail") === "strip"
-    ? `<dl class="dir-facts">${rows.filter(([, v]) => v !== "").map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>${body}`
-    : `<div class="dir-cols">${body}${rail(title, rows)}</div>`);
+  const cols = (body, title, rows) => {
+    const d = pk("details", "rail");
+    if (d === "strip") return `<dl class="dir-facts">${rows.filter(([, v]) => v !== "").map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>${body}`;
+    if (d === "drata") return `<div class="dir-disc">${ic("right")}<b>${esc(title)}</b><span class="ck-sp"></span>${rows[0] ? rows[0][1] : ""}</div>${body}`;
+    if (d === "tab") return body;
+    if (d === "left") return `<div class="dir-cols dir-cols-l">${rail(title, rows)}${body}</div>`;
+    return `<div class="dir-cols">${body}${rail(title, rows)}</div>`;
+  };
   const rail = (title, rows, extra) => `<aside class="dir-rail" aria-label="${esc(title)}"><div class="dir-rail-h"><h3>${esc(title)}</h3>${extra || ""}</div><dl class="dir-dl">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></aside>`;
   const stat = (label, value, tone) => `<div class="dir-stat${tone ? " dir-" + tone : ""}"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
   const marks = (xs) => `<div class="dir-strip" aria-hidden="true">${xs.map(([k, n]) => `<i class="dir-m-${k}" style="flex:${n}"></i>`).join("")}</div>`;
@@ -60,6 +69,9 @@
     const p = pk("progress", "ladder");
     if (p === "rings") return `<div class="dir-rings">${[["Objectives mapped", 5], ["With evidence", 5], ["Assessed", 0]].map(([t, n]) => `<div>${K.ring(n, 5)}<span class="ck-muted">${esc(t)}</span></div>`).join("")}</div>`;
     if (p === "console") return `<div class="bd-ready">${ic("alert")}<b>Not ready for a determination</b></div><div class="ck-row"><span class="ck-muted">Objectives assessed 0 of 5</span><span class="ck-muted">Sign-offs 1 of 3</span></div>`;
+    if (p === "drata") return `<ul class="dir-check">${steps.map(([t, v, st]) => `<li class="${st}"><span class="dir-ck-i">${st === "done" ? ic("check") : ""}</span><b>${esc(t)}</b><span class="ck-muted">${esc(v || "To come")}</span></li>`).join("")}</ul>`;
+    if (p === "ck") return `<ol class="dir-stepper">${steps.map(([t, v, st], i) => `<li class="${st}"><span class="dir-st-n">${st === "done" ? ic("check") : i + 1}</span><b>${esc(t)}</b></li>`).join("")}</ol>`;
+    if (p === "big") return `<div class="dir-bignum"><b>0 of 5</b><span>objectives assessed</span><span class="ck-sp"></span>${status("Not assessed")}</div>`;
     if (p === "bar") return `<div class="dir-pbar"><div class="ck-row"><b>Assessed</b><span class="ck-sp"></span><span class="ck-muted">Step 3 of 4</span></div>${K.bar(50)}</div>`;
     return ladder(steps);
   };
@@ -79,12 +91,17 @@
     const t = pk("top", "v3");
     if (t === "ck") return `<div class="ck-banner">${ic("dot")}<div>${esc(banner)}</div></div>`;
     if (t === "console") return `<div class="ck-row">${status(statusText)}<span class="ck-muted">${esc(facts)}</span></div>`;
+    if (t === "drata") return `<div class="drk-like-rv"><span><b>Review</b> ${esc(facts)}</span><span class="ck-link">Open review</span></div>`;
+    if (t === "v2") return `<div class="ck-row">${status(statusText)}</div>`;
+    if (t === "facts") return `<div class="dir-keyfacts">${facts.split(" · ").map((f) => `<span>${esc(f)}</span>`).join("")}</div>`;
     return "";
   };
   // Comments and activity: a section of the record, an Activity tab, or a long conversation.
   const talk = (ph0, events, n) => {
     const c = pk("comments", "section");
     if (c === "tab") return "";
+    if (c === "drata") return `<div class="dir-disc">${ic("right")}<b>Comments and activity</b><span class="ck-sp"></span>${count(n == null ? 4 : n)}</div>`;
+    if (c === "ck") return card("Activity", `<ol class="dir-tl">${events}</ol>`, `${count(n == null ? 4 : n)}<span class="ck-sp"></span>${btn("Add comment", "secondary", "plus", "sm")}`);
     if (c === "console" && n != null) return card("Conversation", `<ol class="dir-tl dir-tl-c">${events}</ol>${composer(ph0)}`, count(n));
     if (c === "console") return card("Conversation", `<ol class="dir-tl dir-tl-c">
         <li class="dir-cm dir-cm-x"><span class="ck-av">MR</span><div><div class="dir-cm-h"><b>Marcus Ryde</b>${pill("Gate reviewer")}<span class="ck-muted">commented Nov 17</span></div><p>Is AC-17(4) going to be published before PDR? It is one of the gate's controls.</p><span class="bd-react">👍 2</span></div></li>
@@ -92,7 +109,7 @@
         ${events}</ol>${composer(ph0)}`, count(6));
     return card("Comments and activity", `${composer(ph0)}<ol class="dir-tl">${events}</ol>`, count(n == null ? 4 : n));
   };
-  const withTalkTab = (xs, n) => (pk("comments", "section") === "tab" ? [...xs, ["Activity", n == null ? 4 : n]] : xs);
+  const withTalkTab = (xs, n) => [...xs, ...(pk("comments", "section") === "tab" ? [["Activity", n == null ? 4 : n]] : []), ...(pk("details", "rail") === "tab" ? [["Details"]] : [])];
 
   // ——— 1. Program overview ———
   function overview() {
@@ -101,6 +118,9 @@
     const gate = card("PDR · Preliminary design review", table([{ t: "Criterion" }, { t: "Status", w: "180px" }], [["PDR package", status("Completed")], ["Requirements", status("Not ready")], ["SCTM workbook", status("Completed")], ["Connections", status("Not ready")], ["Boundary", status("To review")]]), `<span class="ck-sp"></span><span class="ck-muted">Due Nov 24</span>`);
     let body;
     if (o === "blocks") body = `<div class="dir-blocks">${[["Controls satisfied", "41%"], ["Open operational issues", "43"], ["Open risks", "40"], ["My tasks", "4"], ["Evidence to review", "88"], ["Requirements without evidence", "286"], ["Findings open", "31"], ["POA&M items late", "6"], ["Gates passed", "3 of 7"]].map(([l, v]) => card(l, `<b class="dir-big">${esc(v)}</b>`)).join("")}</div>${gate}`;
+    else if (o === "drata") body = `<div class="dir-score">${card("", `<div class="dir-score-b"><span class="dir-score-r" style="--v:41"><b>41%</b></span><div><b class="dir-score-t">Controls satisfied</b><span class="ck-muted">227 of 560</span></div></div>`)}${card("Needs attention", `<ul class="dir-check">${[["185 controls have no evidence", "todo"], ["86 controls are not assessed", "todo"], ["14 controls have no requirement", "todo"], ["227 controls satisfied", "done"]].map(([t, st]) => `<li class="${st}"><span class="dir-ck-i">${st === "done" ? ic("check") : ""}</span><b>${esc(t)}</b><span></span></li>`).join("")}</ul>`)}</div>${gate}`;
+    else if (o === "ck") body = `<div class="dir-blocks dir-blocks-4">${[["Controls satisfied", "41%"], ["Open operational issues", "43"], ["Open risks", "40"], ["My tasks", "4"]].map(([l, v]) => card(l, `<b class="dir-big">${esc(v)}</b>`)).join("")}</div><div class="dir-two">${strip}${gate}</div>`;
+    else if (o === "story") body = `<div class="dir-story"><b class="dir-huge">41%</b><span>of 560 controls satisfied</span></div>${marks([["sat", 227], ["part", 48], ["na", 86], ["ne", 185], ["nr", 14]])}<div class="dir-inline">${[["43", "open issues"], ["40", "open risks"], ["4", "my tasks"]].map(([v, l]) => `<span><b>${v}</b> ${l}</span>`).join("")}</div>${gate}`;
     else if (o === "chart") body = `${card("Controls satisfied", `<div class="ck-row"><b class="dir-big">41%</b><span class="ck-muted">227 of 560</span></div>${marks([["sat", 227], ["part", 48], ["na", 86], ["ne", 185], ["nr", 14]])}${key([["sat", "Satisfied", 227], ["part", "Partially satisfied", 48], ["na", "Not assessed", 86], ["ne", "No evidence", 185], ["nr", "No requirement", 14]])}`)}${gate}`;
     else body = `<div class="dir-stats">${stat("Controls satisfied", "41%")}${stat("Open operational issues", "43")}${stat("Open risks", "40")}${stat("My tasks", "4")}</div>${strip}${gate}`;
     const main = `${crumbs(["Programs", "WS-X90"])}
@@ -114,6 +134,8 @@
   const CTL = [["AC-1", "Policy and Procedures", "Partially satisfied", "17", "17"], ["AC-2", "Account Management", "Satisfied", "26", "26"], ["AC-2(1)", "Automated System Account Management", "Satisfied", "1", "1"], ["AC-2(2)", "Automated Temporary and Emergency Account Management", "Satisfied", "1", "1"], ["AC-2(3)", "Disable Accounts", "Satisfied", "4", "4"], ["AC-2(4)", "Automated Audit Actions", "Satisfied", "5", "5"], ["AC-2(5)", "Inactivity Logout", "No evidence", "1", "0"], ["AC-2(7)", "Privileged User Accounts", "Not assessed", "4", "4"], ["AC-2(9)", "Restrictions on Use of Shared and Group Accounts", "Satisfied", "2", "2"], ["AC-17(4)", "Privileged Commands and Access", "Not assessed", "5", "5"]];
   const nameCell = (c, on) => `<span class="dir-name${c === on ? " on" : ""}">${code(c)}${c === on ? eyeOn() : ""}</span>`;
   function ctlTable(on, wide) {
+    if (pk("cell", "one") === "joined") return table([{ t: "Control" }, { t: "Status", w: "190px" }, ...(wide ? [{ t: "Objectives mapped", n: true, w: "150px" }, { t: "With evidence", n: true, w: "130px" }] : [])],
+      CTL.map(([c, t, s, m, e]) => [`<span class="dir-name${c === on ? " on" : ""}">${link(`${c} ${t}`)}${c === on ? eyeOn() : ""}</span>`, status(s), ...(wide ? [num(m), num(e)] : [])]), { foot: pager(1, 25, 560) });
     if (two()) return table([{ t: "Control" }, { t: "Status", w: "190px" }, ...(wide ? [{ t: "Objectives mapped", n: true, w: "150px" }, { t: "With evidence", n: true, w: "130px" }] : [])],
       CTL.map(([c, t, s, m, e]) => [`<span class="dir-name${c === on ? " on" : ""}">${t2(esc(t), `${esc(c)} · ${esc(m)} objectives`)}${c === on ? eyeOn() : ""}</span>`, status(s), ...(wide ? [num(m), num(e)] : [])]), { foot: pager(1, 25, 560) });
     return table([{ t: "Control", w: "120px" }, { t: "Name" }, { t: "Status", w: "190px" }, ...(wide ? [{ t: "Objectives mapped", n: true, w: "150px" }, { t: "With evidence", n: true, w: "130px" }] : [])],
