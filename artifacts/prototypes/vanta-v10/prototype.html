@@ -58083,7 +58083,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ——— Authorization ———
   function authorization() {
-    const G = B().gates || [], RO = B().roles || [], CK = B().checks || [];
+    // the checks as the working model holds them on WS-X90 (taking a version that fixes the SBOM clears its check), else as recorded
+    const live = PA.v3 && PA.v3.wsx && PA.v3.wsx() && PA.v3.fact ? PA.v3.fact("checks") : null;
+    const G = B().gates || [], RO = B().roles || [], CK = live && live.length ? live : B().checks || [];
     const MET = { check: "Met", clock: "In progress", ring: "Not started" };
     const gcards = card("Lifecycle gates", `<div class="zs-gates">${G.map((g) => { const met = cnt(g.crit, (c) => c[3] === "check"); return `<div><div class="ck-row"><b>${esc(g.t)}</b><span class="ck-muted">${esc(g.long)}</span><span class="ck-sp"></span>${status(g.st === "in_review" ? "In review" : "Not started")}</div><i class="zw-bar"><b style="width:${pct(met, g.crit.length)}%"></b></i><div class="ck-row"><span class="zm-n">${met} of ${g.crit.length}</span><span class="ck-muted">security outcomes met</span>${EX}<span class="ck-sp"></span><span class="ck-muted">Due ${esc(dd(g.due))}</span></div><div class="zs-crit">${g.crit.map((c) => `<span class="zs-c-${c[3]}" title="${esc(c[1])}">${esc(c[0])} · ${MET[c[3]] || "Not recorded"}</span>`).join("")}</div></div>`; }).join("")}</div>`);
     const over = cnt(CK, (c) => c.state === "overdue"), pdr = G.find((g) => g.id === "pdr");
