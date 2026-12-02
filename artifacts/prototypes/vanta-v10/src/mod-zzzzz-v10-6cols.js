@@ -29,8 +29,8 @@
     s.col = s.name ? hs.indexOf(s.name) : -1; s.hidden = new Set([...s.hidN].map((n) => hs.indexOf(n)).filter((i) => i >= 0)); return s;
   };
   const sortBy = (t, s, i, dir) => { s.name = i < 0 ? "" : heads(t)[i]; s.col = i; if (dir) s.dir = dir; };
-  // a cell that pairs a value with a mark (a plan's day beside its milestone ring) sorts by the value alone
-  const val = (tr, i) => { const c = tr.cells[i]; if (!c) return ""; const k = c.querySelector(".k3e-plan > .num"); return (k || c).textContent.replace(/\s+/g, " ").trim(); };
+  // a cell that carries a sort key (an ISO day, data-sk) sorts by it; a cell that pairs a value with a mark (a plan's day beside its milestone ring) sorts by the value alone
+  const val = (tr, i) => { const c = tr.cells[i]; if (!c) return ""; const sk = c.querySelector("[data-sk]"); if (sk) return sk.getAttribute("data-sk"); const k = c.querySelector(".k3e-plan > .num"); return (k || c).textContent.replace(/\s+/g, " ").trim(); };
   // a day as the prototype prints it ("Dec 13" or "Dec 13, 2026"). A day printed with no year is in 2026, the year the renderers leave
   // unsaid (today is Dec 1, 2026), except in a column of days ahead (a due day, a plan's, a renewal), where Jan to Jun is 2027.
   // severities and statuses sort worst first, as the product vocabulary orders them
