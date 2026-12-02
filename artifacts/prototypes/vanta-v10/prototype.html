@@ -59958,7 +59958,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
   const ctlItems = (req) => { const have = new Set(effRCtl(req).filter((x) => x.staged !== "rm").map((x) => x.code)); return rowsAll().map((r) => ({ id: r.code, label: `${r.code} ${r.title}`, sub: "", meta: (ST[r.status] || [""])[0], held: have.has(r.code) ? "Mapped" : "" })); };
   const artItemsReq = (req) => { const have = new Set(effREv(req).filter((x) => x.staged !== "rm").map((x) => x.id)), W = { accepted: 0, pending: 1, revise: 2 }; return arts().map((a) => ({ id: a.id, label: a.title, sub: `${a.kind} · ${md(a.collected)}`, meta: evState(a.state)[0], st: a.state, held: have.has(a.id) ? "Linked" : "" })).sort((a, b) => (W[a.st] ?? 3) - (W[b.st] ?? 3)); };
-  RG.reqs = { title: "Requirements", noun: "Requirement", rec: "req", owner: false, rows: reqs, id: (r) => r.id, text: (r) => `${r.id} ${r.title} ${(r.controls || []).join(" ")}`,
+  RG.reqs = { title: "Requirements", noun: "Requirement", rec: "req", full: "k3d-req", owner: false, rows: reqs, id: (r) => r.id, text: (r) => `${r.id} ${r.title} ${(r.controls || []).join(" ")}`,
     label: (r) => r.id, code: (r) => r.id, heading: (r) => r.title, name: (r) => `<span class="w4-code">${esc(r.id)}</span><span class="w4-rt">${esc(r.title)}</span>`,
     chips: [["all", "All", () => true]].concat(Object.keys(RQS).map((s) => [s, s, (r) => r.state === s, RQS[s]])),
     cols: [{ h: "Status", col: "c-st", cell: (r) => pill([r.state, RQS[r.state] || "none"]) },
