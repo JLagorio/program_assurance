@@ -50,7 +50,12 @@
   const rowsAll = () => (C() && C().rows ? C().rows() : []);
   const rowOf = (code) => rowsAll().find((r) => r.code === code) || null;
   const reqRec = (id) => fact("requirement", id) || null;
-  const reqIds = () => { const a = PA.v3s && PA.v3s.allReqs ? PA.v3s.allReqs() : []; return Array.isArray(a) ? a : Object.keys(a || {}); };
+  const reqIds = () => { // the bundled and the system's requirements, then those created in a control's panel or the register
+    const a = PA.v3s && PA.v3s.allReqs ? PA.v3s.allReqs() : [], ids = Array.isArray(a) ? a.slice() : Object.keys(a || {});
+    const made = fact("createdRequirements") || [], seen = new Set(ids);
+    for (const r of made) { const id = r && (r.code || r.id); if (id && !seen.has(id)) { seen.add(id); ids.push(id); } }
+    return ids;
+  };
   const arts = () => fact("artifacts") || [];
   const art = (id) => fact("artifact", id) || null;
   const findings = () => (PA.v3e && PA.v3e.findings ? PA.v3e.findings() : []);
