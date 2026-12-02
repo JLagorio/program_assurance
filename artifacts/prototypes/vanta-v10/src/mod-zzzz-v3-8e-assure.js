@@ -162,7 +162,8 @@
   function buildFindings() {
     const out = [], own = get("own", {}), deact = get("deact", {});
     const fixed = V3.facts.cveFixed ? (cve, c) => { try { return V3.fact("cveFixed", cve, c) === true; } catch (e) { return false; } } : null;
-    const fin = (f) => { if (!f.issueId) { f.owner = own[f.id] || f.owner || ""; if (deact[f.id]) { f.state = "deact"; f.deact = deact[f.id]; } }
+    const fin = (f) => { if (f.issueId && f.chain && Object.prototype.hasOwnProperty.call(own, f.id)) f.owner = own[f.id] || ""; // a chain issue is rebuilt without its owner: the overlay keeps it
+      if (!f.issueId) { f.owner = own[f.id] || f.owner || ""; if (deact[f.id]) { f.state = "deact"; f.deact = deact[f.id]; } }
       // A CVE that a component's newer version fixes (lane S says which) leaves that component; fixed everywhere, it leaves the open findings.
       if (fixed && f.cve && f.state === "open") { const fx = f.components.filter((c) => fixed(f.cve.cve, c)); if (fx.length) { f.fixedOn = fx; if (fx.length === f.components.length) f.state = "fixed"; else f.components = f.components.filter((c) => !fx.includes(c)); } }
       f.late = f.state === "open" && !!f.due && f.due < TODAY; f.source = SRC[f.kind]; out.push(f); return f; };

@@ -474,14 +474,26 @@
 
   // ═══════════════════════ Controls: the table first, the record beside it ═══════════════════════
   const CHIPS_C = [["all", "All"], ["no_requirement", "No requirement"], ["no_evidence", "No evidence"], ["not_assessed", "Not assessed"], ["other_than_satisfied", "Other than satisfied"], ["partially_satisfied", "Partially satisfied"], ["satisfied", "Satisfied"], ["noowner", "No owner"]];
+  // Views the old Controls took (K "ctl.view", set by the Overview's counts and a gate's drill-down) open the same records here.
+  const MORE_C = { has_req: ["With requirement", (r) => r.status !== "no_requirement"], has_ev: ["With evidence", (r) => r.status !== "no_requirement" && r.status !== "no_evidence"],
+    assessed: ["Assessed", (r) => /satisfied/.test(r.status)], short: ["Short of satisfied", (r) => r.status === "partially_satisfied" || r.status === "other_than_satisfied"], codes: ["Chosen", (r) => (UI.c.codes || []).includes(r.code)] };
+  const OLD_C = { noreq: "no_requirement", noev: "no_evidence", notassessed: "not_assessed", short: "short" }, MINI_C = { req: "has_req", ev: "has_ev", assessed: "assessed" };
+  function takeView() {
+    const v = K.get && K.get("ctl.view"); if (!v || typeof v !== "object" || !Object.keys(v).length) return;
+    const U = UI.c, st = v.status || OLD_C[v.chip] || MINI_C[v.mini] || "";
+    U.chip = Array.isArray(v.codes) && v.codes.length ? "codes" : st && (CHIPS_C.some(([k]) => k === st) || MORE_C[st]) ? st : v.owner === "none" ? "noowner" : "all";
+    U.codes = Array.isArray(v.codes) ? v.codes.slice() : null; U.fam = v.fam || ""; U.q = v.q || ""; U.page = 0; U.sel.clear(); U.open = null;
+    K.set("ctl.view", {});
+  }
   function ctlRows() {
-    const U = UI.c, s = U.q.trim().toLowerCase();
-    return rowsAll().filter((r) => (U.chip === "all" || (U.chip === "noowner" ? !effOwner(r.code).v : r.status === U.chip)) && (!U.fam || r.fam === U.fam) && (!s || `${r.code} ${r.title}`.toLowerCase().includes(s)));
+    const U = UI.c, s = U.q.trim().toLowerCase(), m = MORE_C[U.chip];
+    return rowsAll().filter((r) => (U.chip === "all" || (m ? m[1](r) : U.chip === "noowner" ? !effOwner(r.code).v : r.status === U.chip)) && (!U.fam || r.fam === U.fam) && (!s || `${r.code} ${r.title}`.toLowerCase().includes(s)));
   }
   function ctlPage() {
+    takeView();
     const U = UI.c, all = rowsAll(), R = ctlRows(), n = R.length, pages = Math.max(1, Math.ceil(n / PAGE));
     U.page = Math.min(U.page, pages - 1);
-    const slice = R.slice(U.page * PAGE, U.page * PAGE + PAGE), count = (k) => (k === "all" ? all.length : k === "noowner" ? all.filter((r) => !effOwner(r.code).v).length : all.filter((r) => r.status === k).length);
+    const slice = R.slice(U.page * PAGE, U.page * PAGE + PAGE), count = (k) => (k === "all" ? all.length : MORE_C[k] ? all.filter(MORE_C[k][1]).length : k === "noowner" ? all.filter((r) => !effOwner(r.code).v).length : all.filter((r) => r.status === k).length);
     const fams = [...new Set(all.map((r) => r.fam))].sort();
     const sel = [...U.sel].filter((c) => all.some((r) => r.code === c));
     const allOn = slice.length && slice.every((r) => U.sel.has(r.code)), wide = !U.open;
@@ -499,7 +511,7 @@
     return `<div class="main w4-main"><div class="w4 w4-split${U.open ? " has-rec" : ""}" data-w4page="controls">
       <div class="w4-list">
         <header class="w4-ph"><div><h1>Controls <span class="w4-n">${fmt(all.length)}</span></h1></div><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
-        <div class="w4-chips" role="group" aria-label="Filter by status">${CHIPS_C.map(([k, l]) => `<button type="button" class="w4-chip${U.chip === k ? " on" : ""}" aria-pressed="${U.chip === k}" data-w4="c.chip" data-arg="${k}">${k !== "all" && k !== "noowner" ? `<i class="w4-sw t-${ST[k][1]}" aria-hidden="true"></i>` : ""}${esc(l)} <span>${fmt(count(k))}</span></button>`).join("")}</div>
+        <div class="w4-chips" role="group" aria-label="Filter by status">${CHIPS_C.concat(MORE_C[U.chip] ? [[U.chip, MORE_C[U.chip][0]]] : []).map(([k, l]) => `<button type="button" class="w4-chip${U.chip === k ? " on" : ""}" aria-pressed="${U.chip === k}" data-w4="c.chip" data-arg="${k}">${ST[k] ? `<i class="w4-sw t-${ST[k][1]}" aria-hidden="true"></i>` : ""}${esc(l)} <span>${fmt(count(k))}</span></button>`).join("")}</div>
         <div class="w4-tb">${sel.length ? `<div class="w4-bulk" role="toolbar" aria-label="${plural(sel.length, "control")} selected"><b>${plural(sel.length, "control")} selected</b>
             <button type="button" class="w4-btn sm" data-w4="bulk.owner">Owner</button><button type="button" class="w4-btn sm" data-w4="bulk.req">Map</button><button type="button" class="w4-btn sm" data-w4="bulk.ev">Link</button><span class="w4-sp"></span><button type="button" class="w4-lk" data-w4="sel.clear">Clear</button></div>`
           : `<input type="search" class="w4-q-in" placeholder="Search" aria-label="Find a control" value="${esc(U.q)}" data-w4in="c.q"><select class="w4-sel" aria-label="Family" data-w4in="c.fam"><option value="">Family</option>${fams.map((f) => `<option${U.fam === f ? " selected" : ""}>${esc(f)}</option>`).join("")}</select><span class="w4-sp"></span>`}</div>
