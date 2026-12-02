@@ -59877,7 +59877,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const c = RG[k], U = ug(k), r = c.rows().find((x) => c.id(x) === id); if (!r) return `<div class="w4-empty"><b>Not found</b></div>`;
     const R = gRows(k), i = R.findIndex((x) => c.id(x) === id), key = `${c.rec}:${id}`, label = c.label(r);
     const nAct = (cmts()[key] || []).length + log().filter((e) => e.rec === key).length;
-    const head = `<div class="w4-rh"><div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="g.step" data-arg="${esc(k)}|-1" aria-label="Previous"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="g.step" data-arg="${esc(k)}|1" aria-label="Next"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : ""}</span><span class="w4-sp"></span><button type="button" class="w4-ib" data-w4="g.close" data-arg="${esc(k)}" aria-label="Close">✕</button></div>
+    const head = `<div class="w4-rh"><div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="g.step" data-arg="${esc(k)}|-1" aria-label="Previous"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="g.step" data-arg="${esc(k)}|1" aria-label="Next"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : ""}</span><span class="w4-sp"></span>${c.full && K.recRoute ? `<a class="w4-lk" href="#${esc(K.recRoute(c.full, id))}">Full page</a>` : ""}<button type="button" class="w4-ib" data-w4="g.close" data-arg="${esc(k)}" aria-label="Close">✕</button></div>
       ${c.code ? `<p class="w4-code lg">${esc(c.code(r))}</p>` : ""}<h2>${esc(c.heading(r))}</h2><div class="w4-rh-f">${c.pills(r)}</div></div>`;
     const tabs = `<div class="w4-tabs" role="tablist"><button type="button" role="tab" aria-selected="${U.tab === "work"}" data-w4="g.tab" data-arg="${esc(k)}|work">Details</button><button type="button" role="tab" aria-selected="${U.tab === "act"}" data-w4="g.tab" data-arg="${esc(k)}|act">Activity${nAct ? ` <span class="w4-n sm">${fmt(nAct)}</span>` : ""}</button></div>`;
     return head + tabs + `<div class="w4-rb">${U.tab === "act" ? activity(key, label) : c.body(r)}</div>`;
@@ -59893,7 +59893,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const fOpen = () => findings().filter((f) => (PA.v3e.isOpen ? PA.v3e.isOpen(f) : f.state === "open"));
   const fLate = (f) => (PA.v3e && PA.v3e.CHIPF && PA.v3e.CHIPF.late ? PA.v3e.CHIPF.late(f) : false) || !!(f.due && f.due < TODAY);
   const fSev = (f) => SEV[f.sev] || ST[f.det] || null;
-  RG.findings = { title: "Findings", noun: "Finding", rec: "fnd", owner: true, rows: fOpen, id: (f) => f.id, text: (f) => `${f.title} ${f.control || ""} ${f.req || ""} ${effFOwner(f).v}`,
+  const k3btn = (label, act) => `<button type="button" class="w4-btn ink"${K.a ? K.a(act) : ""}>${esc(label)}</button>`;
+  RG.findings = { title: "Findings", noun: "Finding", rec: "fnd", full: "k3e-finding", create: () => k3btn("Add finding", "k3e.f.add"), owner: true, rows: fOpen, id: (f) => f.id, text: (f) => `${f.title} ${f.control || ""} ${f.req || ""} ${effFOwner(f).v}`,
     label: (f) => (f.title.length > 60 ? f.title.slice(0, 57) + "…" : f.title), heading: (f) => f.title,
     name: (f) => `<span class="w4-rt">${esc(f.title)}</span>`,
     chips: [["all", "All", () => true], ["issue", "Issues", (f) => f.kind === "issue"], ["af", "Assessment", (f) => f.kind === "af"], ["stig", "STIG", (f) => f.kind === "stig"], ["vuln", "Vulnerabilities", (f) => f.kind === "vuln"], ["late", "Late", fLate, "bad"], ["noowner", "No owner", (f) => !effFOwner(f).v]],
@@ -59917,7 +59918,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function effROwner(r) { const s = stagedOf(rKey(r.id)); return s ? { v: s.op.name, staged: true } : { v: r.owner || "", staged: false }; }
   function stageROwner(r, name) { stage({ key: rKey(r.id), rec: `rsk:${r.id}`, label: r.title.length > 60 ? r.title.slice(0, 57) + "…" : r.title, field: "Owner", before: r.owner || "", after: name || "", op: { t: "rsk.owner", id: r.id, name, was: r.owner || "" } }); }
   const rLate = (r) => !!r.due && r.due < TODAY && !(r.acc && r.acc.state === "accepted");
-  RG.risks = { title: "Risks", noun: "Risk", rec: "rsk", owner: true, rows: risks, id: (r) => r.id, text: (r) => `${r.title} ${effROwner(r).v} ${(r.tech || []).map((t) => t.join(" ")).join(" ")}`,
+  RG.risks = { title: "Risks", noun: "Risk", rec: "rsk", full: "k3e-risk", create: () => k3btn("Create risk", "k3e.r.new"), owner: true, rows: risks, id: (r) => r.id, text: (r) => `${r.title} ${effROwner(r).v} ${(r.tech || []).map((t) => t.join(" ")).join(" ")}`,
     label: (r) => (r.title.length > 60 ? r.title.slice(0, 57) + "…" : r.title), heading: (r) => r.title, name: (r) => `<span class="w4-rt">${esc(r.title)}</span>`,
     chips: [["all", "All", () => true], ["critical", "Critical", (r) => r.sev === "critical", "bad"], ["high", "High", (r) => r.sev === "high", "bad"], ["late", "Late", rLate, "warn"], ["noowner", "No owner", (r) => !effROwner(r).v]],
     take: { key: "rsk.view", keys: ["chip", "q", "sev", "tech"], map: (v) => {
