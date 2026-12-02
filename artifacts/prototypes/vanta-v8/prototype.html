@@ -57600,7 +57600,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     // the recorded determinations, and on WS-X90 those the working assessment records objective by objective (v3.R.obj), each under
     // the results it was published in, else the campaign's draft results
     const O = AS && PA.v2 && PA.v2.get ? PA.v2.get("v3.R.obj", null) || {} : {};
-    const live = [].concat(...Object.entries(O).map(([code, st]) => Object.values(st || {}).filter((o) => o && o.det).map((o) => ({ code, det: o.det, res: o.pub && o.pub.cid ? o.pub.cid : "draft" }))));
+    const live = [].concat(...Object.entries(O).map(([code, st]) => Object.values(st || {}).filter((o) => o && o.det).map((o) => ({ code, det: o.det, res: o.pub && o.pub.cid ? o.pub.cid : "draft", date: o.at || (o.pub && o.pub.at) || "" }))));
     const F = (PA.SCTMD.af || []).concat(live), n = F.length;
     const ots = cnt(F, (f) => f.det === "other_than_satisfied"), ps = cnt(F, (f) => f.det === "partially_satisfied"), na = cnt(F, (f) => f.det === "not_assessed");
     const act = C.filter((c) => c[1] === "active"), end = act.slice().sort((a, b) => a[4].localeCompare(b[4]))[0];
