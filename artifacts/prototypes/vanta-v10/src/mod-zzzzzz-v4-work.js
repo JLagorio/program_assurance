@@ -240,7 +240,7 @@
   }
 
   // ═══════════════════════ Pickers for the fields ═══════════════════════
-  const peopleItems = (cur) => [{ id: "", label: "No owner", sub: "Leave it unassigned", held: !cur ? "Current" : "" }].concat(people().map((p) => ({ id: p.name, label: p.name, sub: p.role, av: p.name, held: p.name === cur ? "Current" : "" })));
+  const peopleItems = (cur, bulk) => [{ id: "", label: "No owner", held: !bulk && !cur ? "Current" : "" }].concat(people().map((p) => ({ id: p.name, label: p.name, sub: p.role, av: p.name, held: !bulk && p.name === cur ? "Current" : "" })));
   function reqItems(code) {
     const fam = (code || "").split("-")[0], have = new Set(effReqs(code).map((r) => r.id));
     return reqIds().map((id) => { const r = reqRec(id) || {}; return { id, label: `${id} ${r.title || ""}`.trim(), sub: (r.controls || []).slice(0, 4).join(", "), fam: String(r.title || "").startsWith(fam + " ") || (r.controls || []).some((c) => c.split("-")[0] === fam), held: have.has(id) ? "Mapped" : "" }; })
@@ -620,7 +620,7 @@
     "impl.edit": () => { UI.c.edit = true; redraw(); setTimeout(() => { const t = document.querySelector(".w4-rs .w4-ta"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); },
     "impl.cancel": () => { UI.c.edit = false; redraw(); },
     "impl.done": (code) => { const t = document.querySelector(".w4-rs .w4-ta"); UI.c.edit = false; if (t) stageImpl(code, t.value.trim()); else redraw(); },
-    "bulk.owner": (a, el) => picker(el, { title: "Owner", search: "Search", items: peopleItems(null), onPick: (x) => { for (const c of UI.c.sel) stageOwner(c, x.id); toast(`${plural(UI.c.sel.size, "owner")} set`); } }),
+    "bulk.owner": (a, el) => picker(el, { title: "Owner", search: "Search", items: peopleItems(null, true), onPick: (x) => { for (const c of UI.c.sel) stageOwner(c, x.id); toast(`${plural(UI.c.sel.size, "owner")} set`); } }),
     "bulk.req": (a, el) => { const first = [...UI.c.sel][0]; picker(el, { title: "Map requirement", search: "Search", items: reqItems(first).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0; for (const c of UI.c.sel) if (!effReqs(c).some((r) => r.id === x.id)) { stageMap(c, x.id); n++; } toast(`Mapped to ${plural(n, "control")}`); } }); },
     "bulk.ev": (a, el) => picker(el, { title: "Link evidence", search: "Search", items: artItems(null).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0, skip = 0; for (const c of UI.c.sel) { if (effEv(c).some((e) => e.id === x.id)) continue; if (effReqs(c).filter((r) => r.staged !== "rm").length) { stageEv(c, x.id); n++; } else skip++; } toast(`Linked to ${plural(n, "control")}${skip ? `, ${skip} skipped` : ""}`); } }),
     "e.chip": (k) => { UI.e.chip = k; UI.e.open = null; redraw(); }, "e.open": (id) => { UI.e.open = id; redraw(); }, "e.step": (d) => stepEv(+d),
