@@ -127,7 +127,9 @@
           const st = (ch && ch.st ? ch.st(code) : null) || {};
           if ((st.ev === op.art || st.evTitle === t) && ch && ch.put) ch.put(code, { ev: null, evTitle: null, evReq: null });
           else if ((mine[code] || []).some((x) => x.id === op.art || x.title === t)) { mine[code] = mine[code].filter((x) => x.id !== op.art && x.title !== t); dm = true; }
-          if ((C() ? C().evOf(code) : []).some((x) => x.id === op.art || x.title === t) && !(un[code] || []).includes(t)) { un[code] = (un[code] || []).concat([t]); du = true; }
+          // a mark only for what still shows through this requirement: another requirement's citation keeps the artifact on the control
+          const still = (C() ? C().evOf(code) : []).filter((x) => x.id === op.art || x.title === t);
+          if (still.length && still.every((x) => x.req === op.req) && !(un[code] || []).includes(t)) { un[code] = (un[code] || []).concat([t]); du = true; }
         });
         if (dm) K.set("ctl.ev", mine); if (du) K.set("ctl.unev", un); break;
       }
@@ -511,7 +513,7 @@
   function ctlRec(code) {
     const r = rowOf(code); if (!r) return `<div class="w4-empty"><b>${esc(code)} is not in the baseline</b></div>`;
     const U = UI.c, R = ctlRows(), i = R.findIndex((x) => x.code === code), o = effOwner(code), rq = effReqs(code), ev = effEv(code), im = effImpl(code);
-    const fs = (fact("findingsOf", code) || []).filter((f) => f.state === "open");
+    const fs = (fact("findingsOf", code) || []).filter((f) => (PA.v3e && PA.v3e.isOpen ? PA.v3e.isOpen(f) : f.state === "open" || f.state === "draft"));
     const nAct = (cmts()[`ctl:${code}`] || []).length + log().filter((e) => e.rec === `ctl:${code}`).length;
     const full = K.recRoute ? K.recRoute("k3c-control", code) : "";
     const head = `<div class="w4-rh"><div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="c.step" data-arg="-1" aria-label="Previous control"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="c.step" data-arg="1" aria-label="Next control"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : ""}</span><span class="w4-sp"></span>${full ? `<a class="w4-lk" href="#${esc(full)}">Full page</a>` : ""}<button type="button" class="w4-ib" data-w4="c.close" aria-label="Close ${esc(code)}">✕</button></div>
