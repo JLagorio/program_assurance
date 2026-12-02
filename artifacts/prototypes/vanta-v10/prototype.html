@@ -11766,6 +11766,7 @@ a.w4-li-t:hover, button.w4-li-t:hover { color: var(--brand-text); text-decoratio
 .w4-evq { border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; padding: 12px 0 0; gap: 10px; }
 .w4-evq .w4-chips, .w4-evq .w4-q-in { margin-inline: 12px; }
 .w4-evq .w4-q-in { flex: none; }
+.w4-evq .w4-more { margin: 0 12px 12px; align-self: flex-start; }
 .w4-evl { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; border-top: 1px solid var(--line); }
 .w4-evl li[role="option"] { display: grid; gap: 3px; padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 12.5px; position: relative; }
 .w4-evl li b { font-weight: 500; font-size: 13px; line-height: 18px; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -59316,7 +59317,19 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
         else V.set("v3.R.own.risk." + op.id, op.name || ""); break;
       }
       case "req.ev": fact("linkEvidence", op.req, op.art); break;
-      case "req.unev": fact("unlinkEvidence", op.req, op.art); break;
+      case "req.unev": { // as ctl.unev: the citation, then wherever each control the requirement maps keeps the artifact
+        fact("unlinkEvidence", op.req, op.art);
+        const t = (art(op.art) || {}).title || op.art, ch = V.chain;
+        const mine = Object.assign({}, K.get("ctl.ev") || {}), un = Object.assign({}, K.get("ctl.unev") || {});
+        let dm = false, du = false;
+        ((reqRec(op.req) || {}).controls || []).forEach((code) => {
+          const st = (ch && ch.st ? ch.st(code) : null) || {};
+          if ((st.ev === op.art || st.evTitle === t) && ch && ch.put) ch.put(code, { ev: null, evTitle: null, evReq: null });
+          else if ((mine[code] || []).some((x) => x.id === op.art || x.title === t)) { mine[code] = mine[code].filter((x) => x.id !== op.art && x.title !== t); dm = true; }
+          if ((C() ? C().evOf(code) : []).some((x) => x.id === op.art || x.title === t) && !(un[code] || []).includes(t)) { un[code] = (un[code] || []).concat([t]); du = true; }
+        });
+        if (dm) K.set("ctl.ev", mine); if (du) K.set("ctl.unev", un); break;
+      }
       case "fnd.owner": {
         const E = PA.v3e, f = E && E.findingById ? E.findingById(op.id) : null; if (!f) break;
         if (f.issueId && !f.chain) V.set("v3.R.own.issue." + f.issueId, op.name || "");
@@ -59733,10 +59746,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const U = UI.e, all = arts(), R = evRows();
     if (!U.open || !all.some((a) => a.id === U.open)) U.open = (R.find((a) => !stagedOf(evKey(a.id))) || R[0] || {}).id || null;
     const n = (k) => (k === "all" ? all.length : all.filter((a) => a.state === k).length);
-    const lim = Math.max(60, R.findIndex((a) => a.id === U.open) + 20);
+    const lim = Math.max(U.lim || 60, R.findIndex((a) => a.id === U.open) + 20);
     const left = `<div class="w4-evq"><div class="w4-chips sm" role="group" aria-label="Show">${CHIPS_E.map(([k, l]) => `<button type="button" class="w4-chip${U.chip === k ? " on" : ""}" aria-pressed="${U.chip === k}" data-w4="e.chip" data-arg="${k}">${esc(l)} <span>${fmt(n(k))}</span></button>`).join("")}</div>
       <input type="search" class="w4-q-in" placeholder="Search" aria-label="Find evidence" value="${esc(U.q)}" data-w4in="e.q">
-      <ul class="w4-evl" role="listbox" aria-label="Evidence">${R.slice(0, lim).map((a) => { const s = effEvState(a.id); return `<li role="option" aria-selected="${a.id === U.open}" class="${s.staged ? "is-staged" : ""}" data-w4="e.open" data-arg="${esc(a.id)}" tabindex="-1"><b>${esc(a.title)}</b><span class="w4-mu">${esc(a.kind)} · ${md(a.collected)}</span>${s.staged ? `<span class="w4-evl-s">${pill(evState(s.v))}</span>` : ""}</li>`; }).join("") || `<li class="w4-q0">None</li>`}</ul></div>`;
+      <ul class="w4-evl" role="listbox" aria-label="Evidence">${R.slice(0, lim).map((a) => { const s = effEvState(a.id); return `<li role="option" aria-selected="${a.id === U.open}" class="${s.staged ? "is-staged" : ""}" data-w4="e.open" data-arg="${esc(a.id)}" tabindex="-1"><b>${esc(a.title)}</b><span class="w4-mu">${esc(a.kind)} · ${md(a.collected)}</span>${s.staged ? `<span class="w4-evl-s">${pill(evState(s.v))}</span>` : ""}</li>`; }).join("") || `<li class="w4-q0">None</li>`}</ul>${R.length > lim ? `<button type="button" class="w4-lk w4-more" data-w4="e.more">Show more <span class="w4-mu">${fmt(R.length - lim)}</span></button>` : ""}</div>`;
     return `<div class="main w4-main"><div class="w4 w4-ev" data-w4page="evidence">
       <header class="w4-ph"><div><h1>Evidence review</h1></div><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
       <div class="w4-ev3">${left}${U.open ? evDoc(U.open) : `<div class="w4-empty"><b>All clear</b></div>`}</div></div></div>`;
@@ -59973,7 +59986,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     "bulk.owner": (a, el) => picker(el, { title: "Owner", search: "Search", items: peopleItems(null, true), onPick: (x) => { for (const c of UI.c.sel) stageOwner(c, x.id); toast(`${plural(UI.c.sel.size, "owner")} set`); } }),
     "bulk.req": (a, el) => { const first = [...UI.c.sel][0]; picker(el, { title: "Map requirement", search: "Search", items: reqItems(first).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0; for (const c of UI.c.sel) if (!effReqs(c).some((r) => r.id === x.id)) { stageMap(c, x.id); n++; } toast(`Mapped to ${plural(n, "control")}`); } }); },
     "bulk.ev": (a, el) => picker(el, { title: "Link evidence", search: "Search", items: artItems(null).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0, skip = 0; for (const c of UI.c.sel) { if (effEv(c).some((e) => e.id === x.id)) continue; if (effReqs(c).filter((r) => r.staged !== "rm").length) { stageEv(c, x.id); n++; } else skip++; } toast(`Linked to ${plural(n, "control")}${skip ? `, ${skip} skipped` : ""}`); } }),
-    "e.chip": (k) => { UI.e.chip = k; UI.e.open = null; redraw(); }, "e.open": (id) => { UI.e.open = id; redraw(); }, "e.step": (d) => stepEv(+d),
+    "e.chip": (k) => { UI.e.chip = k; UI.e.open = null; UI.e.lim = 60; redraw(); }, "e.more": () => { UI.e.lim = (UI.e.lim || 60) + 60; redraw(); }, "e.open": (id) => { UI.e.open = id; redraw(); }, "e.step": (d) => stepEv(+d),
     "e.accept": (id) => decide(id, "accepted"), "e.revise": (id) => decide(id, "revise"),
     "ev.accept": (id) => stageReview(id, "accepted", ""), "ev.revise": (id) => { UI.e.open = id; UI.e.chip = "pending"; location.hash = "evidence"; setTimeout(() => { const t = document.getElementById("w4note"); if (t) t.focus(); }, 60); },
     post: (a, el) => { const c = el.closest(".w4-cmp"), t = c && c.querySelector(".w4-cmp-t"); if (t && t.value.trim()) { const v = t.value; t.value = ""; postComment(c.dataset.rec, c.dataset.label, v); } },
@@ -60009,7 +60022,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const v = e.target.value;
     if (k === "c.fam") { UI.c.fam = v; UI.c.page = 0; redraw(); return; }
     if (k.startsWith("g.q:")) { clearTimeout(typing); typing = setTimeout(() => { const U = ug(k.slice(4)); U.q = v; U.page = 0; redraw(); }, 160); return; }
-    clearTimeout(typing); typing = setTimeout(() => { if (k === "c.q") { UI.c.q = v; UI.c.page = 0; } if (k === "e.q") { UI.e.q = v; UI.e.open = null; } redraw(); }, 160);
+    clearTimeout(typing); typing = setTimeout(() => { if (k === "c.q") { UI.c.q = v; UI.c.page = 0; } if (k === "e.q") { UI.e.q = v; UI.e.open = null; UI.e.lim = 60; } redraw(); }, 160);
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && document.getElementById("w4dlg") && !pk) { e.preventDefault(); closeDlg(); return; }
