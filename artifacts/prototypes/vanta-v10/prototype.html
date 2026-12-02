@@ -11903,6 +11903,13 @@ a.w4-li-t:hover, button.w4-li-t:hover { color: var(--brand-text); text-decoratio
 .w4-ch-v.long .w4-arr { display: none; }
 .w4-ch-v.long .w4-now { background: none; padding: 0; font-weight: 400; color: var(--ink-2); }
 
+/* quieter: row adders appear on hover or focus only */
+.w4-t tr:not(:hover):not(.on) .w4-cell:not(:focus-visible) .w4-hov { opacity: 0; }
+.w4-hov { font-weight: 600; }
+.w4-meter { padding: 4px; }
+.w4-props .w4-add, .w4-rs-h .w4-btn.sm { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; border-radius: 999px; }
+.w4-props .w4-add { border: 1px dashed currentColor; }
+
 </style>
 
 <template id="study-src">
@@ -59333,7 +59340,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     b.hidden = !n;
     if (!n) { b.innerHTML = ""; return; }
     const recs = new Set(pending().map((c) => c.rec)).size;
-    b.innerHTML = `<span class="w4-bar-dot" aria-hidden="true"></span><span class="w4-bar-t"><b>${plural(n, "change")}</b> on ${plural(recs, "record")}, not saved</span>
+    b.innerHTML = `<span class="w4-bar-dot" aria-hidden="true"></span><span class="w4-bar-t"><b>${plural(n, "unsaved change")}</b></span>
       <button type="button" class="w4-bar-b" data-w4="review">Review</button><button type="button" class="w4-bar-b" data-w4="discard">Discard</button>${wsx() ? `<button type="button" class="w4-bar-b ink" data-w4="save">Save</button>` : `<button type="button" class="w4-bar-b ink" aria-disabled="true" data-w4="save" title="These changes are WS-X90's. Open WS-X90 to save them">Save in WS-X90</button>`}`;
   }
   function bump() { bar(); redraw(); }
@@ -59369,13 +59376,13 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function reviewDlg() {
     const L = pending();
     if (!L.length) { closeDlg(); return; }
-    dlg(`Review ${plural(L.length, "change")}`, `<p class="w4-mu">Nothing is written until you save. Each change goes into its record's history.</p><ul class="w4-chs">${L.map((c) => changeRow(c, true)).join("")}</ul>`,
+    dlg(`Review ${plural(L.length, "change")}`, `<ul class="w4-chs">${L.map((c) => changeRow(c, true)).join("")}</ul>`,
       `<button type="button" class="w4-btn quiet" data-w4="discard">Discard all</button><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="dlg.close">Keep editing</button><button type="button" class="w4-btn ink" data-w4="save"${wsx() ? "" : ' aria-disabled="true" title="These changes are WS-X90\'s. Open WS-X90 to save them"'}>Save ${plural(L.length, "change")}</button>`, true);
   }
   function historyDlg(rec) {
     const L = log().filter((e) => !rec || e.rec === rec);
     dlg(rec ? `History of ${L[0] ? L[0].label : rec}` : "History", L.length ? `<ul class="w4-chs">${L.map((e) => `${changeRow(e, false).replace("</li>", "")}<div class="w4-ch-m">${avatar(e.by, "sm")}${esc(e.by)} · ${md(e.at)} ${hm(e.at)}${inverse(e) ? ` · <button type="button" class="w4-lk" data-w4="revert" data-arg="${esc(e.id)}">Revert</button>` : ""}</div></li>`).join("")}</ul>`
-      : `<div class="w4-empty"><b>No saved changes yet</b><span>Edits you save in this visit are listed here, newest first, with what each record read before.</span></div>`, `<span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="dlg.close">Close</button>`, true);
+      : `<div class="w4-empty"><b>No changes</b></div>`, `<span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="dlg.close">Close</button>`, true);
   }
 
   let pk = null; // the open picker
@@ -59395,7 +59402,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       shown = spec.items.filter((x) => !s || `${x.label} ${x.sub || ""} ${x.meta || ""}`.toLowerCase().includes(s)).slice(0, 60);
       at = Math.min(at, Math.max(0, shown.length - 1));
       list.innerHTML = shown.length ? shown.map((x, i) => `<li role="option" id="w4pk${i}" aria-selected="${i === at}" aria-disabled="${!!x.held}" data-i="${i}" class="${x.held ? "held" : ""}">${x.av ? avatar(x.av, "sm") : ""}<span class="w4-pk-x"><b>${esc(x.label)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ""}</span>${x.held ? `<span class="w4-mu">${esc(x.held)}</span>` : x.meta ? `<span class="w4-mu">${esc(x.meta)}</span>` : ""}</li>`).join("")
-        : `<li class="w4-pk-none">Nothing matches</li>`;
+        : `<li class="w4-pk-none">No matches</li>`;
       q.setAttribute("aria-activedescendant", shown.length ? "w4pk" + at : "");
     };
     const choose = (i) => { const x = shown[i]; if (!x || x.held) return; closePicker(); spec.onPick(x); };
@@ -59471,7 +59478,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     stage({ key: `ctl:${code}:unmap:${req}`, rec: `ctl:${code}`, label: code, field: "Requirement unmapped", before: `${req} ${(reqRec(req) || {}).title || ""}`.trim(), after: "", op: { t: "ctl.unmap", code, req } });
   }
   function stageEv(code, id) {
-    const reqs = effReqs(code).filter((r) => r.staged !== "rm"); if (!reqs.length) { toast(`Map a requirement to ${code} first: a requirement cites the evidence`); return false; }
+    const reqs = effReqs(code).filter((r) => r.staged !== "rm"); if (!reqs.length) { toast(`Map a requirement to ${code} first`); return false; }
     const rm = pending().find((c) => isOp(c, "ctl.unev") && c.op.code === code && c.op.art === id);
     if (rm) { unstage(rm.id); return true; }
     const a = art(id) || {};
@@ -59508,7 +59515,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     m[rec] = (m[rec] || []).concat([{ id: uid(), by: ME, at: now(), text: t, mentions: mentionsIn(t), label }]);
     put("cmt", m);
     const who = mentionsIn(t).filter((n) => n !== ME);
-    toast(who.length ? `Comment posted. ${who.join(", ")} ${who.length === 1 ? "was" : "were"} notified` : "Comment posted");
+    toast("Posted");
     redraw();
   }
   const fmtText = (t) => esc(t).replace(new RegExp("@(" + people().map((p) => p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g"), '<b class="w4-at">@$1</b>');
@@ -59519,14 +59526,14 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const all = cs.concat(hs).sort((a, b) => (a.at < b.at ? 1 : -1));
     const who = [...new Set([].concat(cs.map((x) => x.c.by), hs.map((x) => x.e.by), ...cs.map((x) => x.c.mentions || [])))];
     return `<div class="w4-act">
-      <div class="w4-cmp" data-rec="${esc(rec)}" data-label="${esc(label)}"><div class="w4-cmp-r">${avatar(ME)}<textarea class="w4-cmp-t" rows="2" placeholder="Comment, or type @ to mention someone" aria-label="Comment on ${esc(label)}"></textarea></div>
-        <div class="w4-cmp-f"><span class="w4-mu">⌘ Enter to post</span><span class="w4-sp"></span><button type="button" class="w4-btn sm ink" data-w4="post">Comment</button></div></div>
-      ${who.length ? `<div class="w4-who"><span class="w4-mu">On this record</span>${who.map((n) => avatar(n, "sm")).join("")}</div>` : ""}
+      <div class="w4-cmp" data-rec="${esc(rec)}" data-label="${esc(label)}"><div class="w4-cmp-r">${avatar(ME)}<textarea class="w4-cmp-t" rows="2" placeholder="Comment" aria-label="Comment on ${esc(label)}"></textarea></div>
+        <div class="w4-cmp-f"><span class="w4-sp"></span><button type="button" class="w4-btn sm ink" data-w4="post">Comment</button></div></div>
+      ${who.length ? `<div class="w4-who">${who.map((n) => avatar(n, "sm")).join("")}</div>` : ""}
       ${ps.length ? `<div class="w4-feed-pend"><b>${plural(ps.length, "change")} not saved</b><button type="button" class="w4-lk" data-w4="review">Review</button></div>` : ""}
       ${all.length ? `<ol class="w4-feed">${all.map((x) => x.k === "c"
         ? `<li class="w4-fi c">${avatar(x.c.by, "sm")}<div><div class="w4-fi-h"><b>${esc(x.c.by)}</b><span class="w4-mu">${md(x.c.at)} ${hm(x.c.at)}</span></div><p>${fmtText(x.c.text)}</p></div></li>`
         : `<li class="w4-fi h"><span class="w4-fi-i" aria-hidden="true">✎</span><div><div class="w4-fi-h"><b>${esc(x.e.by)}</b> changed <b>${esc(x.e.field)}</b><span class="w4-mu">${md(x.e.at)} ${hm(x.e.at)}</span></div>${(([d1, d2]) => `<div class="w4-ch-v sm${String(x.e.before || "").length >= 120 || String(x.e.after || "").length >= 120 ? " long" : ""}"><span class="w4-was">${d1}</span><span class="w4-arr">→</span><span class="w4-now">${d2}</span></div>`)(diffPair(x.e.before, x.e.after))}${inverse(x.e) ? `<button type="button" class="w4-lk" data-w4="revert" data-arg="${esc(x.e.id)}">Revert</button>` : ""}</div></li>`).join("")}</ol>`
-        : `<p class="w4-mu w4-feed-0">No comments or saved changes yet.</p>`}
+        : ""}
     </div>`;
   }
   // The @ list under the composer
@@ -59575,11 +59582,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     }
     mine.sort((a, b) => (a.at < b.at ? 1 : -1));
     return [
-      { key: "review", verb: "Review", title: "Evidence to review", items: evq, n: evq.filter((a) => !stagedOf(evKey(a.id))).length, open: "evidence", openLabel: "Start reviewing" },
-      { key: "map", verb: "Map", title: "Controls with no requirement", items: R.filter((r) => r.status === "no_requirement" || pending().some((c) => isOp(c, "ctl.map") && c.op.code === r.code && r.status === "no_requirement")), open: "controls", chip: "no_requirement", openLabel: "Open in Controls" },
-      { key: "evidence", verb: "Link", title: "Controls with no evidence", items: R.filter((r) => r.status === "no_evidence"), open: "controls", chip: "no_evidence", openLabel: "Open in Controls" },
-      { key: "own", verb: "Own", title: "Late issues nobody owns", items: issues.filter((f) => f.late && (!f.owner || stagedOf(fKey(f.id)))), openLabel: "" },
-      { key: "mention", verb: "Talk", title: "Conversations", items: mine, openLabel: "" },
+      { key: "review", verb: "Review", title: "To review", items: evq, n: evq.filter((a) => !stagedOf(evKey(a.id))).length, open: "evidence", openLabel: "Start reviewing" },
+      { key: "map", verb: "Map", title: "No requirement", items: R.filter((r) => r.status === "no_requirement" || pending().some((c) => isOp(c, "ctl.map") && c.op.code === r.code && r.status === "no_requirement")), open: "controls", chip: "no_requirement", openLabel: "Open in Controls" },
+      { key: "evidence", verb: "Link", title: "No evidence", items: R.filter((r) => r.status === "no_evidence"), open: "controls", chip: "no_evidence", openLabel: "Open in Controls" },
+      { key: "own", verb: "Own", title: "Late, unowned", items: issues.filter((f) => f.late && (!f.owner || stagedOf(fKey(f.id)))), openLabel: "" },
+      { key: "mention", verb: "Talk", title: "Mentions", items: mine, openLabel: "" },
     ].map((q) => Object.assign(q, { n: q.n != null ? q.n : q.key === "own" ? q.items.filter((f) => !stagedOf(fKey(f.id))).length : q.key === "map" ? q.items.filter((r) => !effReqs(r.code).some((x) => x.staged === "add")).length : q.key === "evidence" ? q.items.filter((r) => !effEv(r.code).some((x) => x.staged === "add")).length : q.items.length }));
   }
   const doneToday = () => log().filter((e) => e.by === ME && String(e.at).slice(0, 10) === TODAY).length;
@@ -59587,24 +59594,24 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function qRow(q, x) {
     if (q.key === "review") {
       const s = effEvState(x.id);
-      return `<li class="w4-qr${s.staged ? " is-staged" : ""}"><div class="w4-qr-x"><button type="button" class="w4-qr-n" data-w4="open.ev" data-arg="${esc(x.id)}">${esc(x.title)}</button><span class="w4-qr-m">${esc(x.kind)} · ${avatar(x.owner, "xs")}${esc(x.owner || "No owner")} · collected ${md(x.collected)}</span></div>
+      return `<li class="w4-qr${s.staged ? " is-staged" : ""}"><div class="w4-qr-x"><button type="button" class="w4-qr-n" data-w4="open.ev" data-arg="${esc(x.id)}">${esc(x.title)}</button><span class="w4-qr-m">${avatar(x.owner, "xs")}${esc(x.kind)} · ${md(x.collected)}</span></div>
         <div class="w4-qr-a">${s.staged ? `${pill(evState(s.v))}<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(s.cid)}">Undo</button>` : `<button type="button" class="w4-btn sm" data-w4="ev.revise" data-arg="${esc(x.id)}">Send back</button><button type="button" class="w4-btn sm ok" data-w4="ev.accept" data-arg="${esc(x.id)}">Accept</button>`}</div></li>`;
     }
     if (q.key === "map" || q.key === "evidence") {
       const staged = q.key === "map" ? effReqs(x.code).filter((r) => r.staged === "add") : effEv(x.code).filter((r) => r.staged === "add");
-      return `<li class="w4-qr${staged.length ? " is-staged" : ""}"><div class="w4-qr-x"><button type="button" class="w4-qr-n" data-w4="open.ctl" data-arg="${esc(x.code)}"><span class="w4-code">${esc(x.code)}</span> ${esc(x.title)}</button><span class="w4-qr-m">${esc(x.fam)} family · ${esc(x.resp && x.resp.word ? x.resp.word : "")}${q.key === "evidence" ? ` · ${plural(effReqs(x.code).length, "requirement")}` : ""}</span></div>
+      return `<li class="w4-qr${staged.length ? " is-staged" : ""}"><div class="w4-qr-x"><button type="button" class="w4-qr-n" data-w4="open.ctl" data-arg="${esc(x.code)}"><span class="w4-code">${esc(x.code)}</span> ${esc(x.title)}</button></div>
         <div class="w4-qr-a">${staged.length ? `<span class="w4-qr-st">${esc(staged.map((s) => (q.key === "map" ? s.id : "Evidence")).join(", "))} staged</span><button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(staged[0].cid)}">Undo</button>`
-        : q.key === "map" ? `<button type="button" class="w4-btn sm ink" data-w4="pick.req" data-arg="${esc(x.code)}">Map requirement</button>` : `<button type="button" class="w4-btn sm ink" data-w4="pick.ev" data-arg="${esc(x.code)}">Link evidence</button>`}</div></li>`;
+        : q.key === "map" ? `<button type="button" class="w4-btn sm ink" data-w4="pick.req" data-arg="${esc(x.code)}">Map</button>` : `<button type="button" class="w4-btn sm ink" data-w4="pick.ev" data-arg="${esc(x.code)}">Link</button>`}</div></li>`;
     }
     if (q.key === "own") {
       const o = effFOwner(x), d = x.due ? -daysFrom(x.due) : 0;
-      return `<li class="w4-qr${o.staged ? " is-staged" : ""}"><div class="w4-qr-x"><a class="w4-qr-n" href="#${esc(K.recRoute ? K.recRoute("k3e-finding", x.id) || "findings" : "findings")}">${esc(x.title)}</a><span class="w4-qr-m">${pill(SEV[x.sev])}${x.control ? ` <span>${esc(x.control)}</span> ·` : ""} <span class="w4-late">due ${md(x.due)}, ${plural(d, "day")} late</span></span></div>
+      return `<li class="w4-qr${o.staged ? " is-staged" : ""}"><div class="w4-qr-x"><a class="w4-qr-n" href="#${esc(K.recRoute ? K.recRoute("k3e-finding", x.id) || "findings" : "findings")}">${esc(x.title)}</a><span class="w4-qr-m">${pill(SEV[x.sev])}${x.control ? ` <span>${esc(x.control)}</span> ·` : ""} <span class="w4-late">${d}d late</span></span></div>
         <div class="w4-qr-a">${o.staged ? `${avatar(o.v, "sm")}<span class="w4-qr-st">${esc(o.v || "No owner")} staged</span><button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(stagedOf(fKey(x.id)).id)}">Undo</button>` : `<button type="button" class="w4-btn sm" data-w4="pick.fowner" data-arg="${esc(x.id)}">Assign</button><button type="button" class="w4-btn sm ink" data-w4="f.mine" data-arg="${esc(x.id)}">Take it</button>`}</div></li>`;
     }
     if (q.key === "mention") {
       const rec = x.rec, kind = rec.split(":")[0], id = rec.slice(kind.length + 1);
       const to = (x.mentions || []).filter((n) => n !== x.by);
-      return `<li class="w4-qr"><div class="w4-qr-x"><span class="w4-qr-n">${avatar(x.by, "xs")}${x.toMe ? `<b>${esc(x.by)}</b> mentioned you` : `You asked <b>${esc(to.join(", "))}</b>`} on ${esc(x.label || id)}</span><span class="w4-qr-m">${fmtText(x.text)} · ${md(x.at)} ${hm(x.at)}</span></div><div class="w4-qr-a">${x.toMe ? "" : `<span class="w4-mu">Waiting on a reply</span>`}<button type="button" class="w4-btn sm${x.toMe ? " ink" : ""}" data-w4="${kind === "ctl" ? "open.ctl" : "open.ev"}" data-arg="${esc(id)}" data-tab="act">${x.toMe ? "Reply" : "Open"}</button></div></li>`;
+      return `<li class="w4-qr"><div class="w4-qr-x"><span class="w4-qr-n">${avatar(x.by, "xs")}${x.toMe ? `<b>${esc(x.by)}</b> mentioned you` : `You asked <b>${esc(to.join(", "))}</b>`} on ${esc(x.label || id)}</span><span class="w4-qr-m">${fmtText(x.text)} · ${md(x.at)} ${hm(x.at)}</span></div><div class="w4-qr-a"><button type="button" class="w4-btn sm${x.toMe ? " ink" : ""}" data-w4="${kind === "ctl" ? "open.ctl" : "open.ev"}" data-arg="${esc(id)}" data-tab="act">${x.toMe ? "Reply" : "Open"}</button></div></li>`;
     }
     return "";
   }
@@ -59614,19 +59621,18 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const shown = W.chip === "all" ? Q : Q.filter((q) => q.key === W.chip);
     const sec = (q) => {
       const lim = W.chip === "all" ? 5 + (W.more[q.key] || 0) : 25 + (W.more[q.key] || 0), items = q.items.slice(0, lim);
-      return `<section class="w4-q" aria-labelledby="w4q-${q.key}"><div class="w4-q-h"><span class="w4-verb v-${q.key}">${esc(q.verb)}</span><h2 id="w4q-${q.key}">${esc(q.title)}</h2><span class="w4-n">${fmt(q.n)}</span><span class="w4-sp"></span>
-        ${q.open ? `<button type="button" class="w4-lk" data-w4="q.open" data-arg="${esc(q.key)}">${esc(q.openLabel)} →</button>` : ""}</div>
-        ${items.length ? `<ul class="w4-ql">${items.map((x) => qRow(q, x)).join("")}</ul>${q.items.length > lim ? `<button type="button" class="w4-more" data-w4="q.more" data-arg="${esc(q.key)}">Show ${fmt(Math.min(W.chip !== "all" ? 25 : 10, q.items.length - lim))} more of ${fmt(q.items.length)}</button>` : ""}`
-        : `<div class="w4-q0">${q.key === "mention" ? "No conversations yet. A comment that @mentions someone, or mentions you, lands here." : "Nothing here. Done."}</div>`}</section>`;
+      return `<section class="w4-q" aria-labelledby="w4q-${q.key}"><div class="w4-q-h"><h2 id="w4q-${q.key}">${esc(q.title)}</h2><span class="w4-n">${fmt(q.n)}</span><span class="w4-sp"></span>
+        ${q.open ? `<button type="button" class="w4-lk" data-w4="q.open" data-arg="${esc(q.key)}">View all</button>` : ""}</div>
+        ${items.length ? `<ul class="w4-ql">${items.map((x) => qRow(q, x)).join("")}</ul>${q.items.length > lim ? `<button type="button" class="w4-more" data-w4="q.more" data-arg="${esc(q.key)}">Show more</button>` : ""}`
+        : `<div class="w4-q0">${q.key === "mention" ? "None" : "All clear"}</div>`}</section>`;
     };
     const ib = fact("inbox") || {};
     return `<div class="main w4-main"><div class="w4 w4-work">
-      <header class="w4-ph"><div><p class="w4-eyebrow">WS-X90 · ${new Date(TODAY + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p><h1>My work</h1></div><span class="w4-sp"></span>
-        <div class="w4-meter" title="Changes you saved today"><span class="w4-ring" style="--p:${Math.min(100, Math.round((done / Math.max(1, done + Math.min(total, 20))) * 100))}"><b>${fmt(done)}</b></span><span><b>${fmt(done)} done today</b><span class="w4-mu">${fmt(total)} waiting</span></span></div>
+      <header class="w4-ph"><div><h1>My work</h1></div><span class="w4-sp"></span>
+        <div class="w4-meter" title="Changes you saved today"><span class="w4-ring" style="--p:${Math.min(100, Math.round((done / Math.max(1, done + Math.min(total, 20))) * 100))}"><b>${fmt(done)}</b></span></div>
         <button type="button" class="w4-btn" data-w4="history">History</button></header>
       <div class="w4-chips" role="group" aria-label="Show">${chips.map(([k, l, n]) => `<button type="button" class="w4-chip${W.chip === k ? " on" : ""}" aria-pressed="${W.chip === k}" data-w4="w.chip" data-arg="${esc(k)}">${esc(l)} <span>${fmt(n)}</span></button>`).join("")}</div>
       <div class="w4-qs">${shown.map(sec).join("")}</div>
-      <p class="w4-also">Also in your inbox: <a href="#my-work-mine">${plural(ib.assigned || 0, "task")} assigned to you</a> · <a href="#my-work-approval">${plural(ib.approval || 0, "approval")}</a> · <a href="#my-work-waiting">${fmt(ib.waiting || 0)} waiting on others</a></p>
     </div></div>`;
   }
 
@@ -59649,19 +59655,19 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
         <td class="w4-cb"><input type="checkbox" aria-label="Select ${esc(r.code)}" data-w4="sel" data-arg="${esc(r.code)}"${U.sel.has(r.code) ? " checked" : ""}></td>
         <td class="w4-nm"><button type="button" class="w4-rn" data-w4="open.ctl" data-arg="${esc(r.code)}"><span class="w4-code">${esc(r.code)}</span><span class="w4-rt">${esc(r.title)}</span></button>${edited ? `<span class="w4-dot" title="Unsaved changes"></span>` : ""}</td>
         <td>${pill(ST[r.status])}</td>
-        <td><button type="button" class="w4-cell${o.staged ? " is-staged" : ""}" data-w4="pick.owner" data-arg="${esc(r.code)}" aria-label="Owner of ${esc(r.code)}: ${esc(o.v || "none")}. Change">${o.v ? `${avatar(o.v, "xs")}${esc(o.v)}` : `<span class="w4-add">+ Owner</span>`}</button></td>
-        ${wide ? `        <td class="num"><button type="button" class="w4-cell n" data-w4="pick.req" data-arg="${esc(r.code)}" aria-label="${plural(rq.filter((x) => x.staged !== "rm").length, "requirement")} on ${esc(r.code)}. Map another">${rq.filter((x) => x.staged !== "rm").length || `<span class="w4-add">+ Map</span>`}</button></td>
-        <td class="num"><button type="button" class="w4-cell n" data-w4="pick.ev" data-arg="${esc(r.code)}" aria-label="${plural(ev.filter((x) => x.staged !== "rm").length, "evidence artifact")} on ${esc(r.code)}. Link another">${ev.filter((x) => x.staged !== "rm").length || `<span class="w4-add">+ Link</span>`}</button></td>
+        <td><button type="button" class="w4-cell${o.staged ? " is-staged" : ""}" data-w4="pick.owner" data-arg="${esc(r.code)}" aria-label="Owner of ${esc(r.code)}: ${esc(o.v || "none")}. Change">${o.v ? `${avatar(o.v, "xs")}${esc(o.v)}` : `<span class="w4-add w4-hov" aria-hidden="true">+</span>`}</button></td>
+        ${wide ? `        <td class="num"><button type="button" class="w4-cell n" data-w4="pick.req" data-arg="${esc(r.code)}" aria-label="${plural(rq.filter((x) => x.staged !== "rm").length, "requirement")} on ${esc(r.code)}. Map another">${rq.filter((x) => x.staged !== "rm").length || `<span class="w4-add w4-hov" aria-hidden="true">+</span>`}</button></td>
+        <td class="num"><button type="button" class="w4-cell n" data-w4="pick.ev" data-arg="${esc(r.code)}" aria-label="${plural(ev.filter((x) => x.staged !== "rm").length, "evidence artifact")} on ${esc(r.code)}. Link another">${ev.filter((x) => x.staged !== "rm").length || `<span class="w4-add w4-hov" aria-hidden="true">+</span>`}</button></td>
         <td class="num w4-obj">${r.ob ? `<span class="w4-mini" aria-hidden="true"><i style="width:${Math.round((r.oe / r.ob) * 100)}%"></i></span>${fmt(r.oe)}/${fmt(r.ob)}` : `<span class="w4-mu">—</span>`}</td>` : ""}</tr>`;
     };
     return `<div class="main w4-main"><div class="w4 w4-split${U.open ? " has-rec" : ""}" data-w4page="controls">
       <div class="w4-list">
-        <header class="w4-ph"><div><p class="w4-eyebrow">WS-X90 · control baseline</p><h1>Controls <span class="w4-n">${fmt(all.length)}</span></h1></div><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
+        <header class="w4-ph"><div><h1>Controls <span class="w4-n">${fmt(all.length)}</span></h1></div><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
         <div class="w4-chips" role="group" aria-label="Filter by status">${CHIPS_C.map(([k, l]) => `<button type="button" class="w4-chip${U.chip === k ? " on" : ""}" aria-pressed="${U.chip === k}" data-w4="c.chip" data-arg="${k}">${k !== "all" && k !== "noowner" ? `<i class="w4-sw t-${ST[k][1]}" aria-hidden="true"></i>` : ""}${esc(l)} <span>${fmt(count(k))}</span></button>`).join("")}</div>
         <div class="w4-tb">${sel.length ? `<div class="w4-bulk" role="toolbar" aria-label="${plural(sel.length, "control")} selected"><b>${plural(sel.length, "control")} selected</b>
-            <button type="button" class="w4-btn sm" data-w4="bulk.owner">Assign owner</button><button type="button" class="w4-btn sm" data-w4="bulk.req">Map a requirement</button><button type="button" class="w4-btn sm" data-w4="bulk.ev">Link evidence</button><span class="w4-sp"></span><button type="button" class="w4-lk" data-w4="sel.clear">Clear</button></div>`
-          : `<input type="search" class="w4-q-in" placeholder="Find a control by code or title" aria-label="Find a control" value="${esc(U.q)}" data-w4in="c.q"><select class="w4-sel" aria-label="Family" data-w4in="c.fam"><option value="">Every family</option>${fams.map((f) => `<option${U.fam === f ? " selected" : ""}>${esc(f)}</option>`).join("")}</select><span class="w4-sp"></span><span class="w4-mu w4-keys">↑ ↓ to move · Enter to open · X to select</span>`}</div>
-        <div class="w4-tbox"><table class="w4-t"><colgroup><col class="c-cb"><col><col class="c-st"><col class="c-ow">${wide ? `<col class="c-n"><col class="c-n"><col class="c-ob">` : ""}</colgroup><thead><tr><th class="w4-cb"><input type="checkbox" aria-label="Select this page" data-w4="sel.page"${allOn ? " checked" : ""}></th><th>Control</th><th>Status</th><th>Owner</th>${wide ? `<th class="num">Reqs</th><th class="num">Evidence</th><th class="num" title="Assessment objectives with evidence">Evidenced</th>` : ""}</tr></thead>
+            <button type="button" class="w4-btn sm" data-w4="bulk.owner">Owner</button><button type="button" class="w4-btn sm" data-w4="bulk.req">Map</button><button type="button" class="w4-btn sm" data-w4="bulk.ev">Link</button><span class="w4-sp"></span><button type="button" class="w4-lk" data-w4="sel.clear">Clear</button></div>`
+          : `<input type="search" class="w4-q-in" placeholder="Search" aria-label="Find a control" value="${esc(U.q)}" data-w4in="c.q"><select class="w4-sel" aria-label="Family" data-w4in="c.fam"><option value="">Family</option>${fams.map((f) => `<option${U.fam === f ? " selected" : ""}>${esc(f)}</option>`).join("")}</select><span class="w4-sp"></span>`}</div>
+        <div class="w4-tbox"><table class="w4-t"><colgroup><col class="c-cb"><col><col class="c-st"><col class="c-ow">${wide ? `<col class="c-n"><col class="c-n"><col class="c-ob">` : ""}</colgroup><thead><tr><th class="w4-cb"><input type="checkbox" aria-label="Select this page" data-w4="sel.page"${allOn ? " checked" : ""}></th><th>Control</th><th>Status</th><th>Owner</th>${wide ? `<th class="num">Reqs</th><th class="num">Evidence</th><th class="num" title="Assessment objectives with evidence">Objectives</th>` : ""}</tr></thead>
           <tbody>${slice.length ? slice.map(row).join("") : `<tr><td colspan="${wide ? 7 : 4}"><div class="w4-empty"><b>No controls match</b><button type="button" class="w4-lk" data-w4="c.clear">Clear the filters</button></div></td></tr>`}</tbody></table></div>
         <div class="w4-pager"><span class="w4-mu">${n ? `${fmt(U.page * PAGE + 1)}–${fmt(Math.min(n, U.page * PAGE + PAGE))} of ${fmt(n)}` : "0"}</span><span class="w4-sp"></span><button type="button" class="w4-btn sm" data-w4="c.page" data-arg="-1"${U.page ? "" : " disabled"}>Previous</button><button type="button" class="w4-btn sm" data-w4="c.page" data-arg="1"${U.page < pages - 1 ? "" : " disabled"}>Next</button></div>
       </div>
@@ -59674,25 +59680,24 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const fs = (fact("findingsOf", code) || []).filter((f) => f.state === "open");
     const nAct = (cmts()[`ctl:${code}`] || []).length + log().filter((e) => e.rec === `ctl:${code}`).length;
     const full = K.recRoute ? K.recRoute("k3c-control", code) : "";
-    const head = `<div class="w4-rh"><div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="c.step" data-arg="-1" aria-label="Previous control"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="c.step" data-arg="1" aria-label="Next control"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : "Outside the filter"}</span><span class="w4-sp"></span>${full ? `<a class="w4-lk" href="#${esc(full)}">Full page</a>` : ""}<button type="button" class="w4-ib" data-w4="c.close" aria-label="Close ${esc(code)}">✕</button></div>
-      <p class="w4-code lg">${esc(code)}</p><h2>${esc(r.title)}</h2><div class="w4-rh-f">${pill(ST[r.status])}<span class="w4-mu">${esc(r.fam)} family</span></div></div>`;
+    const head = `<div class="w4-rh"><div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="c.step" data-arg="-1" aria-label="Previous control"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="c.step" data-arg="1" aria-label="Next control"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : ""}</span><span class="w4-sp"></span>${full ? `<a class="w4-lk" href="#${esc(full)}">Full page</a>` : ""}<button type="button" class="w4-ib" data-w4="c.close" aria-label="Close ${esc(code)}">✕</button></div>
+      <p class="w4-code lg">${esc(code)}</p><h2>${esc(r.title)}</h2><div class="w4-rh-f">${pill(ST[r.status])}</div></div>`;
     const tabs = `<div class="w4-tabs" role="tablist"><button type="button" role="tab" aria-selected="${U.tab === "work"}" data-w4="c.tab" data-arg="work">Details</button><button type="button" role="tab" aria-selected="${U.tab === "act"}" data-w4="c.tab" data-arg="act">Activity${nAct ? ` <span class="w4-n sm">${fmt(nAct)}</span>` : ""}</button></div>`;
     if (U.tab === "act") return head + tabs + `<div class="w4-rb">${activity(`ctl:${code}`, code)}</div>`;
     const reqLi = (x) => `<li class="${x.staged ? "is-" + x.staged : ""}"><span class="w4-code">${esc(x.id)}</span><a href="#${esc(K.recRoute ? K.recRoute("k3d-req", x.id) || "requirement--" + x.id : "requirement--" + x.id)}" class="w4-li-t">${esc(x.title)}</a>${x.staged === "add" ? `<span class="w4-tag ok">Staged</span>` : x.staged === "rm" ? `<span class="w4-tag bad">Unmapping</span>` : ""}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : `<button type="button" class="w4-ix" data-w4="unmap" data-arg="${esc(code)}|${esc(x.id)}" aria-label="Unmap ${esc(x.id)}">✕</button>`}</li>`;
     const evLi = (x) => `<li class="${x.staged ? "is-" + x.staged : ""}">${pill(evState(x.state))}<button type="button" class="w4-li-t as-link" data-w4="open.ev" data-arg="${esc(x.id)}"${x.id ? "" : " disabled"}>${esc(x.title)}</button>${x.staged === "add" ? `<span class="w4-tag ok">Staged</span>` : x.staged === "rm" ? `<span class="w4-tag bad">Unlinking</span>` : ""}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : x.id ? `<button type="button" class="w4-ix" data-w4="unev" data-arg="${esc(code)}|${esc(x.id)}|${esc(x.req)}" aria-label="Unlink ${esc(x.title)}">✕</button>` : ""}</li>`;
     const body = `<div class="w4-rb">
       <dl class="w4-props">
-        <dt>Owner</dt><dd><button type="button" class="w4-cell${o.staged ? " is-staged" : ""}" data-w4="pick.owner" data-arg="${esc(code)}">${o.v ? `${avatar(o.v, "xs")}${esc(o.v)}` : `<span class="w4-add">+ Assign an owner</span>`}</button></dd>
-        <dt>Responsibility</dt><dd>${esc(r.resp && r.resp.word ? r.resp.word : "")}</dd>
-        <dt>Objectives</dt><dd>${r.ob ? `<span class="w4-mini wide" aria-hidden="true"><i style="width:${Math.round((r.oe / r.ob) * 100)}%"></i></span>${fmt(r.oe)} of ${fmt(r.ob)} with evidence` : `<span class="w4-mu">None counted</span>`}</dd>
+        <dt>Owner</dt><dd><button type="button" class="w4-cell${o.staged ? " is-staged" : ""}" data-w4="pick.owner" data-arg="${esc(code)}">${o.v ? `${avatar(o.v, "xs")}${esc(o.v)}` : `<span class="w4-add">+</span>`}</button></dd>
+        <dt>Objectives</dt><dd>${r.ob ? `<span class="w4-mini wide" aria-hidden="true"><i style="width:${Math.round((r.oe / r.ob) * 100)}%"></i></span>${fmt(r.oe)}/${fmt(r.ob)}` : ``}</dd>
       </dl>
-      <section class="w4-rs"><div class="w4-rs-h"><h3>Requirements <span class="w4-n sm">${fmt(rq.filter((x) => x.staged !== "rm").length)}</span></h3><button type="button" class="w4-btn sm" data-w4="pick.req" data-arg="${esc(code)}">+ Map</button></div>
-        ${rq.length ? `<ul class="w4-li">${rq.map(reqLi).join("")}</ul>` : `<p class="w4-q0">No requirement maps ${esc(code)} yet.</p>`}</section>
-      <section class="w4-rs"><div class="w4-rs-h"><h3>Evidence <span class="w4-n sm">${fmt(ev.filter((x) => x.staged !== "rm").length)}</span></h3><button type="button" class="w4-btn sm" data-w4="pick.ev" data-arg="${esc(code)}">+ Link</button></div>
-        ${ev.length ? `<ul class="w4-li">${ev.map(evLi).join("")}</ul>` : `<p class="w4-q0">${rq.length ? "No evidence is cited for it." : "Map a requirement first: a requirement cites the evidence."}</p>`}</section>
+      <section class="w4-rs"><div class="w4-rs-h"><h3>Requirements <span class="w4-n sm">${fmt(rq.filter((x) => x.staged !== "rm").length)}</span></h3><button type="button" class="w4-btn sm" data-w4="pick.req" data-arg="${esc(code)}" aria-label="Map requirement">+</button></div>
+        ${rq.length ? `<ul class="w4-li">${rq.map(reqLi).join("")}</ul>` : ``}</section>
+      <section class="w4-rs"><div class="w4-rs-h"><h3>Evidence <span class="w4-n sm">${fmt(ev.filter((x) => x.staged !== "rm").length)}</span></h3><button type="button" class="w4-btn sm" data-w4="pick.ev" data-arg="${esc(code)}" aria-label="Link evidence">+</button></div>
+        ${ev.length ? `<ul class="w4-li">${ev.map(evLi).join("")}</ul>` : ""}</section>
       <section class="w4-rs"><div class="w4-rs-h"><h3>Implementation</h3>${U.edit ? "" : `<button type="button" class="w4-btn sm" data-w4="impl.edit">Edit</button>`}</div>
         ${U.edit ? `<textarea id="w4impl" data-rec="${esc(code)}" class="w4-ta" rows="7" aria-label="Implementation of ${esc(code)}" data-autofocus>${esc(im.v || "")}</textarea><div class="w4-row-r"><button type="button" class="w4-btn sm" data-w4="impl.cancel">Cancel</button><button type="button" class="w4-btn sm ink" data-w4="impl.done" data-arg="${esc(code)}">Stage edit</button></div>`
-        : im.v ? `<p class="w4-prose${im.staged ? " is-staged" : ""}">${esc(im.v)}</p>` : `<button type="button" class="w4-add as-link" data-w4="impl.edit">+ Write how the system meets ${esc(code)}</button>`}</section>
+        : im.v ? `<p class="w4-prose${im.staged ? " is-staged" : ""}">${esc(im.v)}</p>` : `<button type="button" class="w4-add as-link" data-w4="impl.edit">+ Add</button>`}</section>
       ${fs.length ? `<section class="w4-rs"><div class="w4-rs-h"><h3>Open findings <span class="w4-n sm">${fmt(fs.length)}</span></h3></div><ul class="w4-li">${fs.map((f) => `<li>${pill(SEV[f.sev] || ST[f.det])}<a class="w4-li-t" href="#${esc(K.recRoute ? K.recRoute("k3e-finding", f.id) || "findings" : "findings")}">${esc(f.title)}</a>${f.late ? `<span class="w4-tag bad">Late</span>` : ""}</li>`).join("")}</ul></section>` : ""}
     </div>`;
     return head + tabs + body;
@@ -59710,11 +59715,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const n = (k) => (k === "all" ? all.length : all.filter((a) => a.state === k).length);
     const lim = Math.max(60, R.findIndex((a) => a.id === U.open) + 20);
     const left = `<div class="w4-evq"><div class="w4-chips sm" role="group" aria-label="Show">${CHIPS_E.map(([k, l]) => `<button type="button" class="w4-chip${U.chip === k ? " on" : ""}" aria-pressed="${U.chip === k}" data-w4="e.chip" data-arg="${k}">${esc(l)} <span>${fmt(n(k))}</span></button>`).join("")}</div>
-      <input type="search" class="w4-q-in" placeholder="Find evidence" aria-label="Find evidence" value="${esc(U.q)}" data-w4in="e.q">
-      <ul class="w4-evl" role="listbox" aria-label="Evidence">${R.slice(0, lim).map((a) => { const s = effEvState(a.id); return `<li role="option" aria-selected="${a.id === U.open}" class="${s.staged ? "is-staged" : ""}" data-w4="e.open" data-arg="${esc(a.id)}" tabindex="-1"><b>${esc(a.title)}</b><span class="w4-mu">${esc(a.kind)} · ${esc(a.owner || "No owner")} · ${md(a.collected)}</span>${s.staged ? `<span class="w4-evl-s">${pill(evState(s.v))}</span>` : ""}</li>`; }).join("") || `<li class="w4-q0">Nothing to review here.</li>`}</ul></div>`;
+      <input type="search" class="w4-q-in" placeholder="Search" aria-label="Find evidence" value="${esc(U.q)}" data-w4in="e.q">
+      <ul class="w4-evl" role="listbox" aria-label="Evidence">${R.slice(0, lim).map((a) => { const s = effEvState(a.id); return `<li role="option" aria-selected="${a.id === U.open}" class="${s.staged ? "is-staged" : ""}" data-w4="e.open" data-arg="${esc(a.id)}" tabindex="-1"><b>${esc(a.title)}</b><span class="w4-mu">${esc(a.kind)} · ${md(a.collected)}</span>${s.staged ? `<span class="w4-evl-s">${pill(evState(s.v))}</span>` : ""}</li>`; }).join("") || `<li class="w4-q0">None</li>`}</ul></div>`;
     return `<div class="main w4-main"><div class="w4 w4-ev" data-w4page="evidence">
-      <header class="w4-ph"><div><p class="w4-eyebrow">WS-X90 · evidence</p><h1>Evidence review</h1></div><span class="w4-sp"></span><span class="w4-mu w4-keys">J K to move · A accept · S send back</span><button type="button" class="w4-btn" data-w4="history">History</button></header>
-      <div class="w4-ev3">${left}${U.open ? evDoc(U.open) : `<div class="w4-empty"><b>Nothing to review</b><span>Every artifact here has a decision.</span></div>`}</div></div></div>`;
+      <header class="w4-ph"><div><h1>Evidence review</h1></div><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
+      <div class="w4-ev3">${left}${U.open ? evDoc(U.open) : `<div class="w4-empty"><b>All clear</b></div>`}</div></div></div>`;
   }
   function evDoc(id) {
     const a = art(id) || {}, s = effEvState(id), reqs = (a.requirements || []).map((r) => reqRec(r) || { code: r, title: "", statement: "" });
@@ -59725,15 +59730,14 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const mid = `<article class="w4-evd" aria-label="${esc(a.title)}">
       <div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="e.step" data-arg="-1" aria-label="Previous artifact"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="e.step" data-arg="1" aria-label="Next artifact"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : ""}</span><span class="w4-sp"></span>${full ? `<a class="w4-lk" href="#${esc(full)}">Full page</a>` : ""}</div>
       <div class="w4-evd-h"><span class="w4-kind">${esc(a.kind || "")}</span><h2>${esc(a.title || id)}</h2>
-        <div class="w4-evd-m">${pill(evState(a.state))}<span>${avatar(a.owner, "xs")}${esc(a.owner || "No owner")}</span><span>Collected ${md(a.collected)}</span>${vers.length ? `<span>${plural(vers.length + 1, "version")}</span>` : ""}</div></div>
-      <section class="w4-rs"><div class="w4-rs-h"><h3>What it has to show <span class="w4-n sm">${fmt(reqs.length)}</span></h3></div>
-        ${reqs.length ? reqs.map((r) => `<div class="w4-claim"><div class="w4-claim-h"><span class="w4-code">${esc(r.code || r.id)}</span><b>${esc(r.title || "")}</b></div>${r.statement ? `<blockquote>${esc(r.statement)}</blockquote>` : ""}${(r.controls || []).length ? `<div class="w4-claim-c">${(r.controls || []).map((c) => `<button type="button" class="w4-tagbtn" data-w4="open.ctl" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}</div>`).join("") : `<p class="w4-q0">No requirement cites it yet.</p>`}</section>
-      ${ctls.length ? `<p class="w4-mu">Supports ${plural(ctls.length, "control")} through ${plural(reqs.length, "requirement")}.</p>` : ""}
+        <div class="w4-evd-m">${pill(evState(a.state))}<span>${avatar(a.owner, "xs")}${esc(a.owner || "No owner")}</span><span>${md(a.collected)}</span>${vers.length ? `<span>${plural(vers.length + 1, "version")}</span>` : ""}</div></div>
+      <section class="w4-rs"><div class="w4-rs-h"><h3>Requirements <span class="w4-n sm">${fmt(reqs.length)}</span></h3></div>
+        ${reqs.length ? reqs.map((r) => `<div class="w4-claim"><div class="w4-claim-h"><span class="w4-code">${esc(r.code || r.id)}</span><b>${esc(r.title || "")}</b></div>${r.statement ? `<blockquote>${esc(r.statement)}</blockquote>` : ""}${(r.controls || []).length ? `<div class="w4-claim-c">${(r.controls || []).map((c) => `<button type="button" class="w4-tagbtn" data-w4="open.ctl" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}</div>`).join("") : ``}</section>
     </article>`;
-    const decided = s.staged ? `<div class="w4-dec-s">${pill(evState(s.v))}<span>${s.note ? esc(s.note) : "No note"}</span><span class="w4-mu">Staged · saved with your other changes</span><button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(s.cid)}">Undo</button></div>` : "";
+    const decided = s.staged ? `<div class="w4-dec-s">${pill(evState(s.v))}${s.note ? `<span>${esc(s.note)}</span>` : ""}<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(s.cid)}">Undo</button></div>` : "";
     const right = `<aside class="w4-dec" aria-label="Decision">
-      <h3>Decision</h3>${decided || `<div class="w4-dec-b"><button type="button" class="w4-btn ok big" data-w4="e.accept" data-arg="${esc(id)}"><span>Accept</span><kbd>A</kbd></button><button type="button" class="w4-btn big" data-w4="e.revise" data-arg="${esc(id)}"><span>Send back</span><kbd>S</kbd></button></div>
-        <label class="w4-lbl" for="w4note">Note to ${esc(a.owner || "the collector")}</label><textarea id="w4note" data-rec="${esc(id)}" class="w4-ta" rows="3" placeholder="What is missing or what to fix (needed to send back)"></textarea>`}
+      ${decided || `<div class="w4-dec-b"><button type="button" class="w4-btn ok big" data-w4="e.accept" data-arg="${esc(id)}"><span>Accept</span><kbd>A</kbd></button><button type="button" class="w4-btn big" data-w4="e.revise" data-arg="${esc(id)}"><span>Send back</span><kbd>S</kbd></button></div>
+        <label class="w4-lbl" for="w4note">Note</label><textarea id="w4note" data-rec="${esc(id)}" class="w4-ta" rows="3" ></textarea>`}
       <div class="w4-dec-a"><h3>Activity</h3>${activity(`ev:${id}`, (a.title || id).length > 60 ? (a.title || id).slice(0, 57) + "…" : a.title || id)}</div></aside>`;
     return mid + right;
   }
@@ -59785,7 +59789,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // ═══════════════════════ What a click does ═══════════════════════
   const ACT = {
     review: () => reviewDlg(), save: () => save(), discard: () => discard(), "dlg.close": () => closeDlg(), unstage: (a) => { unstage(a); if (document.getElementById("w4dlg")) reviewDlg(); },
-    history: () => historyDlg(), revert: (id) => { const e = log().find((x) => x.id === id), inv = e && inverse(e); if (!inv) return; closeDlg(true); stage(inv); toast(`Reverting ${e.field} on ${e.label} is staged`, { label: "Review", fn: reviewDlg }); },
+    history: () => historyDlg(), revert: (id) => { const e = log().find((x) => x.id === id), inv = e && inverse(e); if (!inv) return; closeDlg(true); stage(inv); toast("Revert staged", { label: "Review", fn: reviewDlg }); },
     "w.chip": (k) => { UI.w.chip = k; redraw(); }, "q.more": (k) => { UI.w.more[k] = (UI.w.more[k] || 0) + (UI.w.chip !== "all" ? 25 : 10); redraw(); },
     "q.open": (k) => { const q = queues().find((x) => x.key === k); if (!q) return; if (q.chip) { UI.c.chip = q.chip; UI.c.page = 0; UI.c.fam = ""; UI.c.q = ""; } if (k === "review") UI.e.chip = "pending"; location.hash = q.open; },
     "open.ctl": (code, el) => { UI.c.open = code; UI.c.tab = el && el.dataset.tab === "act" ? "act" : "work"; UI.c.edit = false; if (cur() !== "controls") { const R = ctlRows(); if (!R.some((r) => r.code === code)) { UI.c.chip = "all"; UI.c.fam = ""; UI.c.q = ""; } const i = ctlRows().findIndex((r) => r.code === code); UI.c.page = Math.max(0, Math.floor(i / PAGE)); location.hash = "controls"; } else redraw(); showRow(`[data-w4row="${CSS.escape(code)}"]`); },
@@ -59797,19 +59801,19 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     sel: (code, el) => { if (el.checked) UI.c.sel.add(code); else UI.c.sel.delete(code); redraw(); },
     "sel.page": (a, el) => { const R = ctlRows().slice(UI.c.page * PAGE, UI.c.page * PAGE + PAGE); R.forEach((r) => (el.checked ? UI.c.sel.add(r.code) : UI.c.sel.delete(r.code))); redraw(); },
     "sel.clear": () => { UI.c.sel.clear(); redraw(); },
-    "pick.owner": (code, el) => picker(el, { title: `Owner of ${code}`, search: "Find a person", items: peopleItems(effOwner(code).v), onPick: (x) => { stageOwner(code, x.id); } }),
-    "pick.req": (code, el) => picker(el, { title: `Map a requirement to ${code}`, search: "Find a requirement", items: reqItems(code), foot: `<span class="w4-mu">${esc(code.split("-")[0])} family's requirements first</span>`, onPick: (x) => stageMap(code, x.id) }),
-    "pick.ev": (code, el) => { if (!effReqs(code).filter((r) => r.staged !== "rm").length) { toast(`Map a requirement to ${code} first: a requirement cites the evidence`); return; } picker(el, { title: `Link evidence to ${code}`, search: "Find evidence", items: artItems(code), foot: `<span class="w4-mu">Cited by ${esc(effReqs(code)[0].id)}. Accepted evidence first</span>`, onPick: (x) => stageEv(code, x.id) }); },
-    "pick.fowner": (id, el) => { const f = findings().find((x) => x.id === id); if (f) picker(el, { title: "Owner", search: "Find a person", items: peopleItems(effFOwner(f).v), onPick: (x) => stageFOwner(f, x.id) }); },
+    "pick.owner": (code, el) => picker(el, { title: "Owner", search: "Search", items: peopleItems(effOwner(code).v), onPick: (x) => { stageOwner(code, x.id); } }),
+    "pick.req": (code, el) => picker(el, { title: "Map requirement", search: "Search", items: reqItems(code), onPick: (x) => stageMap(code, x.id) }),
+    "pick.ev": (code, el) => { if (!effReqs(code).filter((r) => r.staged !== "rm").length) { toast(`Map a requirement to ${code} first`); return; } picker(el, { title: "Link evidence", search: "Search", items: artItems(code), onPick: (x) => stageEv(code, x.id) }); },
+    "pick.fowner": (id, el) => { const f = findings().find((x) => x.id === id); if (f) picker(el, { title: "Owner", search: "Search", items: peopleItems(effFOwner(f).v), onPick: (x) => stageFOwner(f, x.id) }); },
     "f.mine": (id) => { const f = findings().find((x) => x.id === id); if (f) stageFOwner(f, ME); },
     unmap: (a) => { const [code, req] = a.split("|"); stageUnmap(code, req); },
     unev: (a) => { const [code, id, req] = a.split("|"); stageUnev(code, id, req); },
     "impl.edit": () => { UI.c.edit = true; redraw(); setTimeout(() => { const t = document.querySelector(".w4-rs .w4-ta"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); },
     "impl.cancel": () => { UI.c.edit = false; redraw(); },
     "impl.done": (code) => { const t = document.querySelector(".w4-rs .w4-ta"); UI.c.edit = false; if (t) stageImpl(code, t.value.trim()); else redraw(); },
-    "bulk.owner": (a, el) => picker(el, { title: `Owner of ${plural(UI.c.sel.size, "control")}`, search: "Find a person", items: peopleItems(null), onPick: (x) => { for (const c of UI.c.sel) stageOwner(c, x.id); toast(`${plural(UI.c.sel.size, "owner change")} staged`); } }),
-    "bulk.req": (a, el) => { const first = [...UI.c.sel][0]; picker(el, { title: `Map one requirement to ${plural(UI.c.sel.size, "control")}`, search: "Find a requirement", items: reqItems(first).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0; for (const c of UI.c.sel) if (!effReqs(c).some((r) => r.id === x.id)) { stageMap(c, x.id); n++; } toast(`${x.id} mapped to ${plural(n, "control")}, staged`); } }); },
-    "bulk.ev": (a, el) => picker(el, { title: `Link evidence to ${plural(UI.c.sel.size, "control")}`, search: "Find evidence", items: artItems(null).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0, skip = 0; for (const c of UI.c.sel) { if (effEv(c).some((e) => e.id === x.id)) continue; if (effReqs(c).filter((r) => r.staged !== "rm").length) { stageEv(c, x.id); n++; } else skip++; } toast(`Evidence linked to ${plural(n, "control")}, staged${skip ? `. ${plural(skip, "control")} with no requirement skipped` : ""}`); } }),
+    "bulk.owner": (a, el) => picker(el, { title: "Owner", search: "Search", items: peopleItems(null), onPick: (x) => { for (const c of UI.c.sel) stageOwner(c, x.id); toast(`${plural(UI.c.sel.size, "owner")} set`); } }),
+    "bulk.req": (a, el) => { const first = [...UI.c.sel][0]; picker(el, { title: "Map requirement", search: "Search", items: reqItems(first).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0; for (const c of UI.c.sel) if (!effReqs(c).some((r) => r.id === x.id)) { stageMap(c, x.id); n++; } toast(`Mapped to ${plural(n, "control")}`); } }); },
+    "bulk.ev": (a, el) => picker(el, { title: "Link evidence", search: "Search", items: artItems(null).map((x) => Object.assign({}, x, { held: "" })), onPick: (x) => { let n = 0, skip = 0; for (const c of UI.c.sel) { if (effEv(c).some((e) => e.id === x.id)) continue; if (effReqs(c).filter((r) => r.staged !== "rm").length) { stageEv(c, x.id); n++; } else skip++; } toast(`Linked to ${plural(n, "control")}${skip ? `, ${skip} skipped` : ""}`); } }),
     "e.chip": (k) => { UI.e.chip = k; UI.e.open = null; redraw(); }, "e.open": (id) => { UI.e.open = id; redraw(); }, "e.step": (d) => stepEv(+d),
     "e.accept": (id) => decide(id, "accepted"), "e.revise": (id) => decide(id, "revise"),
     "ev.accept": (id) => stageReview(id, "accepted", ""), "ev.revise": (id) => { UI.e.open = id; UI.e.chip = "pending"; location.hash = "evidence"; setTimeout(() => { const t = document.getElementById("w4note"); if (t) t.focus(); }, 60); },
@@ -59817,7 +59821,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   };
   function decide(id, state) {
     const t = document.getElementById("w4note"), note = t ? t.value.trim() : "";
-    if (state === "revise" && !note) { if (t) { t.focus(); t.classList.add("is-bad"); t.setAttribute("aria-invalid", "true"); t.placeholder = "Say what to fix before sending it back"; } toast("Add a note: it tells the collector what to fix"); return; }
+    if (state === "revise" && !note) { if (t) { t.focus(); t.classList.add("is-bad"); t.setAttribute("aria-invalid", "true"); t.placeholder = "Say what to fix before sending it back"; } toast("Note required"); return; }
     if (t) t.value = "";
     stageReview(id, state, note);
     const R = evRows(), i = R.findIndex((a) => a.id === id), next = R.slice(i + 1).concat(R.slice(0, i)).find((a) => !stagedOf(evKey(a.id)) && a.state === "pending");

@@ -319,3 +319,10 @@ a.w4-li-t:hover, button.w4-li-t:hover { color: var(--brand-text); text-decoratio
 .w4-ch-v.long .w4-was { text-decoration: none; }
 .w4-ch-v.long .w4-arr { display: none; }
 .w4-ch-v.long .w4-now { background: none; padding: 0; font-weight: 400; color: var(--ink-2); }
+
+/* quieter: row adders appear on hover or focus only */
+.w4-t tr:not(:hover):not(.on) .w4-cell:not(:focus-visible) .w4-hov { opacity: 0; }
+.w4-hov { font-weight: 600; }
+.w4-meter { padding: 4px; }
+.w4-props .w4-add, .w4-rs-h .w4-btn.sm { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; border-radius: 999px; }
+.w4-props .w4-add { border: 1px dashed currentColor; }
