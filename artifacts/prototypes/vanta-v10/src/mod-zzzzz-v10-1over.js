@@ -56,7 +56,9 @@
   // the step's campaign by the route the Assessments overview drew it from, else by its name
   const byRoute = (k, t) => { const S = PA.zsect && PA.zsect.asmSteps, r = S && S[k]; return r ? { r } : campaign(t); };
   const STEPS = {
-    ssys: { "Review version": () => sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }), "Open source": () => ({ r: "evidence-sources" }) },
+    ssys: { "Review version": () => { const m = PA.v3 && PA.v3.fact ? PA.v3.fact("mc2") : null;
+      // version 2 still to take: the components behind it (where Take version is); once taken, the controls it leaves on the Mission Computer
+      return m && m.taken ? { r: "component--CN-109101--controls" } : sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }); }, "Open source": () => ({ r: "evidence-sources" }) },
     sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
       "Add to assessment campaign": () => sv("controls", "ctl.view", { chip: "notassessed" }) },
     sreq: { "Link evidence": () => sv("requirements", "req.view", { rail: "eng", chip: "noev", q: "" }), "Allocate requirements": () => sv("requirements", "req.view", { rail: "eng", chip: "noalloc", q: "" }),

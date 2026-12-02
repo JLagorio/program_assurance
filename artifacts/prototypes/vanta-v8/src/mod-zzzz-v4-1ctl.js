@@ -169,7 +169,7 @@
   function register() {
     SELROUTE = "dr-controls";
     const f = fstate(), all = rowsAll(), shown = ask(f);
-    const pages = Math.max(1, Math.ceil(shown.length / PER)), page = Math.min(get("page", 0), pages - 1), slice = shown.slice(page * PER, page * PER + PER);
+    const pages = Math.max(1, Math.ceil(shown.length / PER)), page = Math.min(get("page", 0), pages - 1), slice = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(shown, page * PER, page * PER + PER);
     const cnt = (key, test1) => ask(f, key).filter(test1).length;
     const fams = uniq(all.map((r) => r.fam)).sort((a, b) => FAMS().indexOf(a) - FAMS().indexOf(b));
     const owners = uniq(all.map((r) => r.owner).filter(Boolean)).sort();

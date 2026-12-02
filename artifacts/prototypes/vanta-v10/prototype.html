@@ -27040,9 +27040,9 @@ th[aria-sort="ascending"] .v10-ths, th[aria-sort="descending"] .v10-ths { color:
     const bySt = all.filter((r) => qs === "all" || r.s === qs);
     const list = bySt.filter((r) => qc === "all" || r.cat === +qc).sort((a, b) => (qs === "O" ? a.cat - b.cat : 0));
     const pages = Math.max(1, Math.ceil(list.length / PAGE)), p = Math.min(Q[pk] || 0, pages - 1); Q[pk] = p;
-    const shown = list.slice(p * PAGE, p * PAGE + PAGE);
+    const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(list, p * PAGE, p * PAGE + PAGE);
     const nCat = (ct) => bySt.filter((r) => r.cat === ct).length;
-    const pager = `<div class="pager"><span class="num">${list.length ? `${fmt(p * PAGE + 1)}–${fmt(p * PAGE + shown.length)} of ${fmt(list.length)}` : "0 shown"}</span><span class="v8g-pg">${pages > 1 ? `<button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="-1" aria-label="Previous page"${p ? "" : " disabled"}>‹</button><span class="num">Page ${p + 1} of ${pages}</span><button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="1" aria-label="Next page"${p < pages - 1 ? "" : " disabled"}>›</button>` : ""}</span></div>`;
+    const pager = `<div class="pager"><span class="num">${list.length ? `${fmt(p * PAGE + 1)}–${fmt(Math.min(list.length, p * PAGE + PAGE))} of ${fmt(list.length)}` : "0 shown"}</span><span class="v8g-pg">${pages > 1 ? `<button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="-1" aria-label="Previous page"${p ? "" : " disabled"}>‹</button><span class="num">Page ${p + 1} of ${pages}</span><button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="1" aria-label="Next page"${p < pages - 1 ? "" : " disabled"}>›</button>` : ""}</span></div>`;
     // v2: a list filtered to one status drops the Status column (every row said Open); the status quick views are the
     // one row of chips and CAT is a filter beside the search (v1 stacked a second row of CAT chips).
     const oneSt = qs !== "all";
@@ -34252,7 +34252,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     const f = (r) => (QV[q.qv] || QV.all)(r) && (!q.prov || r.pid === q.prov) && (!q.fam || fam(r.code) === q.fam);
     const rows = rows0.filter(f).sort(byProv);
     const pages = Math.max(1, Math.ceil(rows.length / 25)); if (PAGE >= pages) PAGE = pages - 1;
-    const shown = rows.slice(PAGE * 25, PAGE * 25 + 25);
+    const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(rows, PAGE * 25, PAGE * 25 + 25);
     const chosen = [...SEL].filter((c) => rows0.some((r) => r.code === c));
     const allOn = shown.length && shown.every((r) => SEL.has(r.code));
     const fams = [...new Set(rows0.map((r) => fam(r.code)))].sort((a, b) => famOrder.indexOf(a) - famOrder.indexOf(b));
@@ -34260,7 +34260,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     const tools = chosen.length
       ? `<div class="tools v2h-bulk" role="toolbar" aria-label="Chosen controls"><span><b class="num">${fmt(chosen.length)}</b> chosen</span>${btn("Change responsibility", `data-modal="v2h-resp" data-id="${esc(chosen.join(","))}"`)}<span class="ak-link" role="button" tabindex="0" data-v2h-desel="1">Deselect</span></div>`
       : `<div class="tools v2h-tools"><span class="in">Search controls</span>${menu("Provider", [["prov:", "All providers", !q.prov], ...ids.map((id) => [`prov:${id}`, PROV[id].name, q.prov === id])], q.prov ? PROV[q.prov].name : "")}${menu("Family", [["fam:", "All families", !q.fam], ...fams.map((x) => [`fam:${x}`, `${x} · ${((SSP.families || []).find((y) => y.f === x) || {}).t || x}`, q.fam === x])], q.fam || "")}</div>`;
-    const pager = `<div class="pager"><span class="num">${rows.length ? `${PAGE * 25 + 1}–${PAGE * 25 + shown.length} of ${fmt(rows.length)}` : "0 of 0"}</span><span class="v2h-pg"><button type="button" class="ib" aria-label="Previous page" data-v2h-page="-1"${PAGE ? "" : " disabled"}>‹</button><button type="button" class="ib" aria-label="Next page" data-v2h-page="1"${PAGE < pages - 1 ? "" : " disabled"}>›</button></span></div>`;
+    const pager = `<div class="pager"><span class="num">${rows.length ? `${PAGE * 25 + 1}–${Math.min(rows.length, PAGE * 25 + 25)} of ${fmt(rows.length)}` : "0 of 0"}</span><span class="v2h-pg"><button type="button" class="ib" aria-label="Previous page" data-v2h-page="-1"${PAGE ? "" : " disabled"}>‹</button><button type="button" class="ib" aria-label="Next page" data-v2h-page="1"${PAGE < pages - 1 ? "" : " disabled"}>›</button></span></div>`;
     const table = tblHtml([cb("*", allOn ? true : shown.some((r) => SEL.has(r.code)) ? "mixed" : false, "Choose every control shown"), "Control", "Provider", "Responsibility", "Provider's status", "WS-X90's part", '<span class="v2-sr">Row actions</span>'],
       shown.map((r) => { const c = ctl(r.code); return { panel: "a-tests-control", id: r.code, cls: SEL.has(r.code) ? "sel" : "", cells: [cb(r.code, SEL.has(r.code), `Choose ${r.code}`), `${esc(r.code)} ${esc(c.t)}`, esc(PROV[r.pid].name), r.change && r.change.reason ? `<span title="${esc(`Changed by ${r.change.by || ME}: ${r.change.reason}`)}">${esc(r.back ? "System-specific" : r.kind)} ${mu("· changed")}</span>` : esc(r.back ? "System-specific" : r.kind), stPill(r.offer.st), r.kind === "Hybrid" ? `<span class="v2h-tr" title="${esc(r.own)}">${esc(r.own.replace(/^WS-X90's duty: /, ""))}</span>` : DASH,
         `<details class="a-tests-more v2h-rowmore"><summary class="btn sm" aria-label="More actions for ${esc(r.code)}" title="More actions for ${esc(r.code)}">${AK.i("dots")}</summary><div class="a-tests-menu" role="menu"><span role="menuitem" tabindex="0" class="a-tests-mi" data-modal="v2h-resp" data-id="${esc(r.code)}">Change responsibility</span><span role="menuitem" tabindex="0" class="a-tests-mi" data-go="${esc(V.chain ? V.chain.ctlRoute(r.code) : "controls")}">Open control</span></div></details>`] }; }),
@@ -42333,7 +42333,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     const grp = get("grp", "family");
     const v = vw(), m = model(prog()), all = rowsWSX(prog()), c = counts(all), outs = outRows(), isOut = v.status === "out";
     const shown = askRows(all, outs, v), noFam = askRows(all, outs, v, { fam: true }), noSt = applyView(all, v, { status: true }), outN = outView(outs, v).length;
-    const total = shown.length, pages = Math.max(1, Math.ceil(total / PER)), page = Math.min(v.page || 0, pages - 1), slice = shown.slice(page * PER, page * PER + PER);
+    const total = shown.length, pages = Math.max(1, Math.ceil(total / PER)), page = Math.min(v.page || 0, pages - 1), slice = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(shown, page * PER, page * PER + PER);
     const fams = FAM().concat(uniq(all.map((r) => r.fam)).filter((f) => !FAM().includes(f)));
     // The row over the table: Family, Status, Responsibility, Owner, Source, in the order a person narrows. A control is grouped by
     // its family or by the resiliency technique it supports, so the first filter offers both, one at a time.
@@ -42391,7 +42391,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     if (stack.length && tl.length) stack.push({ name: "Tailoring since setup", d: `${tin ? "+" + tin : ""}${tin && tout ? " " : ""}${tout ? "−" + tout : ""}`, n: fmt(all.length) });
     const base = `<section class="k3-card k3c-base" aria-label="Baseline"><div class="k3-sec-h"><h2 class="k3-card-t">Baseline</h2></div><div class="k3c-base-n"><span class="num">${fmt(all.length)}</span> controls${d ? ", as the program's setup resolved its stack" : ""}</div>${stack.length ? `<ul class="k3c-lys">${stack.map((r, i) => `<li><div class="k3c-ly still"><span class="l">${esc(r.name)}</span><span class="d num">${i ? esc(r.d) : ""}</span><span class="n num">${esc(r.n)}</span></div></li>`).join("")}</ul>` : `<p class="k3-muted">${tl.length ? `${plural(tl.length, "tailoring decision")} so far.` : "No tailoring decision yet."}</p>`}</section>`;
     const table = K.table({ label: "Controls", cols: [{ label: "Control" }, { label: "Status" }, { label: "Responsibility" }, { label: "Requirements" }],
-      rows: shown.slice(page * PER, page * PER + PER).map((r) => Object.assign(r.made && P["v3p-ctl"] ? { panel: "v3p-ctl", id: r.code } : {}, { cells: [K.name(r.title || r.code, "", r.code), stPill(r.status), esc(r.kind === "System-specific" ? "This system" : `${r.kind} · ${r.provider || "a provider"}`), r.reqs.length ? `<span title="${esc(r.reqs.join(", "))}">${esc(r.reqs[0])}${r.reqs.length > 1 ? ` ${muted("+" + (r.reqs.length - 1))}` : ""}</span>` : NONE] })),
+      rows: (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(shown, page * PER, page * PER + PER).map((r) => Object.assign(r.made && P["v3p-ctl"] ? { panel: "v3p-ctl", id: r.code } : {}, { cells: [K.name(r.title || r.code, "", r.code), stPill(r.status), esc(r.kind === "System-specific" ? "This system" : `${r.kind} · ${r.provider || "a provider"}`), r.reqs.length ? `<span title="${esc(r.reqs.join(", "))}">${esc(r.reqs[0])}${r.reqs.length > 1 ? ` ${muted("+" + (r.reqs.length - 1))}` : ""}</span>` : NONE] })),
       foot: `<span class="num">${fmt(shown.length ? page * PER + 1 : 0)}–${fmt(Math.min(shown.length, page * PER + PER))} of ${fmt(shown.length)}</span><span class="k3c-pg">${K.btn("Previous", { sm: true, act: "k3c.page", arg: page - 1, disabled: page <= 0 ? "This is the first page" : "" })}${K.btn("Next", { sm: true, act: "k3c.page", arg: page + 1, disabled: page >= pages - 1 ? "This is the last page" : "" })}</span>`,
       empty: { title: "No controls match", line: "Clear the search or choose another family.", action: K.btn("Clear filters", { sm: true, act: "k3c.clear" }) } });
     return K.page({ head: head("list"), cls: "k3c", body: K.split(rail, [K.cards(K.completion({ label: "Controls satisfied", done: sat, total: all.length, unit: "controls" }), base),
@@ -47674,7 +47674,7 @@ window.PA.BA3R = {"said": [{"id": "p3-toolbar", "lanes": ["P1"], "see": {"route"
   function register() {
     SELROUTE = "dr-controls";
     const f = fstate(), all = rowsAll(), shown = ask(f);
-    const pages = Math.max(1, Math.ceil(shown.length / PER)), page = Math.min(get("page", 0), pages - 1), slice = shown.slice(page * PER, page * PER + PER);
+    const pages = Math.max(1, Math.ceil(shown.length / PER)), page = Math.min(get("page", 0), pages - 1), slice = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(shown, page * PER, page * PER + PER);
     const cnt = (key, test1) => ask(f, key).filter(test1).length;
     const fams = uniq(all.map((r) => r.fam)).sort((a, b) => FAMS().indexOf(a) - FAMS().indexOf(b));
     const owners = uniq(all.map((r) => r.owner).filter(Boolean)).sort();
@@ -58453,7 +58453,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // the step's campaign by the route the Assessments overview drew it from, else by its name
   const byRoute = (k, t) => { const S = PA.zsect && PA.zsect.asmSteps, r = S && S[k]; return r ? { r } : campaign(t); };
   const STEPS = {
-    ssys: { "Review version": () => sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }), "Open source": () => ({ r: "evidence-sources" }) },
+    ssys: { "Review version": () => { const m = PA.v3 && PA.v3.fact ? PA.v3.fact("mc2") : null;
+      // version 2 still to take: the components behind it (where Take version is); once taken, the controls it leaves on the Mission Computer
+      return m && m.taken ? { r: "component--CN-109101--controls" } : sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }); }, "Open source": () => ({ r: "evidence-sources" }) },
     sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
       "Add to assessment campaign": () => sv("controls", "ctl.view", { chip: "notassessed" }) },
     sreq: { "Link evidence": () => sv("requirements", "req.view", { rail: "eng", chip: "noev", q: "" }), "Allocate requirements": () => sv("requirements", "req.view", { rail: "eng", chip: "noalloc", q: "" }),
