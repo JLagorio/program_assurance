@@ -66,7 +66,7 @@
     sevi: { "Review evidence": () => sv("evidence", "evd.view", { rail: "", chip: "pending" }), "Open them": () => sv("evidence", "evd.view", { rail: "", chip: "revise" }),
       "Renew evidence": () => ({ r: "assessment--chk-expiring" }) },
     sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
-      "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
+      "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "", codes: PA.zsect && PA.zsect.policiesDueIn ? PA.zsect.policiesDueIn("2027-03") : null, note: "Policies due for review in March 2027" }) },
     sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
       "Open campaign": (t) => byRoute("campaign", t), "Open plan": (t) => byRoute("plan", t) },
     zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => planStep() },

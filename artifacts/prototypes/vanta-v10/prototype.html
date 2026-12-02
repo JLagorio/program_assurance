@@ -43434,17 +43434,17 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     return out;
   }
   const docs = () => memo("docs", () => (wsx() ? docsWsx() : docsMade()));
-  const docView = () => Object.assign({ rail: "", chip: "", q: "" }, K.get("doc.view", {}) || {});
+  const docView = () => Object.assign({ rail: "", chip: "", q: "", codes: null, note: "" }, K.get("doc.view", {}) || {});
   const docSet = (ch) => K.set("doc.view", Object.assign({}, docView(), ch));
 
   K.on("k3d.go", (route) => K.go(route));
   K.on("k3d.modal", (a) => openModal(a[0], a[1]));
   K.on("k3d.panel", (a) => K.openPanel(a[0], a[1]));
   K.on("k3d.export", (what) => K.toast(`${what}: exported as a PDF with today's date`));
-  K.on("k3d.doc.rail", (id) => { docSet({ rail: id || "" }); K.redraw(); });
-  K.on("k3d.doc.chip", (id) => { docSet({ chip: id || "" }); K.redraw(); });
+  K.on("k3d.doc.rail", (id) => { docSet({ rail: id || "", codes: null, note: "" }); K.redraw(); });
+  K.on("k3d.doc.chip", (id) => { docSet({ chip: id || "", codes: null, note: "" }); K.redraw(); });
   K.on("k3d.doc.q", (v) => { docSet({ q: v }); K.redraw(); });
-  K.on("k3d.doc.att", (a) => { docSet({ rail: a[0] || "", chip: a[1] || "", q: "" }); K.redraw(); });
+  K.on("k3d.doc.att", (a) => { docSet({ rail: a[0] || "", chip: a[1] || "", q: "", codes: null, note: "" }); K.redraw(); });
   K.on("k3d.doc.open", (id) => { const d = docs().find((x) => x.id === id); if (!d) return; if (d.route) K.go(d.route); else if (d.panel) K.openPanel(d.panel[0], d.panel[1]); });
   K.on("k3d.doc.ph", () => K.go("ssp--placeholder"));
 
@@ -43481,7 +43481,8 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     const v = docView(), all = docs(), q = v.q.trim().toLowerCase();
     const inRail = all.filter((d) => !v.rail || d.kind === v.rail);
     const dtext = (d) => `${d.name} ${d.abbr} ${d.what} ${d.owner}`.toLowerCase();
-    const rows = inRail.filter((d) => (!v.chip || d.state === v.chip) && (!q || dtext(d).includes(q)));
+    const codes = Array.isArray(v.codes) ? new Set(v.codes) : null; // policies another page named, by their control (the Overview's "due for review" step)
+    const rows = inRail.filter((d) => (!codes || codes.has(d.ctl)) && (!v.chip || d.state === v.chip) && (!q || dtext(d).includes(q)));
     const n = (list, st) => list.filter((d) => d.state === st).length;
     const ask = (st) => all.filter((d) => (!st.kind || d.kind === st.kind) && (!st.state || d.state === st.state) && (!st.q || dtext(d).includes(String(st.q).trim().toLowerCase()))).length;
     const ph = wsx() ? placeholders().length : 0;
@@ -43506,7 +43507,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
       foot: `<span class="num">${fmt(rows.length)} of ${plural(all.length, "document")}</span>` });
     return K.page({ cls: "k3d",
       head: K.head({ title: "Documents", actions: K.menu("More", [{ label: "Export the list", act: "k3d.export", arg: "The documents list" }, wsx() && has("ssp-history") ? { label: "Published revisions of the SSP", act: "k3d.go", arg: "ssp-history" } : null]) + K.btn("New document", { primary: true, act: "k3d.doc.new" }) }),
-      body: K.split(rail, [all.length ? K.cards(att) : "", chips, tools, table]) });
+      body: K.split(rail, [all.length ? K.cards(att) : "", codes ? K.note(`${esc(v.note || `${plural(codes.size, "policy", "policies")} chosen elsewhere`)} · ${K.actLink("Show every document", "k3d.doc.att", ["", ""])}`) : "", chips, tools, table]) });
   }
   // ——— A document's preview (the row's eye): what it is, where it stands, and what its editor lists ———
   const KINDW = { plan: "Plan", policy: "Policy", cat: "Categorization", agreement: "Agreement" };
@@ -58507,6 +58508,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   PA.dirba.add("ssys", "System overview", system, G);
   PA.dirba.add("sauth", "Authorization overview", authorization, G);
   // The requirements the Requirements overview counts as named by an operational issue, for the step that opens them.
+  PA.zsect = Object.assign(PA.zsect || {}, { policiesDueIn: (m) => (B().pol || []).filter((p) => String(p[8] || "").startsWith(m)).map((p) => p[0]) });
   PA.zsect = Object.assign(PA.zsect || {}, { reqsNamedByIssue: () => { const S = PA.SCTMD, R = liveReqs() || Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)); return R.filter((r) => r.iss && r.iss.length).map((r) => r.id); } });
 })();
 
@@ -58841,7 +58843,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     sevi: { "Review evidence": () => sv("evidence", "evd.view", { rail: "", chip: "pending" }), "Open them": () => sv("evidence", "evd.view", { rail: "", chip: "revise" }),
       "Renew evidence": () => ({ r: "assessment--chk-expiring" }) },
     sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
-      "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
+      "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "", codes: PA.zsect && PA.zsect.policiesDueIn ? PA.zsect.policiesDueIn("2027-03") : null, note: "Policies due for review in March 2027" }) },
     sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
       "Open campaign": (t) => byRoute("campaign", t), "Open plan": (t) => byRoute("plan", t) },
     zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => planStep() },
@@ -59255,7 +59257,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const PA = window.PA;
   if (!PA || !PA.v3 || !PA.v2 || !PA.v3k || !PA.h) return;
   let ON = !!window.PA_V4;
-  try { if (sessionStorage.getItem("pa-v4") === "1") ON = true; } catch (e) { /* storage off */ }
+  try { if (sessionStorage.getItem("pa-v4") === "1" || /[?&]v4=1(&|$)/.test(location.search)) ON = true; } catch (e) { /* storage off */ }
   if (!ON) return;
   document.documentElement.classList.add("v4");
 

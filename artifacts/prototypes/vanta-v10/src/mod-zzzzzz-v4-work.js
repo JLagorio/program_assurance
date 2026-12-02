@@ -15,7 +15,7 @@
   const PA = window.PA;
   if (!PA || !PA.v3 || !PA.v2 || !PA.v3k || !PA.h) return;
   let ON = !!window.PA_V4;
-  try { if (sessionStorage.getItem("pa-v4") === "1") ON = true; } catch (e) { /* storage off */ }
+  try { if (sessionStorage.getItem("pa-v4") === "1" || /[?&]v4=1(&|$)/.test(location.search)) ON = true; } catch (e) { /* storage off */ }
   if (!ON) return;
   document.documentElement.classList.add("v4");
 

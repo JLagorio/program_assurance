@@ -57985,6 +57985,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const VERS = [["v1", "v1"], ["v2", "v2 · Vanta"], ["v3", "V3"], ["drata", "Drata"], ["ck", "Canvas Kit"], ["new", "New"], ["v4", "v4 · Work"]];
   const NAME = Object.fromEntries(VERS);
   const FRAMES = { v1: "v1.html", new: "new.html", v4: "v4.html" };
+  // ver_frames.py writes the framed copies at publish; a checkout served without them opens the apps they are built from
+  const FALLBACK = { v1: "prototype-v1.html", new: "../vanta-v10/prototype.html", v4: "../vanta-v10/prototype.html?v4=1" };
+  const fallBack = (f, v) => { if (f.dataset.verFallback) return; f.dataset.verFallback = "1"; f.src = `${FALLBACK[v]}#${raw()}`; };
   const OFF = { v2: 1 }; // the version that is this app with V3 off
   const TIP = { v1: "The v1 app", v2: "The v2 app: the Vanta round's screens, V3 off", v3: "This app", drata: "The Drata round's screens, live", ck: "This app in Workday Canvas Kit's look", new: "The new version, built to your Board picks", v4: "Work-first: queues, edits in place, a change bar with history, comments" };
   let ver = "v3";
@@ -58041,6 +58044,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     if (!f) {
       f = document.createElement("iframe"); f.dataset.verFrame = ver; f.className = "verframe"; f.title = `${NAME[ver]}: the full app`;
       f.src = `${FRAMES[ver]}#${raw()}`; box.appendChild(f);
+      const v = ver;
+      try { fetch(FRAMES[v], { method: "HEAD" }).then((r) => { if (!r.ok) fallBack(f, v); }, () => { /* file://: the load check below decides */ }); } catch (e) { /* no fetch */ }
+      f.addEventListener("load", () => { let ok = true; try { ok = !!f.contentWindow.PA; } catch (e) { /* another origin: leave it */ } if (!ok) fallBack(f, v); });
     } else if (frameRoute(f) !== raw()) { try { f.contentWindow.location.hash = raw(); } catch (e) { /* the frame keeps its page */ } }
     box.querySelectorAll("iframe[data-ver-frame]").forEach((x) => { x.hidden = x !== f; });
   }

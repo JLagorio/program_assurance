@@ -300,5 +300,6 @@
   PA.dirba.add("ssys", "System overview", system, G);
   PA.dirba.add("sauth", "Authorization overview", authorization, G);
   // The requirements the Requirements overview counts as named by an operational issue, for the step that opens them.
+  PA.zsect = Object.assign(PA.zsect || {}, { policiesDueIn: (m) => (B().pol || []).filter((p) => String(p[8] || "").startsWith(m)).map((p) => p[0]) });
   PA.zsect = Object.assign(PA.zsect || {}, { reqsNamedByIssue: () => { const S = PA.SCTMD, R = liveReqs() || Object.entries(S.reqs).map(([id, r]) => Object.assign({ id }, r)); return R.filter((r) => r.iss && r.iss.length).map((r) => r.id); } });
 })();

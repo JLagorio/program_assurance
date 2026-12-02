@@ -184,17 +184,17 @@
     return out;
   }
   const docs = () => memo("docs", () => (wsx() ? docsWsx() : docsMade()));
-  const docView = () => Object.assign({ rail: "", chip: "", q: "" }, K.get("doc.view", {}) || {});
+  const docView = () => Object.assign({ rail: "", chip: "", q: "", codes: null, note: "" }, K.get("doc.view", {}) || {});
   const docSet = (ch) => K.set("doc.view", Object.assign({}, docView(), ch));
 
   K.on("k3d.go", (route) => K.go(route));
   K.on("k3d.modal", (a) => openModal(a[0], a[1]));
   K.on("k3d.panel", (a) => K.openPanel(a[0], a[1]));
   K.on("k3d.export", (what) => K.toast(`${what}: exported as a PDF with today's date`));
-  K.on("k3d.doc.rail", (id) => { docSet({ rail: id || "" }); K.redraw(); });
-  K.on("k3d.doc.chip", (id) => { docSet({ chip: id || "" }); K.redraw(); });
+  K.on("k3d.doc.rail", (id) => { docSet({ rail: id || "", codes: null, note: "" }); K.redraw(); });
+  K.on("k3d.doc.chip", (id) => { docSet({ chip: id || "", codes: null, note: "" }); K.redraw(); });
   K.on("k3d.doc.q", (v) => { docSet({ q: v }); K.redraw(); });
-  K.on("k3d.doc.att", (a) => { docSet({ rail: a[0] || "", chip: a[1] || "", q: "" }); K.redraw(); });
+  K.on("k3d.doc.att", (a) => { docSet({ rail: a[0] || "", chip: a[1] || "", q: "", codes: null, note: "" }); K.redraw(); });
   K.on("k3d.doc.open", (id) => { const d = docs().find((x) => x.id === id); if (!d) return; if (d.route) K.go(d.route); else if (d.panel) K.openPanel(d.panel[0], d.panel[1]); });
   K.on("k3d.doc.ph", () => K.go("ssp--placeholder"));
 
@@ -231,7 +231,8 @@
     const v = docView(), all = docs(), q = v.q.trim().toLowerCase();
     const inRail = all.filter((d) => !v.rail || d.kind === v.rail);
     const dtext = (d) => `${d.name} ${d.abbr} ${d.what} ${d.owner}`.toLowerCase();
-    const rows = inRail.filter((d) => (!v.chip || d.state === v.chip) && (!q || dtext(d).includes(q)));
+    const codes = Array.isArray(v.codes) ? new Set(v.codes) : null; // policies another page named, by their control (the Overview's "due for review" step)
+    const rows = inRail.filter((d) => (!codes || codes.has(d.ctl)) && (!v.chip || d.state === v.chip) && (!q || dtext(d).includes(q)));
     const n = (list, st) => list.filter((d) => d.state === st).length;
     const ask = (st) => all.filter((d) => (!st.kind || d.kind === st.kind) && (!st.state || d.state === st.state) && (!st.q || dtext(d).includes(String(st.q).trim().toLowerCase()))).length;
     const ph = wsx() ? placeholders().length : 0;
@@ -256,7 +257,7 @@
       foot: `<span class="num">${fmt(rows.length)} of ${plural(all.length, "document")}</span>` });
     return K.page({ cls: "k3d",
       head: K.head({ title: "Documents", actions: K.menu("More", [{ label: "Export the list", act: "k3d.export", arg: "The documents list" }, wsx() && has("ssp-history") ? { label: "Published revisions of the SSP", act: "k3d.go", arg: "ssp-history" } : null]) + K.btn("New document", { primary: true, act: "k3d.doc.new" }) }),
-      body: K.split(rail, [all.length ? K.cards(att) : "", chips, tools, table]) });
+      body: K.split(rail, [all.length ? K.cards(att) : "", codes ? K.note(`${esc(v.note || `${plural(codes.size, "policy", "policies")} chosen elsewhere`)} · ${K.actLink("Show every document", "k3d.doc.att", ["", ""])}`) : "", chips, tools, table]) });
   }
   // ——— A document's preview (the row's eye): what it is, where it stands, and what its editor lists ———
   const KINDW = { plan: "Plan", policy: "Policy", cat: "Categorization", agreement: "Agreement" };
