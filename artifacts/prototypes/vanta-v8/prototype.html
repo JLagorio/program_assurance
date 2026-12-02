@@ -57986,7 +57986,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const NAME = Object.fromEntries(VERS);
   const FRAMES = { v1: "v1.html", new: "new.html", v4: "v4.html" };
   // ver_frames.py writes the framed copies at publish; a checkout served without them opens the apps they are built from
-  const FALLBACK = { v1: "prototype-v1.html", new: "../vanta-v10/prototype.html", v4: "../vanta-v10/prototype.html?v4=1" };
+  // ?ns= keeps each fallback app's storage apart from this one's, as ver_frames.py's prefix does
+  const FALLBACK = { v1: "prototype-v1.html?ns=v1", new: "../vanta-v10/prototype.html?ns=v10", v4: "../vanta-v10/prototype.html?ns=v4&v4=1" };
   const fallBack = (f, v) => { if (f.dataset.verFallback) return; f.dataset.verFallback = "1"; f.src = `${FALLBACK[v]}#${raw()}`; };
   const OFF = { v2: 1 }; // the version that is this app with V3 off
   const TIP = { v1: "The v1 app", v2: "The v2 app: the Vanta round's screens, V3 off", v3: "This app", drata: "The Drata round's screens, live", ck: "This app in Workday Canvas Kit's look", new: "The new version, built to your Board picks", v4: "Work-first: queues, edits in place, a change bar with history, comments" };
