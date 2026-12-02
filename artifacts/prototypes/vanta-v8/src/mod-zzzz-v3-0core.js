@@ -1,7 +1,7 @@
 // Prototype V3: the fixes recommended for the walkthrough's 82 findings, as a layer over v2 that does nothing until the reader
-// switches it on. Off (the default, and after every new visit), every screen, preview, dialog and the menu draw exactly as v2.
+// switches it on. On by default since 1 Dec 2026 (Joe made V3 the app); off, every screen, preview, dialog and the menu draw exactly as v2.
 // Loads after every v2 module (name order) and before the V3 lanes' modules (mod-zzzz-v3-2… onward). API, window.PA.v3:
-//   on()                      whether V3 is on (sessionStorage "pa-v3"; a new visit starts in v2)
+//   on()                      whether V3 is on (sessionStorage "pa-v3"; a new visit starts in V3; About keeps v2 one switch away)
 //   set(flag, opts)           switch V3 on or off; the menu, the page and the panel draw again ({ redraw: false }: only the switch);
 //                             the current program is kept
 //   force(flag, fn)           run fn with on() reading flag (the compare drawer draws v2 this way beside the live V3 page)
@@ -29,7 +29,7 @@
   const esc = h.esc;
   const KEY = "pa-v3", WSX = "PRG-1090";
   let ON = false, FORCED = null, toggling = false;
-  try { ON = sessionStorage.getItem(KEY) === "1"; } catch (e) { ON = false; }
+  try { ON = sessionStorage.getItem(KEY) !== "0"; } catch (e) { ON = true; }
   const on = () => (FORCED === null ? ON : FORCED);
   const force = (flag, fn) => { const was = FORCED; FORCED = !!flag; try { return fn(); } finally { FORCED = was; } };
   const cur = () => (location.hash || "#home").slice(1);
@@ -222,7 +222,7 @@
 
   PA.v3 = {
     on, set, refresh, force, S: S3, P: P3, M: M3, screen, redirect, redirectOf, wsx, prog, WSX, facts, fact, menu, FOLDED, MERGED,
-    lazyRoute, lazy, compareAs,
+    lazyRoute, lazy, compareAs, wasOf,
     rail: null, areaGroups: null, keepProgram: null, navDrawn, ready, compare,
     get toggling() { return toggling; },
     _afterNav(route) { if (!on()) return; for (const fn of afterNav) { try { fn(route); } catch (e) { console.error(e); } } },

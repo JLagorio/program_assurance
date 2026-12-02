@@ -1,0 +1,99 @@
+/* The version bar (mod-zzzz-v9-zver.js): a segmented row in the top bar, and the pane that shows a version over the app. */
+.verbar { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.verbar + .v3chip { margin-inline-start: 0; }
+.verbar + .avatar { margin-inline-start: 10px; }
+/* the bar names the version, so the chip keeps only Compare with v2 */
+.verbar ~ .v3chip .v3chip-t, .verbar ~ .v3chip [data-v3-set] { display: none; }
+.verbar ~ .v3chip { padding: 3px; background: transparent; box-shadow: none; }
+.verbar-l { font: 600 12px/1 var(--font); color: var(--ink-3); white-space: nowrap; }
+.verbar-s { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.verbar-s::-webkit-scrollbar { display: none; }
+.verbar-b { flex: none; border: 0; background: transparent; color: var(--ink-2, var(--ink)); font: 500 12.5px/1 var(--font); padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.verbar-b:hover { background: var(--hover, rgba(0, 0, 0, 0.05)); color: var(--ink); }
+.verbar-b.is-none { color: var(--ink-3); }
+.verbar-b[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.verbar-b:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+#proto.moded .verbar-l { color: rgba(255, 255, 255, 0.8); }
+@media (max-width: 1100px) { .verbar-l { display: none; } }
+@media (max-width: 760px) { .verbar { flex: 1 1 0; margin-inline-start: 4px; contain: inline-size; } .verbar-s { min-width: 0; } .verbar-b { padding: 6px 8px; font-size: 12px; } #proto .top .search { display: none; } }
+
+/* The pane: the chosen version of the screen, over the rail, the menu and the page. */
+.verpane { position: absolute; inset: 0; z-index: 20; overflow: auto; background: var(--page, var(--canvas)); padding: 20px 24px 40px; outline: none; }
+.verpane-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-block-end: 16px; }
+.verpane-h h2 { font: 600 18px/24px var(--font); color: var(--ink); margin: 0; }
+.verpane-h p { flex: 1 1 260px; font: 400 13px/18px var(--font); color: var(--ink-3); margin: 0; }
+.verpane-acts { margin-inline-start: auto; display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.verpane-acts [aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.verpane-stage { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--canvas); max-width: 1440px; }
+.verpane-img { display: block; width: 100%; height: auto; }
+.verpane-fit { position: relative; overflow: hidden; }
+.verpane-fit > * { pointer-events: none; }
+.verpane-list { columns: 3 260px; margin: 0; padding: 0; list-style: none; font: 400 14px/22px var(--font); }
+.verpane-list a { color: var(--brand-text, var(--brand)); }
+@media (max-width: 760px) { .verpane { padding: 12px; } }
+
+/* Another app in a frame (v1, New): it fills the work area under this app's top bar. */
+.verframes { position: fixed; inset: 64px 0 0 0; z-index: 60; background: var(--page, var(--canvas)); }
+.verframes[hidden] { display: none; }
+.verframe { display: block; width: 100%; height: 100%; border: 0; }
+.verframe[hidden] { display: none; }
+
+/* Drata's note on a page it has no screen for. */
+.vernote { position: absolute; inset-block-start: 10px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 21; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font: 500 13px/18px var(--font); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
+.vernote-a { border: 0; background: transparent; padding: 0; color: inherit; font: 600 13px/18px var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vernote-a:focus-visible { outline: 2px solid var(--on-ink); outline-offset: 2px; border-radius: 2px; }
+.vernote-list { flex-basis: 100%; margin: 4px 0 2px; padding: 0; list-style: none; columns: 2 200px; max-height: 50vh; overflow: auto; }
+.vernote-list a { color: inherit; font-weight: 400; }
+/* while a frame shows, this app's phone tab bar and Feedback button give way to the framed app's own */
+.ver-framed #bottom, .ver-framed #rv-fab { display: none !important; }
+
+/* Canvas Kit, live: the working V3 app in Workday Canvas Kit's look (its tokens, @workday/canvas-tokens-web, as the ck/ mockups
+   read them): Roboto, blackpepper ink, licorice secondary text, soap greys, blueberry for action, pill primary buttons,
+   blueberry tab underlines, 4px inputs and 8px cards. Only the look changes; every page, click and edit is V3's own. */
+html.ver-ck:root {
+  color-scheme: light;
+  --canvas: #ffffff; --page: #f6f7f8; --nav: #f6f7f8; --band: #f0f1f2; --paper: #ffffff;
+  --line: #dfe2e6; --line-strong: #a1aab3; --track: #e8ebed;
+  --ink: #333333; --ink-2: #494949; --ink-3: #5e6a75; --ink-4: #7b858f; --on-ink: #ffffff;
+  --brand: #0875e1; --brand-text: #005cb9; --brand-soft: #e6f1fc; --mode: #00264f;
+  --ok: #319c3f; --ok-soft: #ebfced; --bad: #de2e21; --bad-soft: #ffeded; --warn: #c06c00; --warn-soft: #fff5e6;
+  --info: #0875e1; --info-soft: #e6f1fc;
+  --font: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+}
+html.ver-ck body, html.ver-ck #proto { font-family: var(--font); letter-spacing: 0; }
+html.ver-ck :is(h1, h2, h3, .k3-title, .k3-card-t, .card .t) { letter-spacing: 0; font-weight: 700; }
+html.ver-ck .k3-title { font-size: 28px; line-height: 36px; }
+/* buttons: primary is a blueberry pill, secondary an outlined pill, quiet stays text */
+html.ver-ck .btn { height: 40px; padding: 0 20px; border-radius: 999px; font: 700 14px/1 var(--font); box-shadow: inset 0 0 0 1px #a1aab3; color: var(--ink); background: #fff; }
+html.ver-ck .btn.sm { height: 32px; padding: 0 16px; font-size: 13px; }
+html.ver-ck .btn:hover { background: #f0f1f2; }
+html.ver-ck :is(.btn.ink, .btn.primary, .btn[data-primary]) { background: #0875e1; color: #fff; box-shadow: none; }
+html.ver-ck :is(.btn.ink, .btn.primary, .btn[data-primary]):hover { background: #005cb9; }
+html.ver-ck .btn.k3-quiet { box-shadow: none; background: none; color: #005cb9; }
+html.ver-ck .btn.k3-quiet:hover { background: #e6f1fc; }
+html.ver-ck .btn.k3-danger { background: #de2e21; color: #fff; box-shadow: none; }
+html.ver-ck .btn:focus-visible { outline: 2px solid #0875e1; outline-offset: 2px; }
+/* tabs: blueberry text and a 4px blueberry underline on the chosen one */
+html.ver-ck .k3-tab { font-weight: 500; color: #5e6a75; border-bottom-width: 4px; border-radius: 0; }
+html.ver-ck .k3-tab.on { color: #005cb9; border-bottom-color: #0875e1; }
+/* inputs and filters */
+html.ver-ck .k3-search input, html.ver-ck .k3-f :is(input, select, textarea) { height: 40px; border: 1px solid #a1aab3; border-radius: 4px; }
+html.ver-ck .k3-search input:hover { border-color: #494949; }
+html.ver-ck .k3-flt select { height: 32px; border: 1px solid #a1aab3; border-radius: 999px; padding: 0 12px; color: var(--ink); }
+html.ver-ck .k3-flt.on select { border-color: #0875e1; }
+html.ver-ck .k3-chip { height: 32px; padding: 0 14px; background: #fff; box-shadow: inset 0 0 0 1px #dfe2e6; color: var(--ink); }
+html.ver-ck .k3-chip.on { background: #e6f1fc; box-shadow: inset 0 0 0 1px #0875e1; color: #005cb9; }
+html.ver-ck .k3-seg { border-radius: 999px; background: #f0f1f2; }
+html.ver-ck .k3-seg > * { border-radius: 999px; }
+/* cards, tables, statuses */
+html.ver-ck :is(.k3-card, .card) { border-radius: 8px; border-color: #dfe2e6; box-shadow: 0 1px 4px rgb(31 38 46 / 0.12); }
+html.ver-ck .k3-table th { background: #f6f7f8; color: #494949; font-weight: 500; }
+html.ver-ck .k3-table tbody tr:hover td { background: #f6f7f8; }
+html.ver-ck .pill { border-radius: 4px; font-weight: 500; }
+html.ver-ck .tag { border-radius: 4px; background: #f0f1f2; }
+/* the side navigation: a blueberry mark on the chosen item */
+html.ver-ck .k3-rail-i.on { background: #e6f1fc; color: #005cb9; }
+html.ver-ck a { text-underline-offset: 2px; }
+html.ver-ck .side .item.on { background: #e6f1fc; color: #005cb9; font-weight: 500; }
+html.ver-ck .side .item.on::before { background: #0875e1; }

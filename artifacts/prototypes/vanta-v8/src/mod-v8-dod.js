@@ -235,9 +235,9 @@
     const bySt = all.filter((r) => qs === "all" || r.s === qs);
     const list = bySt.filter((r) => qc === "all" || r.cat === +qc).sort((a, b) => (qs === "O" ? a.cat - b.cat : 0));
     const pages = Math.max(1, Math.ceil(list.length / PAGE)), p = Math.min(Q[pk] || 0, pages - 1); Q[pk] = p;
-    const shown = list.slice(p * PAGE, p * PAGE + PAGE);
+    const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(list, p * PAGE, p * PAGE + PAGE);
     const nCat = (ct) => bySt.filter((r) => r.cat === ct).length;
-    const pager = `<div class="pager"><span class="num">${list.length ? `${fmt(p * PAGE + 1)}–${fmt(p * PAGE + shown.length)} of ${fmt(list.length)}` : "0 shown"}</span><span class="v8g-pg">${pages > 1 ? `<button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="-1" aria-label="Previous page"${p ? "" : " disabled"}>‹</button><span class="num">Page ${p + 1} of ${pages}</span><button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="1" aria-label="Next page"${p < pages - 1 ? "" : " disabled"}>›</button>` : ""}</span></div>`;
+    const pager = `<div class="pager"><span class="num">${list.length ? `${fmt(p * PAGE + 1)}–${fmt(Math.min(list.length, p * PAGE + PAGE))} of ${fmt(list.length)}` : "0 shown"}</span><span class="v8g-pg">${pages > 1 ? `<button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="-1" aria-label="Previous page"${p ? "" : " disabled"}>‹</button><span class="num">Page ${p + 1} of ${pages}</span><button type="button" class="ib" data-v8g-page="${c.slug}" data-v8g-dir="1" aria-label="Next page"${p < pages - 1 ? "" : " disabled"}>›</button>` : ""}</span></div>`;
     // v2: a list filtered to one status drops the Status column (every row said Open); the status quick views are the
     // one row of chips and CAT is a filter beside the search (v1 stacked a second row of CAT chips).
     const oneSt = qs !== "all";

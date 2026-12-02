@@ -257,7 +257,7 @@
           views: { total: open.length, count: countView,
             presets: [preset("Past due", { state: "late" }), preset("On the POA&M", { state: "poam" }), preset("No owner", { state: "noowner" })].concat(SRCS.slice(1).map(([id, label]) => preset(label, { source: id }))),
             seed: [{ name: "High, past due", state: { state: "late", severity: "high" }, by: ISSM }] } }),
-        K.table({ label: "Findings", cols: poam ? PCOLS : src ? FCOLS : FCOLS_ALL, rows: list.slice(page * PER, page * PER + PER).map((f) => findingRow(f, poam, src)),
+        K.table({ label: "Findings", cols: poam ? PCOLS : src ? FCOLS : FCOLS_ALL, rows: (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(list, page * PER, page * PER + PER).map((f) => findingRow(f, poam, src)),
           empty: base.length ? { title: "No finding matches", line: "Clear the search and the filters, or choose another state." } : { title: wsx() ? "Nothing found here" : "No finding yet", line: "An assessment's result short of satisfied, a scan's result and what the team notices all arrive here.", action: K.btn("Add finding", { sm: true, act: "k3e.f.add" }) },
           foot: pager(list.length, page, "k3e.f.page") })] });
   }
@@ -387,10 +387,10 @@
     const msState = (m) => (msDone(m) ? h.pill("ok", "Reached") : m.planned && iso(m.planned) < TODAY ? h.pill("bad", "Past its date") : m.status === "in_progress" ? h.pill("info", "Under way") : h.pill("none", "Planned"));
     const msTable = p && p.ms.length ? K.table({ label: "Milestones", cols: [{ label: "Milestone" }, { label: "Planned", cls: "nw", peek: true }, { label: "State", cls: "nw", peek: true }, { label: "", cls: "tight" }], rows: p.ms.map((m) => ({ cells: [K.name(m.title), m.planned ? `<span class="num">${esc(mdy(m.planned))}</span>` : NONE, msState(m), msAct(m)] })) }) : "";
     const planSec = p
-      ? K.section({ title: "Plan", count: p.total, actions: K.btn("Add milestone", { sm: true, act: "k3e.f.ms", arg: pf.id, icon: "plus" }), body: [
+      ? K.section({ title: "Plan", id: "finding-plan", count: p.total, actions: K.btn("Add milestone", { sm: true, act: "k3e.f.ms", arg: pf.id, icon: "plus" }), body: [
         K.facts([["Plan", esc(p.title)], p.text ? ["How", esc(p.text)] : null, ["Planned completion", `${p.planned ? `<span class="num${p.late ? " k3e-late" : ""}">${esc(mdy(p.planned))}</span>` : mu("No date")} ${K.actLink("Change planned date", "k3e.f.move", pf.id)}`], hist.length ? ["Moved", `${hist.length === 1 ? "Once" : hist.length + " times"}${mu(" · " + esc(hist[hist.length - 1].reason))}`] : null, ["Resources", `${p.resources ? esc(p.resources) : mu("None recorded")} ${K.actLink(p.resources ? "Edit" : "Add", "k3e.f.res", pf.id)}`], f.via ? ["Belongs to", K.link(clip((src || {}).title || "its operational issue", 60), recGo("k3e-finding", f.via))] : null]),
         msTable || `<div class="k3-none-row"><span>No milestone yet</span>${K.actLink("Add milestone", "k3e.f.ms", pf.id)}</div>`] })
-      : K.section({ title: "Plan", body: `<div class="k3-none-row"><span>No plan yet: with one, the finding is on the POA&amp;M</span>${f.state === "deact" || f.state === "fixed" ? "" : K.actLink("Create plan", "k3e.f.plan", f.id)}</div>` });
+      : K.section({ title: "Plan", id: "finding-plan", body: `<div class="k3-none-row"><span>No plan yet: with one, the finding is on the POA&amp;M</span>${f.state === "deact" || f.state === "fixed" ? "" : K.actLink("Create plan", "k3e.f.plan", f.id)}</div>` });
     const riskSec = K.related({ title: "Risk", count: r ? 1 : 0, add: r ? null : { label: "Create risk", act: "k3e.f.risk", arg: f.id }, more: r ? "" : K.btn("Link a risk", { sm: true, quiet: true, act: "k3e.f.rlink", arg: f.id }), cols: RCOLS, rows: r ? [riskRow(r)] : [], empty: "No risk rests on it yet" });
     const found = f.note || f.text || (f.cve ? `${f.cve.title}. CVSS ${f.cve.cvss || "—"}${f.cve.iava ? " · " + f.cve.iava : ""} · ${f.cve.status}.` : "") || (f.stig ? `${f.stig.stig} on ${f.stig.asset}: the rule is open.` : "");
     const foundSec = found ? K.section({ title: "What was found", body: `${f.text ? `<p class="k3e-p">${esc(f.text)}</p>` : ""}${f.note || !f.text ? `<p class="k3e-p">${esc(f.note || found)}</p>` : ""}` }) : "";
@@ -407,7 +407,7 @@
 
   // The rest of the module (assessments, risks, authorization, folding) registers below; these are filled in there.
   let assessmentById = () => null, respWord = () => "";
-  PA.v3e = { findings, findingById, planOfFinding, riskOfFinding, findingsOf, findingsOn, risksOfCtl, findingsPage, filtered, CHIPF, isOpen, regs, get, set, mapSet, riskList, poamList, hooks: (o) => { if (o.assessmentById) assessmentById = o.assessmentById; if (o.respWord) respWord = o.respWord; },
+  PA.v3e = { findings, findingById, planOfFinding, msOf, riskOfFinding, findingsOf, findingsOn, risksOfCtl, findingsPage, filtered, CHIPF, isOpen, regs, get, set, mapSet, riskList, poamList, hooks: (o) => { if (o.assessmentById) assessmentById = o.assessmentById; if (o.respWord) respWord = o.respWord; },
     u: { nameT, recGo, ctlRoute, ctlRow, compRow, clip, stepBtn, stepLine, sevCell, planCell, md, mdy, iso, days, addDays, plural, mu, NONE, parse, txt, uniq, cur, safe, memo, stat, old, off, people, ownerOpts, sevPill, detPill, SEVW, SEVN, DETW, SHORT, ctlTitle, inBaseline, compName, compLink, compsOfCtl, ctlOpen, findingRow, FCOLS, FCOLS_ALL, RCOLS, ownCell, sevCol, stateWord, sortF, riskRow, riskForm, createRisk, pager, view, setView, matchQ, publicFinding, asmName, whereOf, hasPlan, ownPlan, RESP, LEVELS, SEVOF, nextId, PER, TODAY, ME, LEAD, ASSESSOR, AO, ISSO, ISSM } };
 
   V3.S(/^findings(-(vulns|assets|assessment|deactivated|history))?$/, (orig, route) => findingsPage(/-(vulns|assessment)$/.test(route) ? route : "findings"));
@@ -753,6 +753,8 @@
   const findingsOfRisk = (id) => memo("rf:" + id, () => E.findings().filter((f) => { const r = E.riskOfFinding(f); return r && r.id === id && E.isOpen(f); }));
   const late = (r) => !!r.due && r.due < TODAY && !(r.acc && r.acc.state === "accepted");
   const CHIPR = { open: () => true, noowner: (r) => !r.owner, late, accept: (r) => !!r.acc && r.acc.state === "requested" };
+  // the register as it stands (reassessed, accepted, re-dated) and its overdue rule, for overviews drawn over it
+  Object.assign(PA.v3e || {}, { risksNow: () => risks(), riskLate: late });
   // ATT&CK techniques: v2's Threats page holds them (a closure of its module); the risks that name each are counted here.
   const techs = () => stat("techs", () => [...parse(S["threats"] ? U.old("threats") : "").querySelectorAll('tbody tr[data-panel="v7a-att"]')].map((tr) => { const c = [...tr.children]; return { code: tr.getAttribute("data-id"), name: txt(c[0].querySelector(".v7a-b")) || txt(c[0]).replace(tr.getAttribute("data-id"), ""), matrix: txt(c[1]), tactics: txt(c[2]), counter: txt(c[4]) }; })) || [];
   const techName = (code) => { const t = techs().find((x) => x.code === code); if (t) return t.name; for (const r of risks()) { const y = r.tech.find((x) => x[0] === code); if (y) return y[1]; } return ""; };

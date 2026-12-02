@@ -848,4 +848,6 @@
   nav("after-tests-index", "after-test-page", "after-controls-index", SI2R, ...SI2_ROUTES.map((k) => si2Route(k)), "after-frameworks", "after-frameworks-overlays",
     "after-audits-index", "after-audits-index-completed", "after-audits-index-assessor", "after-audit-record", "after-audit-record-findings");
   MODED.add("after-audit-record"); MODED.add("after-audit-record-findings");
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { checks: CHECKS, ctrl: CTRL, fams: FAMS, requests: REQUESTS });
 })();

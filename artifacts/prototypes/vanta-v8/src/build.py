@@ -11,3 +11,8 @@ html = read("meta.html") + "<style>\n" + css + "\n</style>\n\n" + read("study.ht
 os.makedirs(os.path.join(here, "out"), exist_ok=True)
 open(os.path.join(here, "out", name + ".html"), "w").write(html)
 print("built out/%s.html with %d modules: %s" % (name, len(mods), ", ".join(mods) or "none"))
+# The version bar's framed apps (v1.html and new.html beside prototype.html) are made with the prototype, so v1 and New open
+# from a clean checkout too (ver_frames.py).
+if name == "prototype" and os.path.exists(os.path.join(here, "ver_frames.py")):
+    import runpy
+    runpy.run_path(os.path.join(here, "ver_frames.py"), run_name="__main__")

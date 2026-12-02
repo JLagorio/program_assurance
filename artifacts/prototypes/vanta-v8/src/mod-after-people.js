@@ -807,4 +807,6 @@
   ["after-people-register", "after-person-drawer", "after-access-reviews", "after-access-review", "after-inventory", "after-scope-changes", "after-component-record",
     "after-component-record-tasks", "after-component-record-activity", "after-component-record-comments", "after-role-task-sets", "after-role-task-sets-holders", "after-people-roles"]
     .forEach((r) => { ROUTE_NAV[r] = "before-after"; });
+  // Read-only, for the Board's mockups (mod-zzzz-v9-full.js): the recorded rows above, unchanged.
+  window.PA.bdData = Object.assign(window.PA.bdData || {}, { roles: ROLES, ptasks: TASKS, mc: MC_CHANGED, log: LOG });
 })();
