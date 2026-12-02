@@ -59254,12 +59254,18 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function stage(ch) {
     let L = pending().filter((c) => c.key !== ch.key);
     // mapping then unmapping the same pair (or the reverse) is no change at all
-    if (ch.cancels) { const had = pending().some((c) => c.key === ch.cancels); L = L.filter((c) => c.key !== ch.cancels); if (had) { put("pending", L); bump(); return; } }
-    if (ch.before !== undefined && String(ch.before || "") === String(ch.after || "") && !ch.keepSame) { put("pending", L); bump(); return; }
-    put("pending", L.concat([Object.assign({ id: uid(), at: now() }, ch)]));
+    if (ch.cancels) { const had = pending().some((c) => c.key === ch.cancels); L = L.filter((c) => c.key !== ch.cancels); if (had) { put("pending", prune(L)); bump(); return; } }
+    if (ch.before !== undefined && String(ch.before || "") === String(ch.after || "") && !ch.keepSame) { put("pending", prune(L)); bump(); return; }
+    put("pending", prune(L.concat([Object.assign({ id: uid(), at: now() }, ch)])));
     bump();
   }
-  const unstage = (id) => { put("pending", pending().filter((c) => c.id !== id)); bump(); };
+  const unstage = (id) => { put("pending", prune(pending().filter((c) => c.id !== id))); bump(); };
+  // evidence staged through a requirement stands only while that requirement maps the control
+  function prune(L) {
+    const maps = (code, req) => L.some((c) => isOp(c, "ctl.map") && c.op.code === code && c.op.req === req) ||
+      ((C() ? C().reqsOf(code) : []).some((r) => r.id === req) && !L.some((c) => isOp(c, "ctl.unmap") && c.op.code === code && c.op.req === req));
+    return L.filter((c) => !isOp(c, "ctl.ev") || maps(c.op.code, c.op.req));
+  }
   const stagedOf = (key) => pending().find((c) => c.key === key) || null;
 
   function apply(op) {
@@ -59441,7 +59447,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   }
   function effEv(code) {
     const seen = new Set(), base = [];
-    for (const e of C() ? C().evOf(code) : []) { const k = e.id || e.title; if (seen.has(k)) continue; seen.add(k); base.push({ id: e.id || "", title: e.title, req: e.req, state: e.state }); }
+    for (const e of C() ? C().evOf(code) : []) { const k = e.id || e.title; if (seen.has(k)) continue; seen.add(k); const a = (e.id && art(e.id)) || arts().find((x) => x.title === e.title); base.push({ id: e.id || (a && a.id) || "", title: e.title, req: e.req, state: a && a.state ? a.state : e.state }); }
     const add = pending().filter((c) => isOp(c, "ctl.ev") && c.op.code === code).map((c) => { const a = art(c.op.art) || {}; return { id: c.op.art, title: a.title || c.op.art, req: c.op.req, state: a.state, staged: "add", cid: c.id }; });
     const rm = pending().filter((c) => isOp(c, "ctl.unev") && c.op.code === code);
     return base.map((e) => { const x = rm.find((c) => c.op.art === e.id); return x ? Object.assign({}, e, { staged: "rm", cid: x.id }) : e; }).concat(add.filter((a) => !base.some((b) => b.id === a.id)));
@@ -59685,7 +59691,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       <section class="w4-rs"><div class="w4-rs-h"><h3>Evidence <span class="w4-n sm">${fmt(ev.filter((x) => x.staged !== "rm").length)}</span></h3><button type="button" class="w4-btn sm" data-w4="pick.ev" data-arg="${esc(code)}">+ Link</button></div>
         ${ev.length ? `<ul class="w4-li">${ev.map(evLi).join("")}</ul>` : `<p class="w4-q0">${rq.length ? "No evidence is cited for it." : "Map a requirement first: a requirement cites the evidence."}</p>`}</section>
       <section class="w4-rs"><div class="w4-rs-h"><h3>Implementation</h3>${U.edit ? "" : `<button type="button" class="w4-btn sm" data-w4="impl.edit">Edit</button>`}</div>
-        ${U.edit ? `<textarea class="w4-ta" rows="7" aria-label="Implementation of ${esc(code)}" data-autofocus>${esc(im.v || "")}</textarea><div class="w4-row-r"><button type="button" class="w4-btn sm" data-w4="impl.cancel">Cancel</button><button type="button" class="w4-btn sm ink" data-w4="impl.done" data-arg="${esc(code)}">Stage edit</button></div>`
+        ${U.edit ? `<textarea id="w4impl" data-rec="${esc(code)}" class="w4-ta" rows="7" aria-label="Implementation of ${esc(code)}" data-autofocus>${esc(im.v || "")}</textarea><div class="w4-row-r"><button type="button" class="w4-btn sm" data-w4="impl.cancel">Cancel</button><button type="button" class="w4-btn sm ink" data-w4="impl.done" data-arg="${esc(code)}">Stage edit</button></div>`
         : im.v ? `<p class="w4-prose${im.staged ? " is-staged" : ""}">${esc(im.v)}</p>` : `<button type="button" class="w4-add as-link" data-w4="impl.edit">+ Write how the system meets ${esc(code)}</button>`}</section>
       ${fs.length ? `<section class="w4-rs"><div class="w4-rs-h"><h3>Open findings <span class="w4-n sm">${fmt(fs.length)}</span></h3></div><ul class="w4-li">${fs.map((f) => `<li>${pill(SEV[f.sev] || ST[f.det])}<a class="w4-li-t" href="#${esc(K.recRoute ? K.recRoute("k3e-finding", f.id) || "findings" : "findings")}">${esc(f.title)}</a>${f.late ? `<span class="w4-tag bad">Late</span>` : ""}</li>`).join("")}</ul></section>` : ""}
     </div>`;
@@ -59755,11 +59761,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       const main = document.getElementById("main"); if (!main || !S[r]) return;
       const keep = {}; main.querySelectorAll(".w4-tbox, .w4-evl, .w4-rec, .w4-evd, .w4-dec").forEach((el, i) => { keep[el.className.split(" ")[0] + i] = el.scrollTop; });
       const top = main.scrollTop, fo = document.activeElement, fsel = fo && main.contains(fo) ? focusKey(fo) : null;
-      const drafts = [...main.querySelectorAll("textarea")].map((t) => [focusKey(t), t.value, t === fo ? [t.selectionStart, t.selectionEnd] : null]);
+      const drafts = [...main.querySelectorAll("textarea")].map((t) => [focusKey(t), t.value, t === fo ? [t.selectionStart, t.selectionEnd] : null, t.value !== t.defaultValue]);
       main.innerHTML = S[r]();
       main.scrollTop = top;
       main.querySelectorAll(".w4-tbox, .w4-evl, .w4-rec, .w4-evd, .w4-dec").forEach((el, i) => { const k = el.className.split(" ")[0] + i; if (keep[k] != null) el.scrollTop = keep[k]; });
-      for (const [k, v, sel] of drafts) { const t = k && main.querySelector(k); if (t && t.tagName === "TEXTAREA" && !t.value) { t.value = v; if (sel) { t.focus(); t.setSelectionRange(sel[0], sel[1]); } } }
+      for (const [k, v, sel, dirty] of drafts) { const t = k && main.querySelector(k); if (t && t.tagName === "TEXTAREA" && (!t.value || (dirty && t.value !== v))) { t.value = v; if (sel) { t.focus(); t.setSelectionRange(sel[0], sel[1]); } } }
       if (fsel) { const el = main.querySelector(fsel); if (el && document.activeElement !== el) el.focus({ preventScroll: true }); }
     });
   }
