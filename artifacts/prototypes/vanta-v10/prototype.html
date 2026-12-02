@@ -59310,7 +59310,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       }
       case "ctl.impl": fact("setImpl", op.code, null, { text: op.text }); break;
       case "ev.state": { const s = Object.assign({}, K.get("evd.state") || {}); if (op.state === "pending") delete s[op.id]; else s[op.id] = { state: op.state, at: TODAY, by: ME, note: op.note || "" }; K.set("evd.state", s); break; }
-      case "rsk.owner": V.set("v3.R.own.risk." + op.id, op.name || ""); break;
+      case "rsk.owner": { // a risk made here lives in the chain record, as lane E's own Assign owner writes it
+        const CH = V.chain, L = (CH && (CH.list ? CH.list("risks") : CH.risks ? CH.risks() : [])) || [];
+        if (L.some((x) => x.id === op.id)) V.set("chain.risks", L.map((x) => (x.id === op.id ? Object.assign({}, x, { owner: op.name || "" }) : x)));
+        else V.set("v3.R.own.risk." + op.id, op.name || ""); break;
+      }
       case "req.ev": fact("linkEvidence", op.req, op.art); break;
       case "req.unev": fact("unlinkEvidence", op.req, op.art); break;
       case "fnd.owner": {
@@ -59626,7 +59630,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     if (q.key === "mention") {
       const rec = x.rec, kind = rec.split(":")[0], id = rec.slice(kind.length + 1);
       const to = (x.mentions || []).filter((n) => n !== x.by);
-      return `<li class="w4-qr"><div class="w4-qr-x"><span class="w4-qr-n">${avatar(x.by, "xs")}${x.toMe ? `<b>${esc(x.by)}</b> mentioned you` : `You asked <b>${esc(to.join(", "))}</b>`} on ${esc(x.label || id)}</span><span class="w4-qr-m">${fmtText(x.text)} · ${md(x.at)} ${hm(x.at)}</span></div><div class="w4-qr-a"><button type="button" class="w4-btn sm${x.toMe ? " ink" : ""}" data-w4="${kind === "ctl" ? "open.ctl" : "open.ev"}" data-arg="${esc(id)}" data-tab="act">${x.toMe ? "Reply" : "Open"}</button></div></li>`;
+      return `<li class="w4-qr"><div class="w4-qr-x"><span class="w4-qr-n">${avatar(x.by, "xs")}${x.toMe ? `<b>${esc(x.by)}</b> mentioned you` : `You asked <b>${esc(to.join(", "))}</b>`} on ${esc(x.label || id)}</span><span class="w4-qr-m">${fmtText(x.text)} · ${md(x.at)} ${hm(x.at)}</span></div><div class="w4-qr-a"><button type="button" class="w4-btn sm${x.toMe ? " ink" : ""}" data-w4="${kind === "ctl" ? "open.ctl" : kind === "ev" ? "open.ev" : "g.open"}" data-arg="${kind === "ctl" || kind === "ev" ? esc(id) : `${{ fnd: "findings", rsk: "risks", req: "reqs" }[kind]}|${esc(id)}`}" data-tab="act">${x.toMe ? "Reply" : "Open"}</button></div></li>`;
     }
     return "";
   }
@@ -59881,7 +59885,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const split2 = (a) => { const i = a.indexOf("|"); return [a.slice(0, i), a.slice(i + 1)]; };
   const GACT = {
     "g.chip": (a) => { const [k, v] = split2(a); const U = ug(k); U.chip = v; U.page = 0; redraw(); },
-    "g.open": (a) => { const [k, id] = split2(a); gOpen(k, id); },
+    "g.open": (a, el) => { const [k, id] = split2(a); gOpen(k, id); if (el && el.dataset.tab === "act") { ug(k).tab = "act"; redraw(); } },
     "g.close": (k) => { const U = ug(k), id = U.open; U.open = null; redraw(); setTimeout(() => { const b = document.querySelector(`[data-w4g="${k}"][data-w4row="${CSS.escape(id)}"] .w4-rn`); if (b) b.focus(); }, 30); },
     "g.tab": (a) => { const [k, t] = split2(a); ug(k).tab = t; redraw(); }, "g.step": (a) => { const [k, d] = split2(a); gStep(k, +d); },
     "g.page": (a) => { const [k, d] = split2(a); ug(k).page += +d; redraw(); },

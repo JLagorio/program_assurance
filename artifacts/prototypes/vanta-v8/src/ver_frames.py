@@ -25,5 +25,8 @@ for name, (src, prefix, pre) in SOURCES.items():
     if not html.lstrip().lower().startswith("<!doctype"):
         html = "<!DOCTYPE html>\n" + html
     head, rest = html.split("\n", 1)
-    (OUT / name).write_text(head + "\n" + SHIM % (pre, prefix) + rest, encoding="utf-8")
+    framed = head + "\n" + SHIM % (pre, prefix) + rest
+    (OUT / name).write_text(framed, encoding="utf-8")
+    if (HERE / "out").is_dir():  # beside a local build's prototype.html too, so its version bar finds them
+        (HERE / "out" / name).write_text(framed, encoding="utf-8")
     print(name, len(html))
