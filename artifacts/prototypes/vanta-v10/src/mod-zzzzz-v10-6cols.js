@@ -18,7 +18,7 @@
   const here = () => location.hash.replace(/[?].*$/, "") + "|";
   const sortedHere = () => [...ST].some(([k, s]) => k.startsWith(here()) && s.name);
   let RANGE = null;
-  PA.v10pg = (rows, a, b) => { if (!sortedHere()) return rows.slice(a, b); RANGE = { a, b }; return rows; };
+  PA.v10pg = (rows, a, b) => { if (!sortedHere()) { RANGE = null; return rows.slice(a, b); } RANGE = { a, b, n: rows.length }; return rows; };
   const paged = (t) => { const f = t.closest(".k3-frame, .frame"); return !!(f && f.querySelector(".pager")); };
   const keyOf = (t) => location.hash.replace(/[?].*$/, "") + "|" + (t.getAttribute("aria-label") || [...t.tHead.rows[0].cells].map((c) => c.textContent).join("/"));
   const label = (th) => (th.querySelector(".v10-thl") || th).textContent.trim();
@@ -55,7 +55,8 @@
     const out = []; segs.forEach((g) => { if (g.length === 1 && g[0].classList.contains("k3-grow")) out.push(g[0]); else out.push(...g.sort(cmp)); });
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
     // a sorted paged register shows only its page of the sorted rows (a group heading stays while a row under it shows)
-    const rg = s.col >= 0 && paged(t) ? RANGE : null; let n = 0, head = null, any = false;
+    // (also when this register is not the one sorted: another register on the page asked for the whole set, so the page is cut here)
+    const rg = paged(t) && RANGE && b.rows.length >= RANGE.n && RANGE.n > RANGE.b - RANGE.a ? RANGE : null; let n = 0, head = null, any = false;
     const seal = () => { if (head) head.hidden = !any; };
     out.forEach((r) => { if (r.classList.contains("k3-grow")) { seal(); head = r; any = false; return; } const off = !!rg && (n < rg.a || n >= rg.b); n++; r.hidden = off; if (!off) any = true; });
     seal();
