@@ -57236,7 +57236,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       const r = A.ISS.find((x) => x.title === f.title) || {}, due = f.due || r.due || "", T0 = (E3.u && E3.u.TODAY) || "2026-12-01";
       const left = r.left != null && iso(r.due) === iso(due) ? r.left : due ? Math.round((Date.parse(iso(due)) - Date.parse(T0)) / 864e5) : 0;
       return Object.assign({}, r, { title: f.title, sev: f.sev, due, owner: f.owner || "", late: !!E3.CHIPF.late(f), left, from: r.from || (f.control ? [[f.control]] : []) }); }) : A.ISS;
-    const months = {}; I.forEach((i) => { const m = iso(i.due).slice(0, 7); months[m] = (months[m] || 0) + 1; });
+    const months = {}; I.forEach((i) => { const m = iso(i.due).slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return; months[m] = (months[m] || 0) + 1; }); // an undated issue stays out of the months
     const ms = Object.keys(months).sort().map((m) => [`${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`, months[m], m]);
     // a plan's milestones as the working plan holds them (one reached or added in the app), each keeping its recorded fields
     const live = E3 && E3.msOf && PA.v3 && PA.v3.wsx(), msNow = (p) => (live ? E3.msOf(p).map((m, i) => Object.assign({ seq: i + 1 }, (p.ms || []).find((x) => String(x.seq) === m.key) || {}, { title: m.title, status: m.status })) : p.ms);
