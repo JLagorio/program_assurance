@@ -58103,6 +58103,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   const start = () => {
     // the visit opens where it was left: v2 switches the live app off, every other version keeps V3 on
     if (OFF[ver] && PA.v3.on()) PA.v3.set(false, { redraw: false });
+    else if (!OFF[ver] && !PA.v3.on()) PA.v3.set(true); // V3 saved off from an earlier visit: the version shown is the one named
     draw();
   };
   if (PA.v3.ready) PA.v3.ready(start); else setTimeout(start, 0);
