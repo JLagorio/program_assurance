@@ -59322,7 +59322,12 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
         if (L.some((x) => x.id === op.id)) V.set("chain.risks", L.map((x) => (x.id === op.id ? Object.assign({}, x, { owner: op.name || "" }) : x)));
         else V.set("v3.R.own.risk." + op.id, op.name || ""); break;
       }
-      case "req.ev": fact("linkEvidence", op.req, op.art); break;
+      case "req.ev": { // as ctl.ev: relinking lifts a control's mark that hid this artifact
+        const t = (art(op.art) || {}).title, un = Object.assign({}, K.get("ctl.unev") || {}); let du = false;
+        if (t) for (const code of (reqRec(op.req) || {}).controls || []) if ((un[code] || []).includes(t)) { un[code] = un[code].filter((x) => x !== t); du = true; }
+        if (du) K.set("ctl.unev", un);
+        fact("linkEvidence", op.req, op.art); break;
+      }
       case "req.unev": { // as ctl.unev: the citation, then wherever each control the requirement maps keeps the artifact
         fact("unlinkEvidence", op.req, op.art);
         const t = (art(op.art) || {}).title || op.art, ch = V.chain;
@@ -59983,7 +59988,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     review: () => reviewDlg(), save: () => save(), discard: () => discard(), "dlg.close": () => closeDlg(), unstage: (a) => { unstage(a); if (document.getElementById("w4dlg")) reviewDlg(); },
     history: () => historyDlg(), revert: (id) => { const e = log().find((x) => x.id === id), inv = e && inverse(e); if (!inv) return; closeDlg(true); stage(inv); toast("Revert staged", { label: "Review", fn: reviewDlg }); },
     "w.chip": (k) => { UI.w.chip = k; redraw(); }, "q.more": (k) => { UI.w.more[k] = (UI.w.more[k] || 0) + (UI.w.chip !== "all" ? 25 : 10); redraw(); },
-    "q.open": (k) => { const q = queues().find((x) => x.key === k); if (!q) return; if (q.chip) { UI.c.chip = q.chip; UI.c.page = 0; UI.c.fam = ""; UI.c.q = ""; } if (k === "review") UI.e.chip = "pending"; location.hash = q.open; },
+    "q.open": (k) => { const q = queues().find((x) => x.key === k); if (!q) return; if (q.chip) { UI.c.chip = q.chip; UI.c.page = 0; UI.c.fam = ""; UI.c.q = ""; } if (k === "review") { UI.e.chip = "pending"; UI.e.q = ""; UI.e.open = null; UI.e.lim = 60; } location.hash = q.open; },
     "open.ctl": (code, el) => { UI.c.open = code; UI.c.tab = el && el.dataset.tab === "act" ? "act" : "work"; UI.c.edit = false; if (cur() !== "controls") { const R = ctlRows(); if (!R.some((r) => r.code === code)) { UI.c.chip = "all"; UI.c.fam = ""; UI.c.q = ""; } const i = ctlRows().findIndex((r) => r.code === code); UI.c.page = Math.max(0, Math.floor(i / PAGE)); location.hash = "controls"; } else redraw(); showRow(`[data-w4row="${CSS.escape(code)}"]`); },
     "open.ev": (id) => { if (!id) return; UI.e.open = id; if (!evRows().some((a) => a.id === id)) UI.e.chip = "all"; if (cur() !== "evidence") location.hash = "evidence"; else redraw(); },
     "c.chip": (k) => { UI.c.chip = k; UI.c.page = 0; redraw(); }, "c.page": (d) => { UI.c.page += +d; redraw(); setTimeout(() => { const t = document.querySelector(".w4-tbox"); if (t) t.scrollTop = 0; }, 0); },
