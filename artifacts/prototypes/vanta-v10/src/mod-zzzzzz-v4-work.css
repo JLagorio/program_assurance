@@ -326,3 +326,15 @@ a.w4-li-t:hover, button.w4-li-t:hover { color: var(--brand-text); text-decoratio
 .w4-meter { padding: 4px; }
 .w4-props .w4-add, .w4-rs-h .w4-btn.sm { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; border-radius: 999px; }
 .w4-props .w4-add { border: 1px dashed currentColor; }
+.w4-t col.c-n2 { width: 104px; }
+.w4-stmt { margin: 0 0 4px; padding: 10px 12px; border-inline-start: 3px solid var(--line); background: #fafbfc; font-size: 13px; line-height: 1.5; color: var(--ink-2, #333); }
+
+/* v4 everywhere: v10's explainer lines, captions and footnotes go */
+html.v4 .note-p, html.v4 .v2g-note, html.v4 .ak-desc, html.v4 .pn-hint, html.v4 .v3p-hint, html.v4 .ba-lede, html.v4 .ba-quiet,
+html.v4 .drk-demo-note, html.v4 .ck2-sub, html.v4 .wr-intro, html.v4 .wr-what, html.v4 .platform-stepnote, html.v4 .sh-v-note, html.v4 .sh-quiet,
+html.v4 .zt-cap, html.v4 .se-hint, html.v4 .se-small, html.v4 .pn-say, html.v4 .k3-muted, html.v4 .ck-muted, html.v4 .v7p-mu, html.v4 .v7o-mu,
+html.v4 .v8b-mu, html.v4 .v8d-mu, html.v4 .a-docs-mu, html.v4 .a-risk-mu, html.v4 .dra-mu, html.v4 .drf-line, html.v4 .v2k-none { display: none !important; }
+.w4-rb > * { min-width: 0; }
+.w4-t col.c-n { width: 96px; }
+.w4-li .w4-pill, .w4-li .w4-tag, .w4-li .w4-lk { flex: none; }
+.w4 section.w4-rs > * { min-width: 0; } .w4 .w4-rec, .w4 .w4-rec > *, .w4-list { min-width: 0; }

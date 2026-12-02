@@ -11909,6 +11909,18 @@ a.w4-li-t:hover, button.w4-li-t:hover { color: var(--brand-text); text-decoratio
 .w4-meter { padding: 4px; }
 .w4-props .w4-add, .w4-rs-h .w4-btn.sm { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; border-radius: 999px; }
 .w4-props .w4-add { border: 1px dashed currentColor; }
+.w4-t col.c-n2 { width: 104px; }
+.w4-stmt { margin: 0 0 4px; padding: 10px 12px; border-inline-start: 3px solid var(--line); background: #fafbfc; font-size: 13px; line-height: 1.5; color: var(--ink-2, #333); }
+
+/* v4 everywhere: v10's explainer lines, captions and footnotes go */
+html.v4 .note-p, html.v4 .v2g-note, html.v4 .ak-desc, html.v4 .pn-hint, html.v4 .v3p-hint, html.v4 .ba-lede, html.v4 .ba-quiet,
+html.v4 .drk-demo-note, html.v4 .ck2-sub, html.v4 .wr-intro, html.v4 .wr-what, html.v4 .platform-stepnote, html.v4 .sh-v-note, html.v4 .sh-quiet,
+html.v4 .zt-cap, html.v4 .se-hint, html.v4 .se-small, html.v4 .pn-say, html.v4 .k3-muted, html.v4 .ck-muted, html.v4 .v7p-mu, html.v4 .v7o-mu,
+html.v4 .v8b-mu, html.v4 .v8d-mu, html.v4 .a-docs-mu, html.v4 .a-risk-mu, html.v4 .dra-mu, html.v4 .drf-line, html.v4 .v2k-none { display: none !important; }
+.w4-rb > * { min-width: 0; }
+.w4-t col.c-n { width: 96px; }
+.w4-li .w4-pill, .w4-li .w4-tag, .w4-li .w4-lk { flex: none; }
+.w4 section.w4-rs > * { min-width: 0; } .w4 .w4-rec, .w4 .w4-rec > *, .w4-list { min-width: 0; }
 
 </style>
 
@@ -59298,6 +59310,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       }
       case "ctl.impl": fact("setImpl", op.code, null, { text: op.text }); break;
       case "ev.state": { const s = Object.assign({}, K.get("evd.state") || {}); if (op.state === "pending") delete s[op.id]; else s[op.id] = { state: op.state, at: TODAY, by: ME, note: op.note || "" }; K.set("evd.state", s); break; }
+      case "rsk.owner": V.set("v3.R.own.risk." + op.id, op.name || ""); break;
+      case "req.ev": fact("linkEvidence", op.req, op.art); break;
+      case "req.unev": fact("unlinkEvidence", op.req, op.art); break;
       case "fnd.owner": {
         const E = PA.v3e, f = E && E.findingById ? E.findingById(op.id) : null; if (!f) break;
         if (f.issueId && !f.chain) V.set("v3.R.own.issue." + f.issueId, op.name || "");
@@ -59310,10 +59325,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   // What undoes a saved change: staged like any other edit, so a reversal is itself reviewed and kept in History.
   function inverse(e) {
     const o = e.op || {};
-    const back = { ctl: { "ctl.map": "ctl.unmap", "ctl.unmap": "ctl.map", "ctl.ev": "ctl.unev", "ctl.unev": "ctl.ev" } }.ctl[o.t];
+    const back = { ctl: { "ctl.map": "ctl.unmap", "ctl.unmap": "ctl.map", "ctl.ev": "ctl.unev", "ctl.unev": "ctl.ev", "req.ev": "req.unev", "req.unev": "req.ev" } }.ctl[o.t];
     if (back) return Object.assign({}, e, { id: uid(), key: e.key + ":undo", before: e.after, after: e.before, op: Object.assign({}, o, { t: back }), revert: true });
     // the reversal's own "was" is the value it reverses, so reverting a reversal writes what its diff shows
-    if (o.t === "ctl.owner" || o.t === "fnd.owner") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { name: o.was || "", was: o.name || "" }), revert: true });
+    if (o.t === "ctl.owner" || o.t === "fnd.owner" || o.t === "rsk.owner") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { name: o.was || "", was: o.name || "" }), revert: true });
     if (o.t === "ctl.impl") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { text: o.was || "", was: o.text || "" }), revert: true });
     if (o.t === "ev.state") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { state: o.was || "pending", note: o.wasNote || "", was: o.state, wasNote: o.note || "" }), revert: true });
     return null;
@@ -59356,7 +59371,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const f = d.querySelector("[data-autofocus]") || d.querySelector(".w4-dlg-f .ink") || d.querySelector("button"); if (f) f.focus();
   }
   function closeDlg(quiet) { const d = document.getElementById("w4dlg"); if (d) d.remove(); if (!quiet && dlgOpener && document.contains(dlgOpener)) dlgOpener.focus(); }
-  const recLink = (c) => (c.rec && c.rec.startsWith("ctl:") ? `<a href="#controls" data-w4="open.ctl" data-arg="${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : c.rec && c.rec.startsWith("ev:") ? `<a href="#evidence" data-w4="open.ev" data-arg="${esc(c.rec.slice(3))}">${esc(c.label)}</a>` : esc(c.label));
+  const recLink = (c) => (c.rec && c.rec.startsWith("ctl:") ? `<a href="#controls" data-w4="open.ctl" data-arg="${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : c.rec && c.rec.startsWith("ev:") ? `<a href="#evidence" data-w4="open.ev" data-arg="${esc(c.rec.slice(3))}">${esc(c.label)}</a>` : c.rec && /^(fnd|rsk|req):/.test(c.rec) ? `<a href="#" data-w4="g.open" data-arg="${{ fnd: "findings", rsk: "risks", req: "reqs" }[c.rec.slice(0, 3)]}|${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : esc(c.label));
   const val = (v) => (v == null || v === "" ? `<span class="w4-none">None</span>` : `<span>${esc(String(v).length > 120 ? String(v).slice(0, 117) + "…" : v)}</span>`);
   // Long text: only the part that changed, with a little of what stands around it
   function diffPair(a, b) {
@@ -59605,7 +59620,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     }
     if (q.key === "own") {
       const o = effFOwner(x), d = x.due ? -daysFrom(x.due) : 0;
-      return `<li class="w4-qr${o.staged ? " is-staged" : ""}"><div class="w4-qr-x"><a class="w4-qr-n" href="#${esc(K.recRoute ? K.recRoute("k3e-finding", x.id) || "findings" : "findings")}">${esc(x.title)}</a><span class="w4-qr-m">${pill(SEV[x.sev])}${x.control ? ` <span>${esc(x.control)}</span> ·` : ""} <span class="w4-late">${d}d late</span></span></div>
+      return `<li class="w4-qr${o.staged ? " is-staged" : ""}"><div class="w4-qr-x"><button type="button" class="w4-qr-n" data-w4="g.open" data-arg="findings|${esc(x.id)}">${esc(x.title)}</button><span class="w4-qr-m">${pill(SEV[x.sev])}${x.control ? ` <span>${esc(x.control)}</span> ·` : ""} <span class="w4-late">${d}d late</span></span></div>
         <div class="w4-qr-a">${o.staged ? `${avatar(o.v, "sm")}<span class="w4-qr-st">${esc(o.v || "No owner")} staged</span><button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(stagedOf(fKey(x.id)).id)}">Undo</button>` : `<button type="button" class="w4-btn sm" data-w4="pick.fowner" data-arg="${esc(x.id)}">Assign</button><button type="button" class="w4-btn sm ink" data-w4="f.mine" data-arg="${esc(x.id)}">Take it</button>`}</div></li>`;
     }
     if (q.key === "mention") {
@@ -59684,7 +59699,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       <p class="w4-code lg">${esc(code)}</p><h2>${esc(r.title)}</h2><div class="w4-rh-f">${pill(ST[r.status])}</div></div>`;
     const tabs = `<div class="w4-tabs" role="tablist"><button type="button" role="tab" aria-selected="${U.tab === "work"}" data-w4="c.tab" data-arg="work">Details</button><button type="button" role="tab" aria-selected="${U.tab === "act"}" data-w4="c.tab" data-arg="act">Activity${nAct ? ` <span class="w4-n sm">${fmt(nAct)}</span>` : ""}</button></div>`;
     if (U.tab === "act") return head + tabs + `<div class="w4-rb">${activity(`ctl:${code}`, code)}</div>`;
-    const reqLi = (x) => `<li class="${x.staged ? "is-" + x.staged : ""}"><span class="w4-code">${esc(x.id)}</span><a href="#${esc(K.recRoute ? K.recRoute("k3d-req", x.id) || "requirement--" + x.id : "requirement--" + x.id)}" class="w4-li-t">${esc(x.title)}</a>${x.staged === "add" ? `<span class="w4-tag ok">Staged</span>` : x.staged === "rm" ? `<span class="w4-tag bad">Unmapping</span>` : ""}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : `<button type="button" class="w4-ix" data-w4="unmap" data-arg="${esc(code)}|${esc(x.id)}" aria-label="Unmap ${esc(x.id)}">✕</button>`}</li>`;
+    const reqLi = (x) => `<li class="${x.staged ? "is-" + x.staged : ""}"><span class="w4-code">${esc(x.id)}</span><button type="button" class="w4-li-t as-link" data-w4="g.open" data-arg="reqs|${esc(x.id)}">${esc(x.title)}</button>${x.staged === "add" ? `<span class="w4-tag ok">Staged</span>` : x.staged === "rm" ? `<span class="w4-tag bad">Unmapping</span>` : ""}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : `<button type="button" class="w4-ix" data-w4="unmap" data-arg="${esc(code)}|${esc(x.id)}" aria-label="Unmap ${esc(x.id)}">✕</button>`}</li>`;
     const evLi = (x) => `<li class="${x.staged ? "is-" + x.staged : ""}">${pill(evState(x.state))}<button type="button" class="w4-li-t as-link" data-w4="open.ev" data-arg="${esc(x.id)}"${x.id ? "" : " disabled"}>${esc(x.title)}</button>${x.staged === "add" ? `<span class="w4-tag ok">Staged</span>` : x.staged === "rm" ? `<span class="w4-tag bad">Unlinking</span>` : ""}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : x.id ? `<button type="button" class="w4-ix" data-w4="unev" data-arg="${esc(code)}|${esc(x.id)}|${esc(x.req)}" aria-label="Unlink ${esc(x.title)}">✕</button>` : ""}</li>`;
     const body = `<div class="w4-rb">
       <dl class="w4-props">
@@ -59698,7 +59713,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       <section class="w4-rs"><div class="w4-rs-h"><h3>Implementation</h3>${U.edit ? "" : `<button type="button" class="w4-btn sm" data-w4="impl.edit">Edit</button>`}</div>
         ${U.edit ? `<textarea id="w4impl" data-rec="${esc(code)}" class="w4-ta" rows="7" aria-label="Implementation of ${esc(code)}" data-autofocus>${esc(im.v || "")}</textarea><div class="w4-row-r"><button type="button" class="w4-btn sm" data-w4="impl.cancel">Cancel</button><button type="button" class="w4-btn sm ink" data-w4="impl.done" data-arg="${esc(code)}">Stage edit</button></div>`
         : im.v ? `<p class="w4-prose${im.staged ? " is-staged" : ""}">${esc(im.v)}</p>` : `<button type="button" class="w4-add as-link" data-w4="impl.edit">+ Add</button>`}</section>
-      ${fs.length ? `<section class="w4-rs"><div class="w4-rs-h"><h3>Open findings <span class="w4-n sm">${fmt(fs.length)}</span></h3></div><ul class="w4-li">${fs.map((f) => `<li>${pill(SEV[f.sev] || ST[f.det])}<a class="w4-li-t" href="#${esc(K.recRoute ? K.recRoute("k3e-finding", f.id) || "findings" : "findings")}">${esc(f.title)}</a>${f.late ? `<span class="w4-tag bad">Late</span>` : ""}</li>`).join("")}</ul></section>` : ""}
+      ${fs.length ? `<section class="w4-rs"><div class="w4-rs-h"><h3>Open findings <span class="w4-n sm">${fmt(fs.length)}</span></h3></div><ul class="w4-li">${fs.map((f) => `<li>${pill(SEV[f.sev] || ST[f.det])}<button type="button" class="w4-li-t as-link" data-w4="g.open" data-arg="findings|${esc(f.id)}">${esc(f.title)}</button>${f.late ? `<span class="w4-tag bad">Late</span>` : ""}</li>`).join("")}</ul></section>` : ""}
     </div>`;
     return head + tabs + body;
   }
@@ -59742,9 +59757,148 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return mid + right;
   }
 
+  // ═══════════════════════ Registers: findings, risks, requirements (one shape) ═══════════════════════
+  const RG = {}, UG = {};
+  const ug = (k) => (UG[k] = UG[k] || { chip: "all", q: "", open: null, tab: "work", sel: new Set(), page: 0 });
+  function gRows(k) { const c = RG[k], U = ug(k), s = U.q.trim().toLowerCase(), ch = c.chips.find((x) => x[0] === U.chip) || c.chips[0]; return c.rows().filter((r) => ch[2](r) && (!s || c.text(r).toLowerCase().includes(s))); }
+  function gPage(k) {
+    const c = RG[k], U = ug(k), all = c.rows(), R = gRows(k), n = R.length, pages = Math.max(1, Math.ceil(n / PAGE));
+    U.page = Math.min(U.page, pages - 1);
+    const slice = R.slice(U.page * PAGE, U.page * PAGE + PAGE), sel = [...U.sel].filter((id) => all.some((r) => c.id(r) === id));
+    const wide = !U.open, cols = c.cols.filter((x) => wide || !x.wide), allOn = slice.length && slice.every((r) => U.sel.has(c.id(r)));
+    const row = (r) => { const id = c.id(r), edited = pending().some((x) => x.rec === `${c.rec}:${id}`);
+      return `<tr class="${U.open === id ? "on" : ""}" data-w4g="${esc(k)}" data-w4row="${esc(id)}" tabindex="-1">${c.owner ? `<td class="w4-cb"><input type="checkbox" aria-label="Select" data-w4="g.sel" data-arg="${esc(k)}|${esc(id)}"${U.sel.has(id) ? " checked" : ""}></td>` : ""}
+        <td class="w4-nm"><button type="button" class="w4-rn" data-w4="g.open" data-arg="${esc(k)}|${esc(id)}">${c.name(r)}</button>${edited ? `<span class="w4-dot" title="Unsaved"></span>` : ""}</td>${cols.map((x) => `<td class="${x.cls || ""}">${x.cell(r)}</td>`).join("")}</tr>`; };
+    const chipN = (ch) => all.filter(ch[2]).length;
+    return `<div class="main w4-main"><div class="w4 w4-split${U.open ? " has-rec" : ""}" data-w4page="${esc(k)}">
+      <div class="w4-list">
+        <header class="w4-ph"><div><h1>${esc(c.title)} <span class="w4-n">${fmt(all.length)}</span></h1></div><span class="w4-sp"></span>${c.create ? c.create() : ""}<button type="button" class="w4-btn" data-w4="history">History</button></header>
+        <div class="w4-chips" role="group" aria-label="Filter">${c.chips.map((ch) => `<button type="button" class="w4-chip${U.chip === ch[0] ? " on" : ""}" aria-pressed="${U.chip === ch[0]}" data-w4="g.chip" data-arg="${esc(k)}|${esc(ch[0])}">${ch[3] ? `<i class="w4-sw t-${ch[3]}" aria-hidden="true"></i>` : ""}${esc(ch[1])} <span>${fmt(chipN(ch))}</span></button>`).join("")}</div>
+        <div class="w4-tb">${sel.length ? `<div class="w4-bulk" role="toolbar" aria-label="${fmt(sel.length)} selected"><b>${fmt(sel.length)} selected</b><button type="button" class="w4-btn sm" data-w4="g.bulkowner" data-arg="${esc(k)}">Owner</button><span class="w4-sp"></span><button type="button" class="w4-lk" data-w4="g.selclear" data-arg="${esc(k)}">Clear</button></div>`
+          : `<input type="search" class="w4-q-in" placeholder="Search" aria-label="Search ${esc(c.title)}" value="${esc(U.q)}" data-w4in="g.q:${esc(k)}">`}</div>
+        <div class="w4-tbox"><table class="w4-t"><colgroup>${c.owner ? `<col class="c-cb">` : ""}<col>${cols.map((x) => `<col class="${x.col || ""}">`).join("")}</colgroup><thead><tr>${c.owner ? `<th class="w4-cb"><input type="checkbox" aria-label="Select this page" data-w4="g.selpage" data-arg="${esc(k)}"${allOn ? " checked" : ""}></th>` : ""}<th>${esc(c.noun)}</th>${cols.map((x) => `<th class="${x.cls || ""}">${esc(x.h)}</th>`).join("")}</tr></thead>
+          <tbody>${slice.length ? slice.map(row).join("") : `<tr><td colspan="${cols.length + 2}"><div class="w4-empty"><b>No matches</b><button type="button" class="w4-lk" data-w4="g.clear" data-arg="${esc(k)}">Clear</button></div></td></tr>`}</tbody></table></div>
+        ${n > PAGE ? `<div class="w4-pager"><span class="w4-mu">${fmt(U.page * PAGE + 1)}–${fmt(Math.min(n, U.page * PAGE + PAGE))} of ${fmt(n)}</span><span class="w4-sp"></span><button type="button" class="w4-btn sm" data-w4="g.page" data-arg="${esc(k)}|-1"${U.page ? "" : " disabled"}>Previous</button><button type="button" class="w4-btn sm" data-w4="g.page" data-arg="${esc(k)}|1"${U.page < pages - 1 ? "" : " disabled"}>Next</button></div>` : ""}
+      </div>
+      ${U.open ? `<aside class="w4-rec" aria-label="Record">${gRec(k, U.open)}</aside>` : ""}
+    </div></div>`;
+  }
+  function gRec(k, id) {
+    const c = RG[k], U = ug(k), r = c.rows().find((x) => c.id(x) === id); if (!r) return `<div class="w4-empty"><b>Not found</b></div>`;
+    const R = gRows(k), i = R.findIndex((x) => c.id(x) === id), key = `${c.rec}:${id}`, label = c.label(r);
+    const nAct = (cmts()[key] || []).length + log().filter((e) => e.rec === key).length;
+    const head = `<div class="w4-rh"><div class="w4-rh-n"><button type="button" class="w4-ib" data-w4="g.step" data-arg="${esc(k)}|-1" aria-label="Previous"${i > 0 ? "" : " disabled"}>↑</button><button type="button" class="w4-ib" data-w4="g.step" data-arg="${esc(k)}|1" aria-label="Next"${i >= 0 && i < R.length - 1 ? "" : " disabled"}>↓</button><span class="w4-mu">${i >= 0 ? `${fmt(i + 1)} of ${fmt(R.length)}` : ""}</span><span class="w4-sp"></span><button type="button" class="w4-ib" data-w4="g.close" data-arg="${esc(k)}" aria-label="Close">✕</button></div>
+      ${c.code ? `<p class="w4-code lg">${esc(c.code(r))}</p>` : ""}<h2>${esc(c.heading(r))}</h2><div class="w4-rh-f">${c.pills(r)}</div></div>`;
+    const tabs = `<div class="w4-tabs" role="tablist"><button type="button" role="tab" aria-selected="${U.tab === "work"}" data-w4="g.tab" data-arg="${esc(k)}|work">Details</button><button type="button" role="tab" aria-selected="${U.tab === "act"}" data-w4="g.tab" data-arg="${esc(k)}|act">Activity${nAct ? ` <span class="w4-n sm">${fmt(nAct)}</span>` : ""}</button></div>`;
+    return head + tabs + `<div class="w4-rb">${U.tab === "act" ? activity(key, label) : c.body(r)}</div>`;
+  }
+  const props = (L) => `<dl class="w4-props">${L.filter(Boolean).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${d}</dd>`).join("")}</dl>`;
+  const ownerCell = (act, id, o) => `<button type="button" class="w4-cell${o.staged ? " is-staged" : ""}" data-w4="${act}" data-arg="${esc(id)}" aria-label="Owner: ${esc(o.v || "none")}">${o.v ? `${avatar(o.v, "xs")}${esc(o.v)}` : `<span class="w4-add w4-hov" aria-hidden="true">+</span>`}</button>`;
+  const dueCell = (d, late) => (d ? `<span class="${late ? "w4-late" : ""}">${md(d)}</span>` : "");
+  const chipsOf = (L, act) => L.map((x) => `<button type="button" class="w4-tagbtn" data-w4="${act}" data-arg="${esc(x)}">${esc(x)}</button>`).join("");
+  const sec = (title, n, add, inner) => `<section class="w4-rs"><div class="w4-rs-h"><h3>${esc(title)}${n != null ? ` <span class="w4-n sm">${fmt(n)}</span>` : ""}</h3>${add || ""}</div>${inner || ""}</section>`;
+
+  // ——— Findings ———
+  const KIND = { issue: "Issue", af: "Assessment", stig: "STIG", vuln: "Vulnerability" };
+  const fOpen = () => findings().filter((f) => (PA.v3e.isOpen ? PA.v3e.isOpen(f) : f.state === "open"));
+  const fLate = (f) => f.late || (f.due && f.due < TODAY);
+  const fSev = (f) => SEV[f.sev] || ST[f.det] || null;
+  RG.findings = { title: "Findings", noun: "Finding", rec: "fnd", owner: true, rows: fOpen, id: (f) => f.id, text: (f) => `${f.title} ${f.control || ""} ${f.req || ""} ${effFOwner(f).v}`,
+    label: (f) => (f.title.length > 60 ? f.title.slice(0, 57) + "…" : f.title), heading: (f) => f.title,
+    name: (f) => `<span class="w4-rt">${esc(f.title)}</span>`,
+    chips: [["all", "All", () => true], ["issue", "Issues", (f) => f.kind === "issue"], ["af", "Assessment", (f) => f.kind === "af"], ["stig", "STIG", (f) => f.kind === "stig"], ["vuln", "Vulnerabilities", (f) => f.kind === "vuln"], ["late", "Late", fLate, "bad"], ["noowner", "No owner", (f) => !effFOwner(f).v]],
+    cols: [{ h: "Severity", col: "c-st", cell: (f) => pill(fSev(f)) }, { h: "Control", col: "c-n2", wide: true, cell: (f) => (f.control ? `<button type="button" class="w4-tagbtn" data-w4="open.ctl" data-arg="${esc(f.control)}">${esc(f.control)}</button>` : "") },
+      { h: "Owner", col: "c-ow", cell: (f) => ownerCell("pick.fowner", f.id, effFOwner(f)) }, { h: "Due", col: "c-n2", wide: true, cell: (f) => dueCell(f.due, fLate(f)) }],
+    pills: (f) => `${pill(fSev(f))}<span class="w4-tag">${esc(KIND[f.kind] || f.kind)}</span>${fLate(f) ? `<span class="w4-tag bad">Late</span>` : ""}`,
+    body: (f) => props([["Owner", ownerCell("pick.fowner", f.id, effFOwner(f))], ["Due", dueCell(f.due, fLate(f)) || ""], ["Opened", md(f.opened)],
+        f.control && ["Control", chipsOf([f.control], "open.ctl")], f.req && ["Requirement", `<button type="button" class="w4-tagbtn" data-w4="g.open" data-arg="reqs|${esc(f.req)}">${esc(f.req)}</button>`],
+        (f.components || []).length && ["Components", `<span class="w4-mu">${esc(f.components.join(", "))}</span>`]]),
+    bulk: (ids, name) => { for (const id of ids) { const f = findings().find((x) => x.id === id); if (f) stageFOwner(f, name); } } };
+
+  // ——— Risks ———
+  const LV = { low: "Low", moderate: "Mod", high: "High", "very high": "V. high", "very low": "V. low" };
+  const RESPW = { mitigate: "Mitigate", accept: "Accept", avoid: "Avoid", transfer: "Transfer", share: "Share" };
+  const risks = () => (PA.v3e && PA.v3e.risksNow ? PA.v3e.risksNow() : []);
+  const rKey = (id) => `rsk:${id}:owner`;
+  function effROwner(r) { const s = stagedOf(rKey(r.id)); return s ? { v: s.op.name, staged: true } : { v: r.owner || "", staged: false }; }
+  function stageROwner(r, name) { stage({ key: rKey(r.id), rec: `rsk:${r.id}`, label: r.title.length > 60 ? r.title.slice(0, 57) + "…" : r.title, field: "Owner", before: r.owner || "", after: name || "", op: { t: "rsk.owner", id: r.id, name, was: r.owner || "" } }); }
+  const rLate = (r) => !!r.due && r.due < TODAY && !(r.acc && r.acc.state === "accepted");
+  RG.risks = { title: "Risks", noun: "Risk", rec: "rsk", owner: true, rows: risks, id: (r) => r.id, text: (r) => `${r.title} ${effROwner(r).v} ${(r.tech || []).map((t) => t.join(" ")).join(" ")}`,
+    label: (r) => (r.title.length > 60 ? r.title.slice(0, 57) + "…" : r.title), heading: (r) => r.title, name: (r) => `<span class="w4-rt">${esc(r.title)}</span>`,
+    chips: [["all", "All", () => true], ["critical", "Critical", (r) => r.sev === "critical", "bad"], ["high", "High", (r) => r.sev === "high", "bad"], ["late", "Late", rLate, "warn"], ["noowner", "No owner", (r) => !effROwner(r).v]],
+    cols: [{ h: "Severity", col: "c-st", cell: (r) => pill(SEV[r.sev]) }, { h: "L × I", col: "c-n2", wide: true, cell: (r) => `<span class="w4-mu">${esc(LV[r.lik] || r.lik || "")} × ${esc(LV[r.imp] || r.imp || "")}</span>` },
+      { h: "Owner", col: "c-ow", cell: (r) => ownerCell("pick.rowner", r.id, effROwner(r)) }, { h: "Due", col: "c-n2", wide: true, cell: (r) => dueCell(r.due, rLate(r)) }],
+    pills: (r) => `${pill(SEV[r.sev])}${r.resp ? `<span class="w4-tag">${esc(RESPW[r.resp] || r.resp)}</span>` : ""}${rLate(r) ? `<span class="w4-tag bad">Late</span>` : ""}`,
+    body: (r) => props([["Owner", ownerCell("pick.rowner", r.id, effROwner(r))], ["Due", dueCell(r.due, rLate(r))], ["Likelihood", esc(LV[r.lik] || r.lik || "")], ["Impact", esc(LV[r.imp] || r.imp || "")]])
+      + (r.threat ? sec("Threat", null, "", `<p class="w4-prose">${esc(r.threat)}</p>`) : "")
+      + ((r.tech || []).length ? sec("ATT&CK", r.tech.length, "", `<ul class="w4-li">${r.tech.map((t) => `<li><span class="w4-code">${esc(t[0])}</span><span class="w4-li-t">${esc(t[1])}</span></li>`).join("")}</ul>`) : ""),
+    bulk: (ids, name) => { for (const id of ids) { const r = risks().find((x) => x.id === id); if (r) stageROwner(r, name); } } };
+
+  // ——— Requirements ———
+  const RQS = { Supported: "ok", "No evidence": "warn", "No control mapped": "bad", "Mapping to review": "info", "Evidence to revise": "warn" };
+  const reqs = () => reqIds().map(reqRec).filter(Boolean);
+  function effRCtl(id) {
+    const base = ((reqRec(id) || {}).controls || []).map((c) => ({ code: c }));
+    const rm = new Set(pending().filter((c) => isOp(c, "ctl.unmap") && c.op.req === id).map((c) => c.op.code));
+    const add = pending().filter((c) => isOp(c, "ctl.map") && c.op.req === id && !base.some((b) => b.code === c.op.code)).map((c) => ({ code: c.op.code, staged: "add", cid: c.id }));
+    return base.map((b) => (rm.has(b.code) ? Object.assign({}, b, { staged: "rm", cid: pending().find((c) => isOp(c, "ctl.unmap") && c.op.req === id && c.op.code === b.code).id }) : b)).concat(add);
+  }
+  function effREv(id) {
+    const base = arts().filter((a) => (a.requirements || []).includes(id)).map((a) => ({ id: a.id, title: a.title, state: a.state }));
+    const rm = pending().filter((c) => (isOp(c, "req.unev") || isOp(c, "ctl.unev")) && c.op.req === id);
+    const add = pending().filter((c) => (isOp(c, "req.ev") || isOp(c, "ctl.ev")) && c.op.req === id && !base.some((b) => b.id === c.op.art)).map((c) => { const a = art(c.op.art) || {}; return { id: c.op.art, title: a.title || c.op.art, state: a.state, staged: "add", cid: c.id }; });
+    return base.map((b) => { const x = rm.find((c) => c.op.art === b.id); return x ? Object.assign({}, b, { staged: "rm", cid: x.id }) : b; }).concat(add);
+  }
+  function stageReqEv(req, id) {
+    const rm = pending().find((c) => isOp(c, "req.unev") && c.op.req === req && c.op.art === id); if (rm) { unstage(rm.id); return; }
+    const a = art(id) || {}; stage({ key: `req:${req}:ev:${id}`, rec: `req:${req}`, label: req, field: "Evidence linked", before: "", after: a.title || id, op: { t: "req.ev", req, art: id } });
+  }
+  function stageReqUnev(req, id) {
+    const add = pending().find((c) => (isOp(c, "req.ev") || isOp(c, "ctl.ev")) && c.op.req === req && c.op.art === id); if (add) { unstage(add.id); return; }
+    const a = art(id) || {}; stage({ key: `req:${req}:unev:${id}`, rec: `req:${req}`, label: req, field: "Evidence unlinked", before: a.title || id, after: "", op: { t: "req.unev", req, art: id } });
+  }
+  const ctlItems = (req) => { const have = new Set(effRCtl(req).filter((x) => x.staged !== "rm").map((x) => x.code)); return rowsAll().map((r) => ({ id: r.code, label: `${r.code} ${r.title}`, sub: "", meta: (ST[r.status] || [""])[0], held: have.has(r.code) ? "Mapped" : "" })); };
+  const artItemsReq = (req) => { const have = new Set(effREv(req).filter((x) => x.staged !== "rm").map((x) => x.id)), W = { accepted: 0, pending: 1, revise: 2 }; return arts().map((a) => ({ id: a.id, label: a.title, sub: `${a.kind} · ${md(a.collected)}`, meta: evState(a.state)[0], st: a.state, held: have.has(a.id) ? "Linked" : "" })).sort((a, b) => (W[a.st] ?? 3) - (W[b.st] ?? 3)); };
+  RG.reqs = { title: "Requirements", noun: "Requirement", rec: "req", owner: false, rows: reqs, id: (r) => r.id, text: (r) => `${r.id} ${r.title} ${(r.controls || []).join(" ")}`,
+    label: (r) => r.id, code: (r) => r.id, heading: (r) => r.title, name: (r) => `<span class="w4-code">${esc(r.id)}</span><span class="w4-rt">${esc(r.title)}</span>`,
+    chips: [["all", "All", () => true]].concat(Object.keys(RQS).map((s) => [s, s, (r) => r.state === s, RQS[s]])),
+    cols: [{ h: "Status", col: "c-st", cell: (r) => pill([r.state, RQS[r.state] || "none"]) },
+      { h: "Controls", col: "c-n", cls: "num", cell: (r) => { const n = effRCtl(r.id).filter((x) => x.staged !== "rm").length; return `<button type="button" class="w4-cell n" data-w4="pick.rctl" data-arg="${esc(r.id)}" aria-label="${fmt(n)} controls">${n || `<span class="w4-add w4-hov" aria-hidden="true">+</span>`}</button>`; } },
+      { h: "Evidence", col: "c-n", cls: "num", wide: true, cell: (r) => { const n = effREv(r.id).filter((x) => x.staged !== "rm").length; return `<button type="button" class="w4-cell n" data-w4="pick.rev" data-arg="${esc(r.id)}" aria-label="${fmt(n)} evidence">${n || `<span class="w4-add w4-hov" aria-hidden="true">+</span>`}</button>`; } }],
+    pills: (r) => `${pill([r.state, RQS[r.state] || "none"])}${r.type ? `<span class="w4-tag">${esc(r.type)}</span>` : ""}`,
+    body: (r) => {
+      const cs = effRCtl(r.id), ev = effREv(r.id), tag = (x, rm) => (x.staged === "add" ? `<span class="w4-tag ok">Staged</span>` : x.staged === "rm" ? `<span class="w4-tag bad">${rm}</span>` : "");
+      return (r.statement ? `<blockquote class="w4-stmt">${esc(r.statement)}</blockquote>` : "")
+        + sec("Controls", cs.filter((x) => x.staged !== "rm").length, `<button type="button" class="w4-btn sm" data-w4="pick.rctl" data-arg="${esc(r.id)}" aria-label="Map control">+</button>`,
+          cs.length ? `<ul class="w4-li">${cs.map((x) => { const row = rowOf(x.code); return `<li class="${x.staged ? "is-" + x.staged : ""}">${row ? pill(ST[row.status]) : ""}<button type="button" class="w4-li-t as-link" data-w4="open.ctl" data-arg="${esc(x.code)}"><span class="w4-code">${esc(x.code)}</span> ${esc(row ? row.title : "")}</button>${tag(x, "Unmapping")}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : `<button type="button" class="w4-ix" data-w4="unmap" data-arg="${esc(x.code)}|${esc(r.id)}" aria-label="Unmap ${esc(x.code)}">✕</button>`}</li>`; }).join("")}</ul>` : "")
+        + sec("Evidence", ev.filter((x) => x.staged !== "rm").length, `<button type="button" class="w4-btn sm" data-w4="pick.rev" data-arg="${esc(r.id)}" aria-label="Link evidence">+</button>`,
+          ev.length ? `<ul class="w4-li">${ev.map((x) => `<li class="${x.staged ? "is-" + x.staged : ""}">${pill(evState(x.state))}<button type="button" class="w4-li-t as-link" data-w4="open.ev" data-arg="${esc(x.id)}">${esc(x.title)}</button>${tag(x, "Unlinking")}${x.staged ? `<button type="button" class="w4-lk" data-w4="unstage" data-arg="${esc(x.cid)}">Undo</button>` : `<button type="button" class="w4-ix" data-w4="r.unev" data-arg="${esc(r.id)}|${esc(x.id)}" aria-label="Unlink">✕</button>`}</li>`).join("")}</ul>` : "")
+        + ((r.components || []).length ? sec("Allocated to", r.components.length, "", `<p class="w4-mu">${esc(r.components.join(", "))}</p>`) : "");
+    } };
+  const gStep = (k, d) => { const c = RG[k], U = ug(k), R = gRows(k), i = R.findIndex((x) => c.id(x) === U.open), j = Math.max(0, Math.min(R.length - 1, i < 0 ? 0 : i + d)); if (!R[j]) return; U.open = c.id(R[j]); U.page = Math.floor(j / PAGE); redraw(); showRow(`[data-w4g="${k}"][data-w4row="${CSS.escape(U.open)}"]`); };
+  const ROUTE = { findings: "findings", risks: "risks", reqs: "requirements" };
+  function gOpen(k, id) { const c = RG[k], U = ug(k); U.open = id; U.tab = "work"; if (!gRows(k).some((x) => c.id(x) === id)) { U.chip = "all"; U.q = ""; } const i = gRows(k).findIndex((x) => c.id(x) === id); if (i >= 0) U.page = Math.floor(i / PAGE); if (cur() !== ROUTE[k]) location.hash = ROUTE[k]; else redraw(); showRow(`[data-w4g="${k}"][data-w4row="${CSS.escape(id)}"]`); }
+  const split2 = (a) => { const i = a.indexOf("|"); return [a.slice(0, i), a.slice(i + 1)]; };
+  const GACT = {
+    "g.chip": (a) => { const [k, v] = split2(a); const U = ug(k); U.chip = v; U.page = 0; redraw(); },
+    "g.open": (a) => { const [k, id] = split2(a); gOpen(k, id); },
+    "g.close": (k) => { const U = ug(k), id = U.open; U.open = null; redraw(); setTimeout(() => { const b = document.querySelector(`[data-w4g="${k}"][data-w4row="${CSS.escape(id)}"] .w4-rn`); if (b) b.focus(); }, 30); },
+    "g.tab": (a) => { const [k, t] = split2(a); ug(k).tab = t; redraw(); }, "g.step": (a) => { const [k, d] = split2(a); gStep(k, +d); },
+    "g.page": (a) => { const [k, d] = split2(a); ug(k).page += +d; redraw(); },
+    "g.clear": (k) => { const U = ug(k); U.chip = "all"; U.q = ""; U.page = 0; redraw(); },
+    "g.sel": (a, el) => { const [k, id] = split2(a); el.checked ? ug(k).sel.add(id) : ug(k).sel.delete(id); redraw(); },
+    "g.selpage": (k, el) => { const U = ug(k), c = RG[k]; gRows(k).slice(U.page * PAGE, U.page * PAGE + PAGE).forEach((r) => (el.checked ? U.sel.add(c.id(r)) : U.sel.delete(c.id(r)))); redraw(); },
+    "g.selclear": (k) => { ug(k).sel.clear(); redraw(); },
+    "g.bulkowner": (k, el) => picker(el, { title: "Owner", search: "Search", items: peopleItems(null, true), onPick: (x) => { RG[k].bulk([...ug(k).sel], x.id); toast(`${plural(ug(k).sel.size, "owner")} set`); } }),
+    "pick.rowner": (id, el) => { const r = risks().find((x) => x.id === id); if (r) picker(el, { title: "Owner", search: "Search", items: peopleItems(effROwner(r).v), onPick: (x) => stageROwner(r, x.id) }); },
+    "pick.rctl": (id, el) => picker(el, { title: "Map control", search: "Search", items: ctlItems(id), onPick: (x) => stageMap(x.id, id) }),
+    "pick.rev": (id, el) => picker(el, { title: "Link evidence", search: "Search", items: artItemsReq(id), onPick: (x) => stageReqEv(id, x.id) }),
+    "r.unev": (a) => { const [req, id] = split2(a); stageReqUnev(req, id); },
+  };
+
   // ═══════════════════════ Drawing ═══════════════════════
   const ORIG = {};
-  const pages = { "my-work": workPage, controls: ctlPage, evidence: evPage };
+  const pages = { "my-work": workPage, controls: ctlPage, evidence: evPage, findings: () => gPage("findings"), risks: () => gPage("risks"), requirements: () => gPage("reqs") };
   function install() {
     for (const [route, fn] of Object.entries(pages)) {
       const old = S[route]; ORIG[route] = old;
@@ -59819,6 +59973,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     "ev.accept": (id) => stageReview(id, "accepted", ""), "ev.revise": (id) => { UI.e.open = id; UI.e.chip = "pending"; location.hash = "evidence"; setTimeout(() => { const t = document.getElementById("w4note"); if (t) t.focus(); }, 60); },
     post: (a, el) => { const c = el.closest(".w4-cmp"), t = c && c.querySelector(".w4-cmp-t"); if (t && t.value.trim()) { const v = t.value; t.value = ""; postComment(c.dataset.rec, c.dataset.label, v); } },
   };
+  Object.assign(ACT, GACT);
   function decide(id, state) {
     const t = document.getElementById("w4note"), note = t ? t.value.trim() : "";
     if (state === "revise" && !note) { if (t) { t.focus(); t.classList.add("is-bad"); t.setAttribute("aria-invalid", "true"); t.placeholder = "Say what to fix before sending it back"; } toast("Note required"); return; }
@@ -59847,6 +60002,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const k = e.target && e.target.dataset ? e.target.dataset.w4in : null; if (!k) return;
     const v = e.target.value;
     if (k === "c.fam") { UI.c.fam = v; UI.c.page = 0; redraw(); return; }
+    if (k.startsWith("g.q:")) { clearTimeout(typing); typing = setTimeout(() => { const U = ug(k.slice(4)); U.q = v; U.page = 0; redraw(); }, 160); return; }
     clearTimeout(typing); typing = setTimeout(() => { if (k === "c.q") { UI.c.q = v; UI.c.page = 0; } if (k === "e.q") { UI.e.q = v; UI.e.open = null; } redraw(); }, 160);
   });
   document.addEventListener("keydown", (e) => {
@@ -59867,6 +60023,12 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       if (k === "x") { const row = tg.closest && tg.closest("[data-w4row]"), code = row ? row.dataset.w4row : UI.c.open; if (!code) return; e.preventDefault(); UI.c.sel.has(code) ? UI.c.sel.delete(code) : UI.c.sel.add(code); redraw(); return; }
       if (k === "escape" && UI.c.open) { e.preventDefault(); ACT["c.close"](); return; }
     }
+    const gk = { findings: "findings", risks: "risks", requirements: "reqs" }[r];
+    if (gk && wsx()) {
+      const k = e.key.toLowerCase(), U = ug(gk);
+      if ((k === "j" || k === "arrowdown" || k === "k" || k === "arrowup") && U.open) { e.preventDefault(); gStep(gk, k === "j" || k === "arrowdown" ? 1 : -1); return; }
+      if (k === "escape" && U.open) { e.preventDefault(); GACT["g.close"](gk); return; }
+    }
     if (r === "evidence" && wsx() && UI.e.open) {
       const k = e.key.toLowerCase();
       if (k === "j" || k === "arrowdown") { e.preventDefault(); stepEv(1); }
@@ -59877,7 +60039,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   });
   window.addEventListener("hashchange", () => { closePicker(); closeAt(); setTimeout(bar, 0); });
   if (V.on) V.on(() => setTimeout(bar, 0)); // a program switched keeps the bar's Save honest
-  V.on((path) => { if (path === "*") { UI.c.sel.clear(); setTimeout(bar, 0); } });
+  V.on((path) => { if (path === "*") { UI.c.sel.clear(); Object.values(UG).forEach((u) => u.sel.clear()); setTimeout(bar, 0); } });
 
   if (V3.ready) V3.ready(install); else setTimeout(install, 0);
   PA.v4 = { pending, log, comments: cmts, save, discard, stage, redraw };
