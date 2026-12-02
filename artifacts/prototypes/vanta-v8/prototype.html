@@ -57974,17 +57974,19 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 //   Canvas Kit  this app (V3) in Canvas Kit's look: its tokens, Roboto, pill buttons and blueberry tabs (html.ver-ck in the CSS),
 //         so every page, click and edit is live
 //   New   the v10 copy built to Joe's Board picks (new.html, artifacts/prototypes/vanta-v10/prototype.html) in a frame
+//   v4    New with its work-first layer on (v4.html: the same build with window.PA_V4 set, mod-zzzzzz-v4-work.js): My work as a
+//         queue by verb, Controls as a table with the record beside it, Evidence review, one change bar, History and comments
 // A frame opens on the route you are on and stays alive while you switch away; leaving it brings this app to where you went.
 // The choice is kept for the visit (sessionStorage "pa-ver"). Nothing of v2 or V3 changes.
 (function () {
   const PA = window.PA; if (!PA || !PA.v3 || !PA.h) return;
   const esc = PA.h.esc;
   const KEY = "pa-ver";
-  const VERS = [["v1", "v1"], ["v2", "v2 · Vanta"], ["v3", "V3"], ["drata", "Drata"], ["ck", "Canvas Kit"], ["new", "New"]];
+  const VERS = [["v1", "v1"], ["v2", "v2 · Vanta"], ["v3", "V3"], ["drata", "Drata"], ["ck", "Canvas Kit"], ["new", "New"], ["v4", "v4 · Work"]];
   const NAME = Object.fromEntries(VERS);
-  const FRAMES = { v1: "v1.html", new: "new.html" };
+  const FRAMES = { v1: "v1.html", new: "new.html", v4: "v4.html" };
   const OFF = { v2: 1 }; // the version that is this app with V3 off
-  const TIP = { v1: "The v1 app", v2: "The v2 app: the Vanta round's screens, V3 off", v3: "This app", drata: "The Drata round's screens, live", ck: "This app in Workday Canvas Kit's look", new: "The new version, built to your Board picks" };
+  const TIP = { v1: "The v1 app", v2: "The v2 app: the Vanta round's screens, V3 off", v3: "This app", drata: "The Drata round's screens, live", ck: "This app in Workday Canvas Kit's look", new: "The new version, built to your Board picks", v4: "Work-first: queues, edits in place, a change bar with history, comments" };
   let ver = "v3";
   try { ver = sessionStorage.getItem(KEY) || "v3"; } catch (e) { /* private mode: V3 */ }
   if (ver === "vanta") ver = "v2"; // Vanta and v2 were two buttons for one app
