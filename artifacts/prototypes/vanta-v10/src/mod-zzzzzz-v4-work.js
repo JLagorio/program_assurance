@@ -552,7 +552,7 @@
       <section class="w4-rs"><div class="w4-rs-h"><h3>Implementation</h3>${U.edit ? "" : `<button type="button" class="w4-btn sm" data-w4="impl.edit">Edit</button>`}</div>
         ${U.edit ? `<textarea id="w4impl" data-rec="${esc(code)}" class="w4-ta" rows="7" aria-label="Implementation of ${esc(code)}" data-autofocus>${esc(im.v || "")}</textarea><div class="w4-row-r"><button type="button" class="w4-btn sm" data-w4="impl.cancel">Cancel</button><button type="button" class="w4-btn sm ink" data-w4="impl.done" data-arg="${esc(code)}">Stage edit</button></div>`
         : im.v ? `<p class="w4-prose${im.staged ? " is-staged" : ""}">${esc(im.v)}</p>` : `<button type="button" class="w4-add as-link" data-w4="impl.edit">+ Add</button>`}</section>
-      ${fs.length ? `<section class="w4-rs"><div class="w4-rs-h"><h3>Open findings <span class="w4-n sm">${fmt(fs.length)}</span></h3></div><ul class="w4-li">${fs.map((f) => `<li>${pill(SEV[f.sev] || ST[f.det])}<button type="button" class="w4-li-t as-link" data-w4="g.open" data-arg="findings|${esc(f.id)}">${esc(f.title)}</button>${f.late ? `<span class="w4-tag bad">Late</span>` : ""}</li>`).join("")}</ul></section>` : ""}
+      ${fs.length ? `<section class="w4-rs"><div class="w4-rs-h"><h3>Open findings <span class="w4-n sm">${fmt(fs.length)}</span></h3></div><ul class="w4-li">${fs.map((f) => `<li>${pill(SEV[f.sev] || ST[f.det])}<button type="button" class="w4-li-t as-link" data-w4="g.open" data-arg="findings|${esc(f.id)}">${esc(f.title)}</button>${fLate(f) ? `<span class="w4-tag bad">Late</span>` : ""}</li>`).join("")}</ul></section>` : ""}
     </div>`;
     return head + tabs + body;
   }
@@ -640,7 +640,7 @@
   // ——— Findings ———
   const KIND = { issue: "Issue", af: "Assessment", stig: "STIG", vuln: "Vulnerability" };
   const fOpen = () => findings().filter((f) => (PA.v3e.isOpen ? PA.v3e.isOpen(f) : f.state === "open"));
-  const fLate = (f) => f.late || (f.due && f.due < TODAY);
+  const fLate = (f) => (PA.v3e && PA.v3e.CHIPF && PA.v3e.CHIPF.late ? PA.v3e.CHIPF.late(f) : false) || !!(f.due && f.due < TODAY);
   const fSev = (f) => SEV[f.sev] || ST[f.det] || null;
   RG.findings = { title: "Findings", noun: "Finding", rec: "fnd", owner: true, rows: fOpen, id: (f) => f.id, text: (f) => `${f.title} ${f.control || ""} ${f.req || ""} ${effFOwner(f).v}`,
     label: (f) => (f.title.length > 60 ? f.title.slice(0, 57) + "…" : f.title), heading: (f) => f.title,
