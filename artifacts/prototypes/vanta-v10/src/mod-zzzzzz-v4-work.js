@@ -197,7 +197,8 @@
     const f = d.querySelector("[data-autofocus]") || d.querySelector(".w4-dlg-f .ink") || d.querySelector("button"); if (f) f.focus();
   }
   function closeDlg(quiet) { const d = document.getElementById("w4dlg"); if (d) d.remove(); if (!quiet && dlgOpener && document.contains(dlgOpener)) dlgOpener.focus(); }
-  const recLink = (c) => (c.rec && c.rec.startsWith("ctl:") ? `<a href="#controls" data-w4="open.ctl" data-arg="${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : c.rec && c.rec.startsWith("ev:") ? `<a href="#evidence" data-w4="open.ev" data-arg="${esc(c.rec.slice(3))}">${esc(c.label)}</a>` : c.rec && /^(fnd|rsk|req):/.test(c.rec) ? `<a href="#" data-w4="g.open" data-arg="${{ fnd: "findings", rsk: "risks", req: "reqs" }[c.rec.slice(0, 3)]}|${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : esc(c.label));
+  const RECK = { fnd: "findings", rsk: "risks", req: "reqs", asm: "asm", doc: "docs" }; // a conversation's record kind → its register
+  const recLink = (c) => (c.rec && c.rec.startsWith("ctl:") ? `<a href="#controls" data-w4="open.ctl" data-arg="${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : c.rec && c.rec.startsWith("ev:") ? `<a href="#evidence" data-w4="open.ev" data-arg="${esc(c.rec.slice(3))}">${esc(c.label)}</a>` : c.rec && /^(fnd|rsk|req|asm|doc):/.test(c.rec) ? `<a href="#" data-w4="g.open" data-arg="${RECK[c.rec.slice(0, 3)]}|${esc(c.rec.slice(4))}">${esc(c.label)}</a>` : esc(c.label));
   const val = (v) => (v == null || v === "" ? `<span class="w4-none">None</span>` : `<span>${esc(String(v).length > 120 ? String(v).slice(0, 117) + "…" : v)}</span>`);
   // Long text: only the part that changed, with a little of what stands around it
   function diffPair(a, b) {
@@ -452,7 +453,7 @@
     if (q.key === "mention") {
       const rec = x.rec, kind = rec.split(":")[0], id = rec.slice(kind.length + 1);
       const to = (x.mentions || []).filter((n) => n !== x.by);
-      return `<li class="w4-qr"><div class="w4-qr-x"><span class="w4-qr-n">${avatar(x.by, "xs")}${x.toMe ? `<b>${esc(x.by)}</b> mentioned you` : `You asked <b>${esc(to.join(", "))}</b>`} on ${esc(x.label || id)}</span><span class="w4-qr-m">${fmtText(x.text)} · ${md(x.at)} ${hm(x.at)}</span></div><div class="w4-qr-a"><button type="button" class="w4-btn sm${x.toMe ? " ink" : ""}" data-w4="${kind === "ctl" ? "open.ctl" : kind === "ev" ? "open.ev" : "g.open"}" data-arg="${kind === "ctl" || kind === "ev" ? esc(id) : `${{ fnd: "findings", rsk: "risks", req: "reqs" }[kind]}|${esc(id)}`}" data-tab="act">${x.toMe ? "Reply" : "Open"}</button></div></li>`;
+      return `<li class="w4-qr"><div class="w4-qr-x"><span class="w4-qr-n">${avatar(x.by, "xs")}${x.toMe ? `<b>${esc(x.by)}</b> mentioned you` : `You asked <b>${esc(to.join(", "))}</b>`} on ${esc(x.label || id)}</span><span class="w4-qr-m">${fmtText(x.text)} · ${md(x.at)} ${hm(x.at)}</span></div><div class="w4-qr-a"><button type="button" class="w4-btn sm${x.toMe ? " ink" : ""}" data-w4="${kind === "ctl" ? "open.ctl" : kind === "ev" ? "open.ev" : "g.open"}" data-arg="${kind === "ctl" || kind === "ev" ? esc(id) : `${RECK[kind] || kind}|${esc(id)}`}" data-tab="act">${x.toMe ? "Reply" : "Open"}</button></div></li>`;
     }
     return "";
   }
@@ -771,29 +772,29 @@
 
   // ——— Authorization: the decision in force, its conditions, the decisions, the checks ———
   const longD = (d) => (d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
-  const CKST = { overdue: ["Overdue", "bad"], soon: ["Due soon", "warn"], ok: ["On schedule", "ok"] };
+  const grantInForce = (A) => A.filter((a) => a.decided && !/^(DATO|Not approved)$/i.test(a.type || "") && (!a.atd || a.atd >= TODAY)).slice(-1)[0] || null; // a denial grants nothing
   function authPage() {
-    const A = fact("authorizations") || [], inForce = A.filter((a) => a.decided && (!a.atd || a.atd >= TODAY)).slice(-1)[0] || null;
-    const conds = fact("conditions") || [], open = conds.filter((c) => !c.closed), checks = fact("checks") || [];
+    const A = fact("authorizations") || [], inForce = grantInForce(A);
+    const conds = fact("conditions") || [], open = conds.filter((c) => !c.closed), checks = asms().filter((a) => a.kind === "check");
     const tile = (label, n, tone, href) => `<a class="w4-tile${tone ? " t-" + tone : ""}" href="#${esc(href)}"><b>${fmt(n)}</b><span>${esc(label)}</span></a>`;
     const late = (d) => d && d < TODAY;
     return `<div class="main w4-main"><div class="w4 w4-page" data-w4page="authorization">
       <header class="w4-ph"><div><h1>Authorization</h1></div>${inForce ? pill([inForce.type, "ok"]) : ""}<span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
-      <div class="w4-tiles">${tile("Open conditions", open.length, open.some((c) => late(c.due)) ? "bad" : "", "authorization")}${tile("Checks overdue", checks.filter((c) => c.state === "overdue").length, "bad", "assessments")}${tile("Checks due soon", checks.filter((c) => c.state === "soon").length, "warn", "assessments")}</div>
+      <div class="w4-tiles">${tile("Open conditions", open.length, open.some((c) => late(c.due)) ? "bad" : "", "authorization")}${tile("Checks overdue", checks.filter((c) => c.status === "Overdue").length, "bad", "assessments")}${tile("Checks due soon", checks.filter((c) => c.status === "Due soon").length, "warn", "assessments")}</div>
       ${inForce ? `<section class="w4-card"><h2>In force</h2>${props([["Decision", esc(inForce.type)], ["Signed", longD(inForce.decided)], ["By", `${avatar(inForce.by, "xs")}${esc(inForce.by || "")}`], ["Ends", longD(inForce.atd)], ["Covers", esc(inForce.scope || "")]])}</section>` : ""}
       <section class="w4-card"><h2>Conditions <span class="w4-n sm">${fmt(open.length)}</span></h2>
         ${conds.length ? `<div class="w4-tbox"><table class="w4-t"><thead><tr><th>Condition</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>${conds.map((c) => `<tr><td class="w4-nm"><span class="w4-rt">${esc(c.t)}</span></td><td>${who(c.owner)}</td><td>${dueCell(c.due, !c.closed && late(c.due))}</td><td>${c.closed ? pill(["Closed", "ok"]) : pill(["Open", late(c.due) ? "bad" : "info"])}</td></tr>`).join("")}</tbody></table></div>` : `<div class="w4-q0">None</div>`}</section>
       <section class="w4-card"><h2>Decisions <span class="w4-n sm">${fmt(A.length)}</span></h2>
         <ul class="w4-li">${A.map((a) => `<li>${pill([a.type, a.decided ? (a.atd && a.atd < TODAY ? "none" : "ok") : "none"])}<span class="w4-li-t">Increment ${esc(a.inc)}</span><span class="w4-mu">${a.decided ? `${md(a.decided)} · ${esc(a.by || "")}` : a.planned ? `Planned ${md(a.planned)}` : ""}</span></li>`).join("")}</ul></section>
       <section class="w4-card"><h2>Monitoring checks <span class="w4-n sm">${fmt(checks.length)}</span></h2>
-        <div class="w4-tbox"><table class="w4-t"><thead><tr><th>Check</th><th>Status</th><th>Next</th><th>Owner</th><th class="num">Failing</th></tr></thead><tbody>${checks.map((c) => `<tr><td class="w4-nm"><button type="button" class="w4-rn" data-w4="g.open" data-arg="asm|chk-${esc(c.id)}"><span class="w4-rt">${esc(c.name)}</span></button></td><td>${pill(CKST[c.state] || ["", "none"])}</td><td>${dueCell(c.due, c.state === "overdue")}</td><td>${who(c.owner)}</td><td class="num">${c.failing ? `<span class="w4-late">${fmt(c.failing)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div></section>
+        <div class="w4-tbox"><table class="w4-t"><thead><tr><th>Check</th><th>Status</th><th>Next</th><th>Owner</th><th class="num">Failing</th></tr></thead><tbody>${checks.map((c) => `<tr><td class="w4-nm"><button type="button" class="w4-rn" data-w4="g.open" data-arg="asm|${esc(c.id)}"><span class="w4-rt">${esc(c.name)}</span></button></td><td>${pill([c.status, ASTP[c.status] || "none"])}</td><td>${dueCell(c.due, c.status === "Overdue")}</td><td>${who(c.lead)}</td><td class="num">${c.failing ? `<span class="w4-late">${fmt(c.failing)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div></section>
     </div></div>`;
   }
 
   // ——— Overview: where the program stands, and what is next ———
   function overviewPage() {
     const sys = (PA.SSP && PA.SSP.system) || {}, R = rowsAll(), sat = R.filter((r) => r.status === "satisfied").length;
-    const F = fOpen(), Rk = risks(), A = fact("authorizations") || [], inForce = A.filter((a) => a.decided && (!a.atd || a.atd >= TODAY)).slice(-1)[0] || null;
+    const F = fOpen(), Rk = risks(), A = fact("authorizations") || [], inForce = grantInForce(A);
     const ng = fact("nextGate"), g = ng ? fact("gate", ng.id) || ng : null, setup = fact("setup") || { steps: [] }, team = (fact("people") || []).filter((p) => p.rmf);
     const pend = arts().filter((a) => a.state === "pending").length;
     const tile = (label, n, sub, tone, act, arg) => `<button type="button" class="w4-tile${tone ? " t-" + tone : ""}" data-w4="${act}" data-arg="${esc(arg)}"><b>${n}</b><span>${esc(label)}</span>${sub ? `<i>${sub}</i>` : ""}</button>`;
@@ -801,8 +802,8 @@
     return `<div class="main w4-main"><div class="w4 w4-page" data-w4page="overview">
       <header class="w4-ph"><div><h1>${esc(sys.name || "Overview")}</h1></div>${inForce ? pill([inForce.type, "ok"]) : ""}<span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
       <div class="w4-tiles">${ctlTile}
-        ${tile("Open findings", fmt(F.length), `${fmt(F.filter(fLate).length)} late`, F.some(fLate) ? "bad" : "", "ov.go", "findings|late")}
-        ${tile("Open risks", fmt(Rk.length), `${fmt(Rk.filter((r) => !effROwner(r).v).length)} no owner`, "", "ov.go", "risks|noowner")}
+        ${tile("Open findings", fmt(F.length), `${fmt(F.filter(fLate).length)} late`, F.some(fLate) ? "bad" : "", "ov.go", "findings|all")}
+        ${tile("Open risks", fmt(Rk.length), `${fmt(Rk.filter((r) => !effROwner(r).v).length)} no owner`, "", "ov.go", "risks|all")}
         ${tile("Evidence to review", fmt(pend), "", pend ? "warn" : "", "ov.ev", "pending")}
         ${tile("No requirement", fmt(R.filter((r) => r.status === "no_requirement").length), "", "", "ov.ctl", "no_requirement")}</div>
       <div class="w4-cols">
