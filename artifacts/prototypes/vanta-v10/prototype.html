@@ -40663,10 +40663,10 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     return edit(html, (C) => {
       const rows = rqRowsData(html), n = rows.length, pages = Math.max(1, Math.ceil(n / RQ_PAGE));
       let pg = Math.min(get("rq.page", 0), pages - 1); if (pg < 0) pg = 0;
-      const shown = rows.slice(pg * RQ_PAGE, pg * RQ_PAGE + RQ_PAGE);
+      const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(rows, pg * RQ_PAGE, pg * RQ_PAGE + RQ_PAGE);
       const body = C.querySelector("tbody"); if (body) body.innerHTML = shown.map((x) => x.tr).join("");
       const pager = C.querySelector(".pager");
-      if (pager) pager.innerHTML = `<span class="num">${n ? `${pg * RQ_PAGE + 1}–${pg * RQ_PAGE + shown.length} of ${fmt(n)}` : "0 of 0"}</span><span class="v3w-pg">25 per page <button type="button" class="ib" aria-label="Previous page" data-v3w-rqpage="-1"${pg ? "" : " disabled"}>‹</button><button type="button" class="ib" aria-label="Next page" data-v3w-rqpage="1"${pg < pages - 1 ? "" : " disabled"}>›</button></span>`;
+      if (pager) pager.innerHTML = `<span class="num">${n ? `${pg * RQ_PAGE + 1}–${Math.min(n, pg * RQ_PAGE + RQ_PAGE)} of ${fmt(n)}` : "0 of 0"}</span><span class="v3w-pg">25 per page <button type="button" class="ib" aria-label="Previous page" data-v3w-rqpage="-1"${pg ? "" : " disabled"}>‹</button><button type="button" class="ib" aria-label="Next page" data-v3w-rqpage="1"${pg < pages - 1 ? "" : " disabled"}>›</button></span>`;
       const appr = approvalRows().length;
       for (const q of C.querySelectorAll(".qv, .ak-tab")) {
         const t = txt(q);
@@ -43414,7 +43414,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     }
     const codes = v.codes && v.codes.length ? new Set(v.codes) : null, q = v.q.trim();
     const total = A.eng.length + A.cust.length, page = Math.min(v.page, Math.max(0, Math.ceil(total / PAGE) - 1));
-    const slice = A.eng.map((r) => ["e", r]).concat(A.cust.map((r) => ["c", r])).slice(page * PAGE, (page + 1) * PAGE);
+    const slice = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(A.eng.map((r) => ["e", r]).concat(A.cust.map((r) => ["c", r])), page * PAGE, (page + 1) * PAGE);
     const narrowed = !!(v.chip || q || v.comp || v.ctl || v.fam || codes);
     return K.page({ cls: "k3d", head, body: K.split(rail, [
       codes || v.ctl ? K.note(`${esc(v.note || (v.ctl ? `The requirements that map ${v.ctl}` : `${plural(codes.size, "requirement")} chosen elsewhere`))} · ${K.actLink("Show every requirement", "k3d.req.clear")}`) : "",
@@ -43619,7 +43619,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     }
     const codes = v.codes && v.codes.length ? new Set(v.codes) : null, A = evAsk(v), rows = A.rows;
     const page = Math.min(v.page, Math.max(0, Math.ceil(rows.length / PAGE) - 1));
-    const shown = rows.slice(page * PAGE, (page + 1) * PAGE), renews = shown.some((a) => a.renew);
+    const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(rows, page * PAGE, (page + 1) * PAGE), renews = shown.some((a) => a.renew);
     return K.page({ cls: "k3d", head, tabs: evTabs("ev"), body: K.split(rail, [
       codes ? K.note(`${esc(v.note || `${plural(codes.size, "artifact")} chosen elsewhere`)} · ${K.actLink("Show all evidence", "k3d.ev.clear")}`) : "",
       K.chips([{ id: "", label: "All", count: A.scoped.length, on: !v.chip }].concat(EVCHIPS.filter((c) => all.some(c[2]) || v.chip === c[0]).map((c) => ({ id: c[0], label: c[1], count: A.scoped.filter(c[2]).length, on: v.chip === c[0] }))), "k3d.ev.chip", "Review", { key: "review" }),
@@ -44247,7 +44247,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
           views: { total: open.length, count: countView,
             presets: [preset("Past due", { state: "late" }), preset("On the POA&M", { state: "poam" }), preset("No owner", { state: "noowner" })].concat(SRCS.slice(1).map(([id, label]) => preset(label, { source: id }))),
             seed: [{ name: "High, past due", state: { state: "late", severity: "high" }, by: ISSM }] } }),
-        K.table({ label: "Findings", cols: poam ? PCOLS : src ? FCOLS : FCOLS_ALL, rows: list.slice(page * PER, page * PER + PER).map((f) => findingRow(f, poam, src)),
+        K.table({ label: "Findings", cols: poam ? PCOLS : src ? FCOLS : FCOLS_ALL, rows: (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(list, page * PER, page * PER + PER).map((f) => findingRow(f, poam, src)),
           empty: base.length ? { title: "No finding matches", line: "Clear the search and the filters, or choose another state." } : { title: wsx() ? "Nothing found here" : "No finding yet", line: "An assessment's result short of satisfied, a scan's result and what the team notices all arrive here.", action: K.btn("Add finding", { sm: true, act: "k3e.f.add" }) },
           foot: pager(list.length, page, "k3e.f.page") })] });
   }
@@ -48257,9 +48257,9 @@ window.PA.BA3R = {"said": [{"id": "p3-toolbar", "lanes": ["P1"], "see": {"route"
       { label: "Source", key: "source", value: v.source, act: "drb.ev.source", options: SOURCES.map((s) => [s, s, cnt((e) => e.source === s)]).concat([["none", "No artifact", cnt((e) => !e.source)]]).filter((o) => o[2]) },
       { label: "Owner", key: "owner", value: v.owner, act: "drb.ev.owner", options: owners.map((o) => [o, o, cnt((e) => e.owner === o)]).concat([["none", "No owner", cnt((e) => !e.owner)]]).filter((o) => o[2]) },
       { label: "Control family", key: "family", value: v.fam, act: "drb.ev.fam", options: fams.map((f) => [f, f, cnt((e) => e.ctls.some((c) => famOf(c) === f))]) }];
-    const page = Math.min(v.page, Math.max(0, Math.ceil(rows.length / PAGE) - 1)), shown = rows.slice(page * PAGE, (page + 1) * PAGE);
+    const page = Math.min(v.page, Math.max(0, Math.ceil(rows.length / PAGE) - 1)), shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(rows, page * PAGE, (page + 1) * PAGE);
     D.walkable("drb-ev", rows.map((e) => e.sl));
-    const foot = `<span class="num">${rows.length ? `${fmt(page * PAGE + 1)}–${fmt(page * PAGE + shown.length)} of ` : ""}${plural(rows.length, "item")}</span>${rows.length > PAGE ? `<span class="drb-pg">${K.btn("Previous", { sm: true, act: "drb.ev.page", arg: page - 1, disabled: page ? "" : "This is the first page" })}${K.btn("Next", { sm: true, act: "drb.ev.page", arg: page + 1, disabled: (page + 1) * PAGE < rows.length ? "" : "This is the last page" })}</span>` : ""}`;
+    const foot = `<span class="num">${rows.length ? `${fmt(page * PAGE + 1)}–${fmt(Math.min(rows.length, (page + 1) * PAGE))} of ` : ""}${plural(rows.length, "item")}</span>${rows.length > PAGE ? `<span class="drb-pg">${K.btn("Previous", { sm: true, act: "drb.ev.page", arg: page - 1, disabled: page ? "" : "This is the first page" })}${K.btn("Next", { sm: true, act: "drb.ev.page", arg: page + 1, disabled: (page + 1) * PAGE < rows.length ? "" : "This is the last page" })}</span>` : ""}`;
     const head = D.review({ title: "Evidence register", current: "evidence" }) + K.head({ title: "Evidence", actions: K.menu("More", [{ label: "Import evidence from a spreadsheet", go: "dr-import" }, { label: "Export evidence", act: "drb.ev.export" }]) + K.btn("Add evidence", { primary: true, act: "drb.ev.add" }) });
     const errN = A.scoped.filter((e) => e.life === "error").length;
     const errLine = errN && v.status !== "error" ? `<p class="drb-hid">${warnW(plural(errN, "automated item") + " in error")}: the last run was rejected, so ${errN === 1 ? "it counts" : "they count"} neither way. ${K.actLink("Show them", "drb.ev.status", "error")}</p>` : "";
@@ -57996,7 +57996,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const C0 = (PA.data && PA.data.CAMPAIGNS) || [], AS = PA.v3e && PA.v3e.asm && PA.v3.wsx && PA.v3.wsx() ? PA.v3e.asm.assessments().filter((a) => a.kind !== "check") : null;
     const MO = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, p2 = (v) => String(v).padStart(2, "0");
     const win = (w) => { const m = /^(\w{3}) (\d+)(?:, (\d{4}))? – (\w{3}) (\d+), (\d{4})$/.exec(w || ""); if (!m) return ["", ""]; const y2 = +m[6], y1 = m[3] ? +m[3] : MO[m[1]] > MO[m[4]] ? y2 - 1 : y2; return [`${y1}-${p2(MO[m[1]])}-${p2(m[2])}`, `${y2}-${p2(MO[m[4]])}-${p2(m[5])}`]; };
-    const C = AS ? AS.map((a) => { const r = C0.find((x) => x[0] === a.name), [f, t] = a.from ? [a.from, a.to] : r ? [r[3], r[4]] : win(a.window); return [a.name, String(a.status || "").toLowerCase(), a.kind === "cyber" ? "Cyber test" : "Control assessment", f || "", t || ""]; }) : C0;
+    const C = AS ? AS.map((a) => { const r = C0.find((x) => x[0] === a.name), [f, t] = a.from ? [a.from, a.to] : r ? [r[3], r[4]] : win(a.window); return [a.name, String(a.status || "").toLowerCase(), a.kind === "cyber" ? "Cyber test" : "Control assessment", f || "", t || "", a.route || ""]; }) : C0;
     // the recorded determinations, and on WS-X90 those the working assessment records objective by objective (v3.R.obj), each under
     // the results it was published in, else the campaign's draft results
     const O = AS && PA.v2 && PA.v2.get ? PA.v2.get("v3.R.obj", null) || {} : {};
@@ -58004,6 +58004,9 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const F = (PA.SCTMD.af || []).concat(live), n = F.length;
     const ots = cnt(F, (f) => f.det === "other_than_satisfied"), ps = cnt(F, (f) => f.det === "partially_satisfied"), na = cnt(F, (f) => f.det === "not_assessed");
     const act = C.filter((c) => c[1] === "active"), end = act.slice().sort((a, b) => a[4].localeCompare(b[4]))[0];
+    // the campaigns the next steps name, by their routes (a campaign planned in the app has no recorded name to look up)
+    const planned = C.find((c) => c[1] === "planned");
+    PA.zsect = Object.assign(PA.zsect || {}, { asmSteps: { campaign: (end && end[5]) || "", plan: (planned && planned[5]) || "" } });
     const left = end ? Math.round((new Date(end[4]) - new Date(TODAY)) / 864e5) : 0;
     // The campaigns on one time line, Aug 2026 to Sep 2027.
     // The time line runs by quarter from Aug 2026 to the quarter after the last campaign ends.
@@ -58445,6 +58448,8 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const r = f && K && K.recRoute ? K.recRoute("k3e-finding", f.via || f.id) : "";
     return r ? { r, q: { focus: "#finding-plan" } } : sv("findings", "fnd.view", { chip: "poam" });
   };
+  // the step's campaign by the route the Assessments overview drew it from, else by its name
+  const byRoute = (k, t) => { const S = PA.zsect && PA.zsect.asmSteps, r = S && S[k]; return r ? { r } : campaign(t); };
   const STEPS = {
     ssys: { "Review version": () => sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }), "Open source": () => ({ r: "evidence-sources" }) },
     sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
@@ -58456,7 +58461,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
       "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
     sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
-      "Open campaign": (t) => campaign(t), "Open plan": (t) => campaign(t) },
+      "Open campaign": (t) => byRoute("campaign", t), "Open plan": (t) => byRoute("plan", t) },
     zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => planStep() },
     srsk: { "Assign owner": () => sv("risks", "rsk.view", { chip: "noowner" }),
       "Open them": (t) => (/critical/.test(t) ? sv("risks", "rsk.view", { chip: "open", sev: "critical" }) : sv("risks", "rsk.view", { chip: "late" })) },
@@ -58729,6 +58734,14 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     DOTS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>';
   const ST = new Map(); // register key → { name, dir, hidN: Set of headings }; kept by heading, so a column that comes and goes
   // (Evidence's Renew by, drawn once a renewal date is set) never moves a sort or a hidden column onto its neighbour
+  // A paged register sorts every record it holds, not the page: while one of this page's registers is sorted, its page slicer
+  // (PA.v10pg, which the registers call in place of slice) hands over all its rows and notes the page's range; the rows are
+  // sorted here and only that range is shown, so page 1 ascending starts at the first record of the whole result.
+  const here = () => location.hash.replace(/[?].*$/, "") + "|";
+  const sortedHere = () => [...ST].some(([k, s]) => k.startsWith(here()) && s.name);
+  let RANGE = null;
+  PA.v10pg = (rows, a, b) => { if (!sortedHere()) return rows.slice(a, b); RANGE = { a, b }; return rows; };
+  const paged = (t) => { const f = t.closest(".k3-frame, .frame"); return !!(f && f.querySelector(".pager")); };
   const keyOf = (t) => location.hash.replace(/[?].*$/, "") + "|" + (t.getAttribute("aria-label") || [...t.tHead.rows[0].cells].map((c) => c.textContent).join("/"));
   const label = (th) => (th.querySelector(".v10-thl") || th).textContent.trim();
   const heads = (t) => [...t.tHead.rows[0].cells].map(label);
@@ -58763,6 +58776,11 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     };
     const out = []; segs.forEach((g) => { if (g.length === 1 && g[0].classList.contains("k3-grow")) out.push(g[0]); else out.push(...g.sort(cmp)); });
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
+    // a sorted paged register shows only its page of the sorted rows (a group heading stays while a row under it shows)
+    const rg = s.col >= 0 && paged(t) ? RANGE : null; let n = 0, head = null, any = false;
+    const seal = () => { if (head) head.hidden = !any; };
+    out.forEach((r) => { if (r.classList.contains("k3-grow")) { seal(); head = r; any = false; return; } const off = !!rg && (n < rg.a || n >= rg.b); n++; r.hidden = off; if (!off) any = true; });
+    seal();
     // a tree (the System register's components, indented by depth) reads as a flat list while sorted, its tree again when cleared
     t.classList.toggle("v10-flat", s.col >= 0);
   }
@@ -58777,6 +58795,15 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     });
   }
   const apply = (t) => { order(t); hide(t); paint(t); };
+  // a sort chosen or cleared on a paged register draws it again: it then slices (or not) the whole set
+  const applyNow = (t, i, sel) => {
+    if (!(paged(t) && PA.v3k && PA.v3k.redraw)) return apply(t);
+    const k = keyOf(t), name = i >= 0 ? heads(t)[i] : ""; RANGE = null; PA.v3k.redraw(); dress(document);
+    // focus stays on the heading the reader used, in the table drawn again
+    const nt = [...document.querySelectorAll("#main table.k3-table")].find((x) => x.tHead && keyOf(x) === k);
+    const th = nt && [...nt.tHead.rows[0].cells].find((c) => label(c) === name), b = th && th.querySelector(sel || ".v10-ths");
+    if (b) b.focus();
+  };
   let open = null;
   const close = (focus) => { if (!open) return; const o = open; open = null; o.list.remove(); if (o.btn) o.btn.setAttribute("aria-expanded", "false"); if (focus && o.btn) o.btn.focus(); };
   function filterFor(t, name) {
@@ -58798,7 +58825,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       if (a === "asc" || a === "desc") sortBy(t, s, i, a === "asc" ? 1 : -1); else if (a === "clear") sortBy(t, s, -1);
       else if (a === "hide") { s.hidN.add(heads(t)[i]); if (s.col === i) sortBy(t, s, -1); } else if (a === "show") s.hidN.clear();
       else if (a === "filter" && f) { const dd = f.nextElementSibling; if (dd && dd.classList.contains("v10-dd")) dd.click(); else f.focus(); return; }
-      apply(t); if (a === "hide") { const v = [...t.tHead.rows[0].cells].find((c) => !c.hidden && c.querySelector(".v10-thm")); if (v) v.querySelector(".v10-thm").focus(); }
+      if (a === "asc" || a === "desc" || a === "clear") applyNow(t, i, ".v10-thm"); else if (a === "hide") applyNow(t, -1); else apply(t); if (a === "hide") { const v = [...t.tHead.rows[0].cells].find((c) => !c.hidden && c.querySelector(".v10-thm")); if (v) v.querySelector(".v10-thm").focus(); }
     });
     list.addEventListener("keydown", (e) => {
       const bs = [...list.querySelectorAll("button:not([disabled])")], n = bs.indexOf(document.activeElement);
@@ -58813,7 +58840,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
         if (th.hasAttribute("data-v10c") || !th.textContent.trim()) return; th.setAttribute("data-v10c", "");
         const name = th.textContent.trim(); th.classList.add("v10-th");
         th.innerHTML = `<span class="v10-thw"><button type="button" class="v10-ths" title="Sort by ${esc(name.toLowerCase())}"><span class="v10-thl">${th.innerHTML}</span><span class="v10-tha" aria-hidden="true"></span></button><button type="button" class="v10-thm" aria-haspopup="menu" aria-expanded="false" aria-label="Column options for ${esc(name)}" title="Column options">${DOTS}</button></span>`;
-        th.querySelector(".v10-ths").addEventListener("click", (e) => { e.stopPropagation(); const s = stOf(t); if (s.col !== i) sortBy(t, s, i, 1); else if (s.dir > 0) s.dir = -1; else sortBy(t, s, -1); apply(t); });
+        th.querySelector(".v10-ths").addEventListener("click", (e) => { e.stopPropagation(); const s = stOf(t); if (s.col !== i) sortBy(t, s, i, 1); else if (s.dir > 0) s.dir = -1; else sortBy(t, s, -1); applyNow(t, i); });
         th.querySelector(".v10-thm").addEventListener("click", (e) => { e.stopPropagation(); if (open && open.btn === e.currentTarget) return close(); const r = e.currentTarget.getBoundingClientRect(); menu(t, th, i, { x: r.left, y: r.bottom + 6 }); });
         th.addEventListener("contextmenu", (e) => { e.preventDefault(); menu(t, th, i, { x: e.clientX, y: e.clientY }); });
       });

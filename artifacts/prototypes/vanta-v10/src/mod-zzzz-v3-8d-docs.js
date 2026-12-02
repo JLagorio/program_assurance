@@ -540,7 +540,7 @@
     }
     const codes = v.codes && v.codes.length ? new Set(v.codes) : null, q = v.q.trim();
     const total = A.eng.length + A.cust.length, page = Math.min(v.page, Math.max(0, Math.ceil(total / PAGE) - 1));
-    const slice = A.eng.map((r) => ["e", r]).concat(A.cust.map((r) => ["c", r])).slice(page * PAGE, (page + 1) * PAGE);
+    const slice = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(A.eng.map((r) => ["e", r]).concat(A.cust.map((r) => ["c", r])), page * PAGE, (page + 1) * PAGE);
     const narrowed = !!(v.chip || q || v.comp || v.ctl || v.fam || codes);
     return K.page({ cls: "k3d", head, body: K.split(rail, [
       codes || v.ctl ? K.note(`${esc(v.note || (v.ctl ? `The requirements that map ${v.ctl}` : `${plural(codes.size, "requirement")} chosen elsewhere`))} · ${K.actLink("Show every requirement", "k3d.req.clear")}`) : "",
@@ -745,7 +745,7 @@
     }
     const codes = v.codes && v.codes.length ? new Set(v.codes) : null, A = evAsk(v), rows = A.rows;
     const page = Math.min(v.page, Math.max(0, Math.ceil(rows.length / PAGE) - 1));
-    const shown = rows.slice(page * PAGE, (page + 1) * PAGE), renews = shown.some((a) => a.renew);
+    const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(rows, page * PAGE, (page + 1) * PAGE), renews = shown.some((a) => a.renew);
     return K.page({ cls: "k3d", head, tabs: evTabs("ev"), body: K.split(rail, [
       codes ? K.note(`${esc(v.note || `${plural(codes.size, "artifact")} chosen elsewhere`)} · ${K.actLink("Show all evidence", "k3d.ev.clear")}`) : "",
       K.chips([{ id: "", label: "All", count: A.scoped.length, on: !v.chip }].concat(EVCHIPS.filter((c) => all.some(c[2]) || v.chip === c[0]).map((c) => ({ id: c[0], label: c[1], count: A.scoped.filter(c[2]).length, on: v.chip === c[0] }))), "k3d.ev.chip", "Review", { key: "review" }),

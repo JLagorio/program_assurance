@@ -12,6 +12,14 @@
     DOTS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>';
   const ST = new Map(); // register key → { name, dir, hidN: Set of headings }; kept by heading, so a column that comes and goes
   // (Evidence's Renew by, drawn once a renewal date is set) never moves a sort or a hidden column onto its neighbour
+  // A paged register sorts every record it holds, not the page: while one of this page's registers is sorted, its page slicer
+  // (PA.v10pg, which the registers call in place of slice) hands over all its rows and notes the page's range; the rows are
+  // sorted here and only that range is shown, so page 1 ascending starts at the first record of the whole result.
+  const here = () => location.hash.replace(/[?].*$/, "") + "|";
+  const sortedHere = () => [...ST].some(([k, s]) => k.startsWith(here()) && s.name);
+  let RANGE = null;
+  PA.v10pg = (rows, a, b) => { if (!sortedHere()) return rows.slice(a, b); RANGE = { a, b }; return rows; };
+  const paged = (t) => { const f = t.closest(".k3-frame, .frame"); return !!(f && f.querySelector(".pager")); };
   const keyOf = (t) => location.hash.replace(/[?].*$/, "") + "|" + (t.getAttribute("aria-label") || [...t.tHead.rows[0].cells].map((c) => c.textContent).join("/"));
   const label = (th) => (th.querySelector(".v10-thl") || th).textContent.trim();
   const heads = (t) => [...t.tHead.rows[0].cells].map(label);
@@ -46,6 +54,11 @@
     };
     const out = []; segs.forEach((g) => { if (g.length === 1 && g[0].classList.contains("k3-grow")) out.push(g[0]); else out.push(...g.sort(cmp)); });
     out.forEach((r) => b.appendChild(r)); b.setAttribute("data-v10s", sig);
+    // a sorted paged register shows only its page of the sorted rows (a group heading stays while a row under it shows)
+    const rg = s.col >= 0 && paged(t) ? RANGE : null; let n = 0, head = null, any = false;
+    const seal = () => { if (head) head.hidden = !any; };
+    out.forEach((r) => { if (r.classList.contains("k3-grow")) { seal(); head = r; any = false; return; } const off = !!rg && (n < rg.a || n >= rg.b); n++; r.hidden = off; if (!off) any = true; });
+    seal();
     // a tree (the System register's components, indented by depth) reads as a flat list while sorted, its tree again when cleared
     t.classList.toggle("v10-flat", s.col >= 0);
   }
@@ -60,6 +73,15 @@
     });
   }
   const apply = (t) => { order(t); hide(t); paint(t); };
+  // a sort chosen or cleared on a paged register draws it again: it then slices (or not) the whole set
+  const applyNow = (t, i, sel) => {
+    if (!(paged(t) && PA.v3k && PA.v3k.redraw)) return apply(t);
+    const k = keyOf(t), name = i >= 0 ? heads(t)[i] : ""; RANGE = null; PA.v3k.redraw(); dress(document);
+    // focus stays on the heading the reader used, in the table drawn again
+    const nt = [...document.querySelectorAll("#main table.k3-table")].find((x) => x.tHead && keyOf(x) === k);
+    const th = nt && [...nt.tHead.rows[0].cells].find((c) => label(c) === name), b = th && th.querySelector(sel || ".v10-ths");
+    if (b) b.focus();
+  };
   let open = null;
   const close = (focus) => { if (!open) return; const o = open; open = null; o.list.remove(); if (o.btn) o.btn.setAttribute("aria-expanded", "false"); if (focus && o.btn) o.btn.focus(); };
   function filterFor(t, name) {
@@ -81,7 +103,7 @@
       if (a === "asc" || a === "desc") sortBy(t, s, i, a === "asc" ? 1 : -1); else if (a === "clear") sortBy(t, s, -1);
       else if (a === "hide") { s.hidN.add(heads(t)[i]); if (s.col === i) sortBy(t, s, -1); } else if (a === "show") s.hidN.clear();
       else if (a === "filter" && f) { const dd = f.nextElementSibling; if (dd && dd.classList.contains("v10-dd")) dd.click(); else f.focus(); return; }
-      apply(t); if (a === "hide") { const v = [...t.tHead.rows[0].cells].find((c) => !c.hidden && c.querySelector(".v10-thm")); if (v) v.querySelector(".v10-thm").focus(); }
+      if (a === "asc" || a === "desc" || a === "clear") applyNow(t, i, ".v10-thm"); else if (a === "hide") applyNow(t, -1); else apply(t); if (a === "hide") { const v = [...t.tHead.rows[0].cells].find((c) => !c.hidden && c.querySelector(".v10-thm")); if (v) v.querySelector(".v10-thm").focus(); }
     });
     list.addEventListener("keydown", (e) => {
       const bs = [...list.querySelectorAll("button:not([disabled])")], n = bs.indexOf(document.activeElement);
@@ -96,7 +118,7 @@
         if (th.hasAttribute("data-v10c") || !th.textContent.trim()) return; th.setAttribute("data-v10c", "");
         const name = th.textContent.trim(); th.classList.add("v10-th");
         th.innerHTML = `<span class="v10-thw"><button type="button" class="v10-ths" title="Sort by ${esc(name.toLowerCase())}"><span class="v10-thl">${th.innerHTML}</span><span class="v10-tha" aria-hidden="true"></span></button><button type="button" class="v10-thm" aria-haspopup="menu" aria-expanded="false" aria-label="Column options for ${esc(name)}" title="Column options">${DOTS}</button></span>`;
-        th.querySelector(".v10-ths").addEventListener("click", (e) => { e.stopPropagation(); const s = stOf(t); if (s.col !== i) sortBy(t, s, i, 1); else if (s.dir > 0) s.dir = -1; else sortBy(t, s, -1); apply(t); });
+        th.querySelector(".v10-ths").addEventListener("click", (e) => { e.stopPropagation(); const s = stOf(t); if (s.col !== i) sortBy(t, s, i, 1); else if (s.dir > 0) s.dir = -1; else sortBy(t, s, -1); applyNow(t, i); });
         th.querySelector(".v10-thm").addEventListener("click", (e) => { e.stopPropagation(); if (open && open.btn === e.currentTarget) return close(); const r = e.currentTarget.getBoundingClientRect(); menu(t, th, i, { x: r.left, y: r.bottom + 6 }); });
         th.addEventListener("contextmenu", (e) => { e.preventDefault(); menu(t, th, i, { x: e.clientX, y: e.clientY }); });
       });

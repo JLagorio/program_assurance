@@ -257,7 +257,7 @@
           views: { total: open.length, count: countView,
             presets: [preset("Past due", { state: "late" }), preset("On the POA&M", { state: "poam" }), preset("No owner", { state: "noowner" })].concat(SRCS.slice(1).map(([id, label]) => preset(label, { source: id }))),
             seed: [{ name: "High, past due", state: { state: "late", severity: "high" }, by: ISSM }] } }),
-        K.table({ label: "Findings", cols: poam ? PCOLS : src ? FCOLS : FCOLS_ALL, rows: list.slice(page * PER, page * PER + PER).map((f) => findingRow(f, poam, src)),
+        K.table({ label: "Findings", cols: poam ? PCOLS : src ? FCOLS : FCOLS_ALL, rows: (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(list, page * PER, page * PER + PER).map((f) => findingRow(f, poam, src)),
           empty: base.length ? { title: "No finding matches", line: "Clear the search and the filters, or choose another state." } : { title: wsx() ? "Nothing found here" : "No finding yet", line: "An assessment's result short of satisfied, a scan's result and what the team notices all arrive here.", action: K.btn("Add finding", { sm: true, act: "k3e.f.add" }) },
           foot: pager(list.length, page, "k3e.f.page") })] });
   }

@@ -229,10 +229,10 @@
     return edit(html, (C) => {
       const rows = rqRowsData(html), n = rows.length, pages = Math.max(1, Math.ceil(n / RQ_PAGE));
       let pg = Math.min(get("rq.page", 0), pages - 1); if (pg < 0) pg = 0;
-      const shown = rows.slice(pg * RQ_PAGE, pg * RQ_PAGE + RQ_PAGE);
+      const shown = (window.PA.v10pg || ((r, a, b) => r.slice(a, b)))(rows, pg * RQ_PAGE, pg * RQ_PAGE + RQ_PAGE);
       const body = C.querySelector("tbody"); if (body) body.innerHTML = shown.map((x) => x.tr).join("");
       const pager = C.querySelector(".pager");
-      if (pager) pager.innerHTML = `<span class="num">${n ? `${pg * RQ_PAGE + 1}–${pg * RQ_PAGE + shown.length} of ${fmt(n)}` : "0 of 0"}</span><span class="v3w-pg">25 per page <button type="button" class="ib" aria-label="Previous page" data-v3w-rqpage="-1"${pg ? "" : " disabled"}>‹</button><button type="button" class="ib" aria-label="Next page" data-v3w-rqpage="1"${pg < pages - 1 ? "" : " disabled"}>›</button></span>`;
+      if (pager) pager.innerHTML = `<span class="num">${n ? `${pg * RQ_PAGE + 1}–${Math.min(n, pg * RQ_PAGE + RQ_PAGE)} of ${fmt(n)}` : "0 of 0"}</span><span class="v3w-pg">25 per page <button type="button" class="ib" aria-label="Previous page" data-v3w-rqpage="-1"${pg ? "" : " disabled"}>‹</button><button type="button" class="ib" aria-label="Next page" data-v3w-rqpage="1"${pg < pages - 1 ? "" : " disabled"}>›</button></span>`;
       const appr = approvalRows().length;
       for (const q of C.querySelectorAll(".qv, .ak-tab")) {
         const t = txt(q);

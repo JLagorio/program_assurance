@@ -53,6 +53,8 @@
     const r = f && K && K.recRoute ? K.recRoute("k3e-finding", f.via || f.id) : "";
     return r ? { r, q: { focus: "#finding-plan" } } : sv("findings", "fnd.view", { chip: "poam" });
   };
+  // the step's campaign by the route the Assessments overview drew it from, else by its name
+  const byRoute = (k, t) => { const S = PA.zsect && PA.zsect.asmSteps, r = S && S[k]; return r ? { r } : campaign(t); };
   const STEPS = {
     ssys: { "Review version": () => sv("system", "sys.view", { rail: "", kind: "", att: "behind", q: "" }), "Open source": () => ({ r: "evidence-sources" }) },
     sctl: { "Map a requirement": () => sv("controls", "ctl.view", { chip: "noreq" }), "Link evidence": () => sv("controls", "ctl.view", { chip: "noev" }),
@@ -64,7 +66,7 @@
     sdoc: { "Open them": () => sv("documents", "doc.view", { rail: "policy", chip: "changes", q: "" }), "Add document": () => sv("documents", "doc.view", { rail: "policy", chip: "none", q: "" }),
       "View them": () => sv("documents", "doc.view", { rail: "policy", chip: "", q: "" }) },
     sasm: { "Open assessment findings": () => sv("findings-assessment", "fnd.view", { chip: "open", q: "", sev: "", comp: "", ctl: "", page: 0 }),
-      "Open campaign": (t) => campaign(t), "Open plan": (t) => campaign(t) },
+      "Open campaign": (t) => byRoute("campaign", t), "Open plan": (t) => byRoute("plan", t) },
     zdash: { "Open them": () => sv("findings-issues", "fnd.view", { chip: "late" }), "Assign owner": () => sv("findings-issues", "fnd.view", { chip: "noowner" }), "Open plan": () => planStep() },
     srsk: { "Assign owner": () => sv("risks", "rsk.view", { chip: "noowner" }),
       "Open them": (t) => (/critical/.test(t) ? sv("risks", "rsk.view", { chip: "open", sev: "critical" }) : sv("risks", "rsk.view", { chip: "late" })) },
