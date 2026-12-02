@@ -117,6 +117,7 @@
       case "fnd.owner": {
         const E = PA.v3e, f = E && E.findingById ? E.findingById(op.id) : null; if (!f) break;
         if (f.issueId && !f.chain) V.set("v3.R.own.issue." + f.issueId, op.name || "");
+        else if (f.made && E.get && E.set) E.set("made", E.get("made", []).map((m) => (m.id === f.id ? Object.assign({}, m, { owner: op.name || "" }) : m)));
         else if (E.mapSet) E.mapSet("own", f.id, op.name || null);
         break;
       }
@@ -716,7 +717,7 @@
     if (rdq) return; rdq = true;
     Promise.resolve().then(() => {
       rdq = false; bar();
-      const r = cur(); if (!pages[r]) return;
+      const r = cur(); if (!pages[r]) { if (V3.refresh) V3.refresh(); return; } // a v10 page shows a save too
       const main = document.getElementById("main"); if (!main || !S[r]) return;
       const keep = {}; main.querySelectorAll(".w4-tbox, .w4-evl, .w4-rec, .w4-evd, .w4-dec").forEach((el, i) => { keep[el.className.split(" ")[0] + i] = el.scrollTop; });
       const top = main.scrollTop, fo = document.activeElement, fsel = fo && main.contains(fo) ? focusKey(fo) : null;
@@ -795,6 +796,7 @@
     const t = e.target && e.target.closest ? e.target.closest("[data-w4]") : null; if (!t) return;
     if (t.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
     const fn = ACT[t.dataset.w4]; if (!fn) return;
+    if (/^(open\.ctl|open\.ev|g\.open)$/.test(t.dataset.w4) && t.closest("#w4dlg")) closeDlg(true); // a record link in Review or History goes to the record
     if (t.type !== "checkbox") e.preventDefault();
     fn(t.dataset.arg, t);
   });
