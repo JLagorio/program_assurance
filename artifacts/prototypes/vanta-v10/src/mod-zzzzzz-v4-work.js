@@ -124,7 +124,7 @@
     // the reversal's own "was" is the value it reverses, so reverting a reversal writes what its diff shows
     if (o.t === "ctl.owner" || o.t === "fnd.owner") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { name: o.was || "", was: o.name || "" }), revert: true });
     if (o.t === "ctl.impl") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { text: o.was || "", was: o.text || "" }), revert: true });
-    if (o.t === "ev.state") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { state: o.was || "pending", note: "", was: o.state }), revert: true });
+    if (o.t === "ev.state") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { state: o.was || "pending", note: o.wasNote || "", was: o.state, wasNote: o.note || "" }), revert: true });
     return null;
   }
   function save() {
@@ -308,7 +308,7 @@
   function effEvState(id) { const s = stagedOf(evKey(id)); const a = art(id) || {}; return s ? { v: s.op.state, note: s.op.note, staged: true, cid: s.id } : { v: a.state || "pending", staged: false }; }
   function stageReview(id, state, note) {
     const a = art(id) || {}, was = a.state || "pending";
-    stage({ key: evKey(id), rec: `ev:${id}`, label: a.title ? (a.title.length > 60 ? a.title.slice(0, 57) + "…" : a.title) : id, field: "Review", before: evState(was)[0], after: evState(state)[0] + (note ? `: ${note}` : ""), keepSame: false, op: { t: "ev.state", id, state, note, was } });
+    stage({ key: evKey(id), rec: `ev:${id}`, label: a.title ? (a.title.length > 60 ? a.title.slice(0, 57) + "…" : a.title) : id, field: "Review", before: evState(was)[0], after: evState(state)[0] + (note ? `: ${note}` : ""), keepSame: false, op: { t: "ev.state", id, state, note, was, wasNote: ((K.get("evd.state") || {})[id] || {}).note || "" } });
   }
   const fKey = (id) => `fnd:${id}:owner`;
   function effFOwner(f) { const s = stagedOf(fKey(f.id)); return s ? { v: s.op.name, staged: true } : { v: f.owner || "", staged: false }; }
