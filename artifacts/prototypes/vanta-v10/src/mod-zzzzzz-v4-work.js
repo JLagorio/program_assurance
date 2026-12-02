@@ -714,7 +714,7 @@
         + ((r.components || []).length ? sec("Allocated to", r.components.length, "", `<p class="w4-mu">${esc(r.components.join(", "))}</p>`) : "");
     } };
   const gStep = (k, d) => { const c = RG[k], U = ug(k), R = gRows(k), i = R.findIndex((x) => c.id(x) === U.open), j = Math.max(0, Math.min(R.length - 1, i < 0 ? 0 : i + d)); if (!R[j]) return; U.open = c.id(R[j]); U.page = Math.floor(j / PAGE); redraw(); showRow(`[data-w4g="${k}"][data-w4row="${CSS.escape(U.open)}"]`); };
-  const ROUTE = { findings: "findings", risks: "risks", reqs: "requirements" };
+  const ROUTE = { findings: "findings", risks: "risks", reqs: "requirements", asm: "assessments", docs: "documents" };
   function gOpen(k, id) { const c = RG[k], U = ug(k); U.open = id; U.tab = "work"; if (!gRows(k).some((x) => c.id(x) === id)) { U.chip = "all"; U.q = ""; } const i = gRows(k).findIndex((x) => c.id(x) === id); if (i >= 0) U.page = Math.floor(i / PAGE); if (cur() !== ROUTE[k]) location.hash = ROUTE[k]; else redraw(); showRow(`[data-w4g="${k}"][data-w4row="${CSS.escape(id)}"]`); }
   const split2 = (a) => { const i = a.indexOf("|"); return [a.slice(0, i), a.slice(i + 1)]; };
   const GACT = {
@@ -736,7 +736,92 @@
 
   // ═══════════════════════ Drawing ═══════════════════════
   const ORIG = {};
-  const pages = { "my-work": workPage, controls: ctlPage, evidence: evPage, findings: () => gPage("findings"), risks: () => gPage("risks"), requirements: () => gPage("reqs") };
+
+  // ——— Assessments: campaigns, cyber tests and monitoring checks ———
+  const who = (n) => (n ? `<span class="w4-who">${avatar(n, "xs")}<span>${esc(n)}</span></span>` : "");
+  const ASTP = { Active: "info", Planned: "none", Proposed: "none", Completed: "ok", Overdue: "bad", "Due soon": "warn", "On schedule": "ok" };
+  const AKIND = { control: "Control assessment", cyber: "Cyber test", check: "Monitoring check" };
+  const asms = () => (PA.v3e && PA.v3e.assessmentList ? PA.v3e.assessmentList() : []);
+  const asmFindings = (id) => fOpen().filter((f) => f.asm === id);
+  const asmWin = (a) => (a.kind === "check" ? `${esc(a.cadence || "")}${a.due ? ` · <span class="${a.status === "Overdue" ? "w4-late" : ""}">${md(a.due)}</span>` : ""}` : a.window ? esc(a.window) : a.from ? `${md(a.from)} – ${md(a.to)}` : "");
+  RG.asm = { title: "Assessments", noun: "Assessment", rec: "asm", owner: false, rows: asms, id: (a) => a.id, text: (a) => `${a.name} ${a.lead || ""} ${AKIND[a.kind]}`,
+    label: (a) => a.short || a.name, heading: (a) => a.short || a.name, name: (a) => `<span class="w4-rt">${esc(a.short || a.name)}</span>`,
+    chips: [["all", "All", () => true], ["control", "Control", (a) => a.kind === "control"], ["cyber", "Cyber tests", (a) => a.kind === "cyber"], ["check", "Checks", (a) => a.kind === "check"], ["overdue", "Overdue", (a) => a.status === "Overdue", "bad"]],
+    cols: [{ h: "Status", col: "c-st", cell: (a) => pill([a.status, ASTP[a.status] || "none"]) }, { h: "Window", col: "c-ow", wide: true, cell: (a) => `<span class="w4-mu">${asmWin(a)}</span>` },
+      { h: "Findings", col: "c-n", cls: "num", cell: (a) => { const n = asmFindings(a.id).length + (a.cyf || 0); return n ? fmt(n) : ""; } },
+      { h: "Lead", col: "c-ow", cell: (a) => who(a.lead) }],
+    pills: (a) => `${pill([a.status, ASTP[a.status] || "none"])}<span class="w4-tag">${esc(AKIND[a.kind] || a.kind)}</span>`,
+    body: (a) => { const fs = asmFindings(a.id);
+      return props([["Lead", a.lead ? `${avatar(a.lead, "xs")}${esc(a.lead)}` : ""], [a.kind === "check" ? "Cadence" : "Window", asmWin(a)], a.lastRun && ["Last run", esc(a.lastRun)], a.nruns && ["Runs", fmt(a.nruns)], a.phase && ["Phase", esc(a.phase)], a.ssp && ["SSP", esc(a.ssp)],
+          a.route && ["Page", `<a class="w4-lk" href="#${esc(a.route)}">Open</a>`]])
+        + sec("Findings", fs.length, "", fs.length ? `<ul class="w4-li">${fs.slice(0, 50).map((f) => `<li>${pill(fSev(f))}<button type="button" class="w4-li-t as-link" data-w4="g.open" data-arg="findings|${esc(f.id)}">${esc(f.title)}</button></li>`).join("")}</ul>` : "")
+        + ((a.covers || []).length ? sec("Controls", a.covers.length, "", `<div class="w4-claim-c">${chipsOf(a.covers, "open.ctl")}</div>`) : ""); } };
+
+  // ——— Documents ———
+  const DST = { Approved: "ok", "In review": "info", Draft: "none", "Changes requested": "warn", Expired: "bad", "Not started": "none" };
+  const DKIND = { plan: "Plan", policy: "Policy", categorization: "Categorization", agreement: "Agreement" };
+  const docs = () => fact("documents") || [];
+  RG.docs = { title: "Documents", noun: "Document", rec: "doc", owner: false, rows: docs, id: (d) => d.id, text: (d) => `${d.name} ${d.kind} ${d.state}`,
+    label: (d) => d.name, heading: (d) => d.name, name: (d) => `<span class="w4-rt">${esc(d.name)}</span>`,
+    chips: [["all", "All", () => true]].concat(Object.keys(DST).map((s) => [s, s, (d) => d.state === s, DST[s]])),
+    cols: [{ h: "State", col: "c-st", cell: (d) => pill([d.state, DST[d.state] || "none"]) }, { h: "Kind", col: "c-n2", cell: (d) => `<span class="w4-mu">${esc(DKIND[d.kind] || d.kind)}</span>` },
+      { h: "Revision", col: "c-n", cls: "num", wide: true, cell: (d) => esc(d.revision || "") }],
+    pills: (d) => `${pill([d.state, DST[d.state] || "none"])}<span class="w4-tag">${esc(DKIND[d.kind] || d.kind)}</span>`,
+    body: (d) => props([["Revision", esc(d.revision || "")], ["Kind", esc(DKIND[d.kind] || d.kind)], d.route && ["Document", `<a class="w4-btn sm" href="#${esc(d.route)}">Open</a>`]]) };
+
+  // ——— Authorization: the decision in force, its conditions, the decisions, the checks ———
+  const longD = (d) => (d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
+  const CKST = { overdue: ["Overdue", "bad"], soon: ["Due soon", "warn"], ok: ["On schedule", "ok"] };
+  function authPage() {
+    const A = fact("authorizations") || [], inForce = A.filter((a) => a.decided && (!a.atd || a.atd >= TODAY)).slice(-1)[0] || null;
+    const conds = fact("conditions") || [], open = conds.filter((c) => !c.closed), checks = fact("checks") || [];
+    const tile = (label, n, tone, href) => `<a class="w4-tile${tone ? " t-" + tone : ""}" href="#${esc(href)}"><b>${fmt(n)}</b><span>${esc(label)}</span></a>`;
+    const late = (d) => d && d < TODAY;
+    return `<div class="main w4-main"><div class="w4 w4-page" data-w4page="authorization">
+      <header class="w4-ph"><div><h1>Authorization</h1></div>${inForce ? pill([inForce.type, "ok"]) : ""}<span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
+      <div class="w4-tiles">${tile("Open conditions", open.length, open.some((c) => late(c.due)) ? "bad" : "", "authorization")}${tile("Checks overdue", checks.filter((c) => c.state === "overdue").length, "bad", "assessments")}${tile("Checks due soon", checks.filter((c) => c.state === "soon").length, "warn", "assessments")}</div>
+      ${inForce ? `<section class="w4-card"><h2>In force</h2>${props([["Decision", esc(inForce.type)], ["Signed", longD(inForce.decided)], ["By", `${avatar(inForce.by, "xs")}${esc(inForce.by || "")}`], ["Ends", longD(inForce.atd)], ["Covers", esc(inForce.scope || "")]])}</section>` : ""}
+      <section class="w4-card"><h2>Conditions <span class="w4-n sm">${fmt(open.length)}</span></h2>
+        ${conds.length ? `<div class="w4-tbox"><table class="w4-t"><thead><tr><th>Condition</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>${conds.map((c) => `<tr><td class="w4-nm"><span class="w4-rt">${esc(c.t)}</span></td><td>${who(c.owner)}</td><td>${dueCell(c.due, !c.closed && late(c.due))}</td><td>${c.closed ? pill(["Closed", "ok"]) : pill(["Open", late(c.due) ? "bad" : "info"])}</td></tr>`).join("")}</tbody></table></div>` : `<div class="w4-q0">None</div>`}</section>
+      <section class="w4-card"><h2>Decisions <span class="w4-n sm">${fmt(A.length)}</span></h2>
+        <ul class="w4-li">${A.map((a) => `<li>${pill([a.type, a.decided ? (a.atd && a.atd < TODAY ? "none" : "ok") : "none"])}<span class="w4-li-t">Increment ${esc(a.inc)}</span><span class="w4-mu">${a.decided ? `${md(a.decided)} · ${esc(a.by || "")}` : a.planned ? `Planned ${md(a.planned)}` : ""}</span></li>`).join("")}</ul></section>
+      <section class="w4-card"><h2>Monitoring checks <span class="w4-n sm">${fmt(checks.length)}</span></h2>
+        <div class="w4-tbox"><table class="w4-t"><thead><tr><th>Check</th><th>Status</th><th>Next</th><th>Owner</th><th class="num">Failing</th></tr></thead><tbody>${checks.map((c) => `<tr><td class="w4-nm"><button type="button" class="w4-rn" data-w4="g.open" data-arg="asm|chk-${esc(c.id)}"><span class="w4-rt">${esc(c.name)}</span></button></td><td>${pill(CKST[c.state] || ["", "none"])}</td><td>${dueCell(c.due, c.state === "overdue")}</td><td>${who(c.owner)}</td><td class="num">${c.failing ? `<span class="w4-late">${fmt(c.failing)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div></section>
+    </div></div>`;
+  }
+
+  // ——— Overview: where the program stands, and what is next ———
+  function overviewPage() {
+    const sys = (PA.SSP && PA.SSP.system) || {}, R = rowsAll(), sat = R.filter((r) => r.status === "satisfied").length;
+    const F = fOpen(), Rk = risks(), A = fact("authorizations") || [], inForce = A.filter((a) => a.decided && (!a.atd || a.atd >= TODAY)).slice(-1)[0] || null;
+    const ng = fact("nextGate"), g = ng ? fact("gate", ng.id) || ng : null, setup = fact("setup") || { steps: [] }, team = (fact("people") || []).filter((p) => p.rmf);
+    const pend = arts().filter((a) => a.state === "pending").length;
+    const tile = (label, n, sub, tone, act, arg) => `<button type="button" class="w4-tile${tone ? " t-" + tone : ""}" data-w4="${act}" data-arg="${esc(arg)}"><b>${n}</b><span>${esc(label)}</span>${sub ? `<i>${sub}</i>` : ""}</button>`;
+    const ctlTile = `<button type="button" class="w4-tile" data-w4="ov.ctl" data-arg="satisfied"><span class="w4-ring sm" style="--p:${Math.round((sat / Math.max(1, R.length)) * 100)}"></span><b>${fmt(sat)}<small>/${fmt(R.length)}</small></b><span>Controls satisfied</span></button>`;
+    return `<div class="main w4-main"><div class="w4 w4-page" data-w4page="overview">
+      <header class="w4-ph"><div><h1>${esc(sys.name || "Overview")}</h1></div>${inForce ? pill([inForce.type, "ok"]) : ""}<span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="history">History</button></header>
+      <div class="w4-tiles">${ctlTile}
+        ${tile("Open findings", fmt(F.length), `${fmt(F.filter(fLate).length)} late`, F.some(fLate) ? "bad" : "", "ov.go", "findings|late")}
+        ${tile("Open risks", fmt(Rk.length), `${fmt(Rk.filter((r) => !effROwner(r).v).length)} no owner`, "", "ov.go", "risks|noowner")}
+        ${tile("Evidence to review", fmt(pend), "", pend ? "warn" : "", "ov.ev", "pending")}
+        ${tile("No requirement", fmt(R.filter((r) => r.status === "no_requirement").length), "", "", "ov.ctl", "no_requirement")}</div>
+      <div class="w4-cols">
+        ${g ? `<section class="w4-card"><h2>Next gate</h2><div class="w4-gate"><b>${esc(g.title || g.name)}</b>${g.status ? pill([g.status, "info"]) : ""}<span class="w4-sp"></span>${g.due ? `<span class="${g.due < TODAY ? "w4-late" : "w4-mu"}">${md(g.due)}</span>` : ""}</div>
+          <div class="w4-bar" role="img" aria-label="${fmt(g.ready)} of ${fmt(g.total)} ready"><i style="width:${Math.round((g.ready / Math.max(1, g.total)) * 100)}%"></i></div><p class="w4-mu">${fmt(g.ready)} / ${fmt(g.total)} ready</p></section>` : ""}
+        <section class="w4-card"><h2>Next up <span class="w4-n sm">${fmt(setup.steps.filter((s) => !s.done).length)}</span></h2>
+          <ul class="w4-li">${setup.steps.map((s) => `<li class="${s.done ? "is-done" : ""}"><span class="w4-chk${s.done ? " on" : ""}" aria-hidden="true">${s.done ? "✓" : ""}</span>${s.route ? `<a class="w4-li-t as-link" href="#${esc(s.route)}">${esc(s.label)}</a>` : `<span class="w4-li-t">${esc(s.label)}</span>`}</li>`).join("")}</ul></section>
+        <section class="w4-card"><h2>Team <span class="w4-n sm">${fmt(team.length)}</span></h2>
+          <ul class="w4-li">${team.map((p) => `<li>${avatar(p.name, "xs")}<span class="w4-li-t">${esc(p.name)}</span><span class="w4-tag">${esc(p.rmf)}</span></li>`).join("")}</ul></section>
+      </div>
+    </div></div>`;
+  }
+  Object.assign(GACT, {
+    "ov.go": (a) => { const [k, chip] = split2(a); const U = ug(k); U.chip = chip; U.q = ""; U.page = 0; U.open = null; location.hash = ROUTE[k]; },
+    "ov.ctl": (st) => { const U = UI.c; U.chip = st; U.fam = ""; U.q = ""; U.page = 0; U.open = null; U.codes = null; location.hash = "controls"; },
+    "ov.ev": () => { UI.e.chip = "pending"; UI.e.q = ""; UI.e.open = null; location.hash = "evidence"; },
+  });
+
+  const pages = { "my-work": workPage, controls: ctlPage, evidence: evPage, findings: () => gPage("findings"), risks: () => gPage("risks"), requirements: () => gPage("reqs"), assessments: () => gPage("asm"), documents: () => gPage("docs"), authorization: authPage, overview: overviewPage };
   function install() {
     for (const [route, fn] of Object.entries(pages)) {
       const old = S[route]; ORIG[route] = old;
@@ -862,7 +947,7 @@
       if (k === "x") { const row = tg.closest && tg.closest("[data-w4row]"), code = row ? row.dataset.w4row : UI.c.open; if (!code) return; e.preventDefault(); UI.c.sel.has(code) ? UI.c.sel.delete(code) : UI.c.sel.add(code); redraw(); return; }
       if (k === "escape" && UI.c.open) { e.preventDefault(); ACT["c.close"](); return; }
     }
-    const gk = { findings: "findings", risks: "risks", requirements: "reqs" }[r];
+    const gk = { findings: "findings", risks: "risks", requirements: "reqs", assessments: "asm", documents: "docs" }[r];
     if (gk && wsx()) {
       const k = e.key.toLowerCase(), U = ug(gk);
       if ((k === "j" || k === "arrowdown" || k === "k" || k === "arrowup") && U.open) { e.preventDefault(); gStep(gk, k === "j" || k === "arrowdown" ? 1 : -1); return; }

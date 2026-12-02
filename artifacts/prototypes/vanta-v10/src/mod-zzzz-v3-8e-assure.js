@@ -464,6 +464,7 @@
   const assessments = () => memo("assessments", build);
   const byId = (id) => assessments().find((a) => a.id === id) || null;
   E.hooks({ assessmentById: byId });
+  E.assessmentList = assessments; E.assessmentOf = byId; // read by v4's Assessments register
   // The controls an assessment holds, and how far its objectives are judged.
   const ctlsOf = (id) => memo("asmctl:" + id, () => { const a = byId(id); if (!a || a.kind !== "control" || !r3()) return []; if (a.made) return a.controls || []; if (id === "init") return []; if (id === "exp") return SSP.controls.map((c) => c.c || c.code).filter((code) => { const c = r3().campaignOf(code); return c && c.id === "exp"; }); return r3().planCodes(id); });
   const ctlDet = (code) => { const s = CH.st(code); if (s.det) return { det: s.det, draft: !s.published }; const mine = r3() && Object.keys(objState(code)).length ? r3().derived(code) : null; if (mine) return { det: mine, draft: r3().draftsOf(code).length > 0 }; const d = INC2()[code]; if (d && d !== "not_assessed") return { det: d, draft: !(CH.inc2 && CH.inc2()), whole: true }; return null; };

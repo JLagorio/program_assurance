@@ -339,3 +339,37 @@ html.v4 .v8b-mu, html.v4 .v8d-mu, html.v4 .a-docs-mu, html.v4 .a-risk-mu, html.v
 .w4-t col.c-n { width: 96px; }
 .w4-li .w4-pill, .w4-li .w4-tag, .w4-li .w4-lk { flex: none; }
 .w4 section.w4-rs > * { min-width: 0; } .w4 .w4-rec, .w4 .w4-rec > *, .w4-list { min-width: 0; }
+
+/* Overview and Authorization: tiles, cards, a gate's bar */
+.w4-page { max-width: 1120px; }
+.w4-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.w4-tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--w4-r); background: var(--canvas); min-width: 0; }
+.w4-tile:hover { border-color: var(--line-strong); box-shadow: 0 1px 3px rgb(20 40 70 / 0.08); }
+.w4-tile:focus-visible { outline: 2px solid var(--focus, #2f6fe4); outline-offset: 2px; }
+.w4-tile b { grid-column: 1 / -1; font-size: 22px; font-weight: 650; line-height: 28px; font-variant-numeric: tabular-nums; }
+.w4-tile b small { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.w4-tile span { font-size: 12.5px; color: var(--ink-2); }
+.w4-tile i { font-style: normal; font-size: 12px; color: var(--ink-3); justify-self: end; }
+.w4-tile.t-bad b { color: var(--bad); } .w4-tile.t-warn b { color: #b06f00; }
+.w4-tile .w4-ring.sm { grid-row: 1; grid-column: 2; justify-self: end; width: 22px; height: 22px; }
+.w4-tile .w4-ring.sm::before { inset: 3px; }
+.w4-tile .w4-ring.sm ~ b { grid-column: 1; grid-row: 1; }
+.w4-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.w4-card { border: 1px solid var(--line); border-radius: var(--w4-r); background: var(--canvas); padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.w4-card h2 { margin: 0; font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 6px; }
+.w4-card .w4-tbox { border: 0; border-radius: 0; margin: 0 -16px -14px; border-top: 1px solid var(--line); }
+.w4-gate { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.w4-bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.w4-bar i { display: block; height: 100%; background: var(--ok); }
+.w4-card > p.w4-mu { margin: -6px 0 0; font-size: 12px; }
+.w4-chk { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; font-size: 10px; color: #fff; }
+.w4-chk.on { background: var(--ok); border-color: var(--ok); }
+.w4-li li.is-done .w4-li-t { color: var(--ink-3); text-decoration: line-through; }
+.w4-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: 13px; }
+.w4-who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w4-card > *, .w4-cols > * { min-width: 0; }
+.w4-card .w4-li li { min-width: 0; }
+.w4-card .w4-li-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w4-card .w4-t .w4-rt { white-space: normal; }
+.w4-page .w4-ph > div { flex: 0 1 auto; }
+.w4-tile span, .w4-tile i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
