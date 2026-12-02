@@ -59841,9 +59841,17 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
 
   // ═══════════════════════ Registers: findings, risks, requirements (one shape) ═══════════════════════
   const RG = {}, UG = {};
-  const ug = (k) => (UG[k] = UG[k] || { chip: "all", q: "", open: null, tab: "work", sel: new Set(), page: 0 });
-  function gRows(k) { const c = RG[k], U = ug(k), s = U.q.trim().toLowerCase(), ch = c.chips.find((x) => x[0] === U.chip) || c.chips[0]; return c.rows().filter((r) => ch[2](r) && (!s || c.text(r).toLowerCase().includes(s))); }
+  const ug = (k) => (UG[k] = UG[k] || { chip: "all", q: "", open: null, tab: "work", sel: new Set(), page: 0, extra: null });
+  // a view another page sets (rsk.view, fnd.view) opens the register on it: its chip, search and one more filter (a technique, a control, a severity)
+  function gTake(k) {
+    const c = RG[k]; if (!c.take || !K.get) return; const key = c.take.key, v = K.get(key); if (!v || typeof v !== "object") return;
+    const used = c.take.keys.filter((x) => v[x] != null && v[x] !== ""); if (!used.length) return;
+    const U = ug(k), t = c.take.map(v); U.chip = c.chips.some((x) => x[0] === t.chip) ? t.chip : "all"; U.q = v.q || ""; U.extra = t.extra || null; U.page = 0; U.sel.clear(); U.open = null;
+    const rest = Object.assign({}, v); for (const x of c.take.keys) delete rest[x]; K.set(key, rest);
+  }
+  function gRows(k) { const c = RG[k], U = ug(k), s = U.q.trim().toLowerCase(), ch = c.chips.find((x) => x[0] === U.chip) || c.chips[0], ex = U.extra; return c.rows().filter((r) => ch[2](r) && (!ex || ex.pred(r)) && (!s || c.text(r).toLowerCase().includes(s))); }
   function gPage(k) {
+    gTake(k);
     const c = RG[k], U = ug(k), all = c.rows(), R = gRows(k), n = R.length, pages = Math.max(1, Math.ceil(n / PAGE));
     U.page = Math.min(U.page, pages - 1);
     const slice = R.slice(U.page * PAGE, U.page * PAGE + PAGE), sel = [...U.sel].filter((id) => all.some((r) => c.id(r) === id));
@@ -59855,7 +59863,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     return `<div class="main w4-main"><div class="w4 w4-split${U.open ? " has-rec" : ""}" data-w4page="${esc(k)}">
       <div class="w4-list">
         <header class="w4-ph"><div><h1>${esc(c.title)} <span class="w4-n">${fmt(all.length)}</span></h1></div><span class="w4-sp"></span>${c.create ? c.create() : ""}<button type="button" class="w4-btn" data-w4="history">History</button></header>
-        <div class="w4-chips" role="group" aria-label="Filter">${c.chips.map((ch) => `<button type="button" class="w4-chip${U.chip === ch[0] ? " on" : ""}" aria-pressed="${U.chip === ch[0]}" data-w4="g.chip" data-arg="${esc(k)}|${esc(ch[0])}">${ch[3] ? `<i class="w4-sw t-${ch[3]}" aria-hidden="true"></i>` : ""}${esc(ch[1])} <span>${fmt(chipN(ch))}</span></button>`).join("")}</div>
+        <div class="w4-chips" role="group" aria-label="Filter">${c.chips.map((ch) => `<button type="button" class="w4-chip${U.chip === ch[0] ? " on" : ""}" aria-pressed="${U.chip === ch[0]}" data-w4="g.chip" data-arg="${esc(k)}|${esc(ch[0])}">${ch[3] ? `<i class="w4-sw t-${ch[3]}" aria-hidden="true"></i>` : ""}${esc(ch[1])} <span>${fmt(chipN(ch))}</span></button>`).join("")}${U.extra ? `<button type="button" class="w4-chip on" data-w4="g.unextra" data-arg="${esc(k)}" aria-label="Remove filter ${esc(U.extra.label)}">${esc(U.extra.label)} <span aria-hidden="true">×</span></button>` : ""}</div>
         <div class="w4-tb">${sel.length ? `<div class="w4-bulk" role="toolbar" aria-label="${fmt(sel.length)} selected"><b>${fmt(sel.length)} selected</b><button type="button" class="w4-btn sm" data-w4="g.bulkowner" data-arg="${esc(k)}">Owner</button><span class="w4-sp"></span><button type="button" class="w4-lk" data-w4="g.selclear" data-arg="${esc(k)}">Clear</button></div>`
           : `<input type="search" class="w4-q-in" placeholder="Search" aria-label="Search ${esc(c.title)}" value="${esc(U.q)}" data-w4in="g.q:${esc(k)}">`}</div>
         <div class="w4-tbox"><table class="w4-t"><colgroup>${c.owner ? `<col class="c-cb">` : ""}<col>${cols.map((x) => `<col class="${x.col || ""}">`).join("")}</colgroup><thead><tr>${c.owner ? `<th class="w4-cb"><input type="checkbox" aria-label="Select this page" data-w4="g.selpage" data-arg="${esc(k)}"${allOn ? " checked" : ""}></th>` : ""}<th>${esc(c.noun)}</th>${cols.map((x) => `<th class="${x.cls || ""}">${esc(x.h)}</th>`).join("")}</tr></thead>
@@ -59889,6 +59897,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     label: (f) => (f.title.length > 60 ? f.title.slice(0, 57) + "…" : f.title), heading: (f) => f.title,
     name: (f) => `<span class="w4-rt">${esc(f.title)}</span>`,
     chips: [["all", "All", () => true], ["issue", "Issues", (f) => f.kind === "issue"], ["af", "Assessment", (f) => f.kind === "af"], ["stig", "STIG", (f) => f.kind === "stig"], ["vuln", "Vulnerabilities", (f) => f.kind === "vuln"], ["late", "Late", fLate, "bad"], ["noowner", "No owner", (f) => !effFOwner(f).v]],
+    take: { key: "fnd.view", keys: ["chip", "q", "sev", "ctl"], map: (v) => {
+      const P = [], L = []; if (v.ctl) { L.push(v.ctl); P.push((f) => f.control === v.ctl); } if (v.sev) { L.push((SEV[v.sev] || [v.sev])[0]); P.push((f) => f.sev === v.sev); }
+      if (v.chip === "poam" && PA.v3e && PA.v3e.CHIPF) { L.push("POA&M"); P.push(PA.v3e.CHIPF.poam); }
+      return { chip: v.chip === "late" || v.chip === "noowner" ? v.chip : "all", extra: P.length ? { label: L.join(" · "), pred: (f) => P.every((q) => q(f)) } : null }; } },
     cols: [{ h: "Severity", col: "c-st", cell: (f) => pill(fSev(f)) }, { h: "Control", col: "c-n2", wide: true, cell: (f) => (f.control ? `<button type="button" class="w4-tagbtn" data-w4="open.ctl" data-arg="${esc(f.control)}">${esc(f.control)}</button>` : "") },
       { h: "Owner", col: "c-ow", cell: (f) => ownerCell("pick.fowner", f.id, effFOwner(f)) }, { h: "Due", col: "c-n2", wide: true, cell: (f) => dueCell(f.due, fLate(f)) }],
     pills: (f) => `${pill(fSev(f))}<span class="w4-tag">${esc(KIND[f.kind] || f.kind)}</span>${fLate(f) ? `<span class="w4-tag bad">Late</span>` : ""}`,
@@ -59908,6 +59920,10 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   RG.risks = { title: "Risks", noun: "Risk", rec: "rsk", owner: true, rows: risks, id: (r) => r.id, text: (r) => `${r.title} ${effROwner(r).v} ${(r.tech || []).map((t) => t.join(" ")).join(" ")}`,
     label: (r) => (r.title.length > 60 ? r.title.slice(0, 57) + "…" : r.title), heading: (r) => r.title, name: (r) => `<span class="w4-rt">${esc(r.title)}</span>`,
     chips: [["all", "All", () => true], ["critical", "Critical", (r) => r.sev === "critical", "bad"], ["high", "High", (r) => r.sev === "high", "bad"], ["late", "Late", rLate, "warn"], ["noowner", "No owner", (r) => !effROwner(r).v]],
+    take: { key: "rsk.view", keys: ["chip", "q", "sev", "tech"], map: (v) => {
+      const sevChip = v.sev === "critical" || v.sev === "high", chip = v.chip === "noowner" || v.chip === "late" ? v.chip : sevChip ? v.sev : "all";
+      const ex = v.tech ? { label: v.tech, pred: (r) => (r.tech || []).some((t) => t[0] === v.tech) } : v.sev && !(sevChip && chip === v.sev) ? { label: (SEV[v.sev] || [v.sev])[0], pred: (r) => r.sev === v.sev } : null;
+      return { chip, extra: ex && v.tech && v.sev ? { label: `${ex.label} · ${(SEV[v.sev] || [v.sev])[0]}`, pred: (r) => ex.pred(r) && r.sev === v.sev } : ex }; } },
     cols: [{ h: "Severity", col: "c-st", cell: (r) => pill(SEV[r.sev]) }, { h: "L × I", col: "c-n2", wide: true, cell: (r) => `<span class="w4-mu">${esc(LV[r.lik] || r.lik || "")} × ${esc(LV[r.imp] || r.imp || "")}</span>` },
       { h: "Owner", col: "c-ow", cell: (r) => ownerCell("pick.rowner", r.id, effROwner(r)) }, { h: "Due", col: "c-n2", wide: true, cell: (r) => dueCell(r.due, rLate(r)) }],
     pills: (r) => `${pill(SEV[r.sev])}${r.resp ? `<span class="w4-tag">${esc(RESPW[r.resp] || r.resp)}</span>` : ""}${rLate(r) ? `<span class="w4-tag bad">Late</span>` : ""}`,
@@ -59962,6 +59978,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function gOpen(k, id) { const c = RG[k], U = ug(k); U.open = id; U.tab = "work"; if (!gRows(k).some((x) => c.id(x) === id)) { U.chip = "all"; U.q = ""; } const i = gRows(k).findIndex((x) => c.id(x) === id); if (i >= 0) U.page = Math.floor(i / PAGE); if (cur() !== ROUTE[k]) location.hash = ROUTE[k]; else redraw(); showRow(`[data-w4g="${k}"][data-w4row="${CSS.escape(id)}"]`); }
   const split2 = (a) => { const i = a.indexOf("|"); return [a.slice(0, i), a.slice(i + 1)]; };
   const GACT = {
+    "g.unextra": (k) => { const U = ug(k); U.extra = null; U.page = 0; redraw(); },
     "g.chip": (a) => { const [k, v] = split2(a); const U = ug(k); U.chip = v; U.page = 0; redraw(); },
     "g.open": (a, el) => { const [k, id] = split2(a); gOpen(k, id); if (el && el.dataset.tab === "act") { ug(k).tab = "act"; redraw(); } },
     "g.close": (k) => { const U = ug(k), id = U.open; U.open = null; redraw(); setTimeout(() => { const b = document.querySelector(`[data-w4g="${k}"][data-w4row="${CSS.escape(id)}"] .w4-rn`); if (b) b.focus(); }, 30); },
