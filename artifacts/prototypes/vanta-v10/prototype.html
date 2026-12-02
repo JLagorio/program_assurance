@@ -59268,8 +59268,21 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
       case "ctl.owner": own(op.code, op.name); break;
       case "ctl.map": fact("mapControl", op.req, op.code); break;
       case "ctl.unmap": fact("unmapControl", op.req, op.code); break;
-      case "ctl.ev": fact("linkEvidence", op.req, op.art); break;
-      case "ctl.unev": fact("unlinkEvidence", op.req, op.art); break;
+      case "ctl.ev": {
+        const t = (art(op.art) || {}).title, un = Object.assign({}, K.get("ctl.unev") || {});
+        if (t && (un[op.code] || []).includes(t)) { un[op.code] = un[op.code].filter((x) => x !== t); K.set("ctl.unev", un); }
+        fact("linkEvidence", op.req, op.art); break;
+      }
+      case "ctl.unev": {
+        // as lane C's own Remove evidence: the citation, then wherever the control keeps the artifact (its walk, its own list, or a mark)
+        fact("unlinkEvidence", op.req, op.art);
+        const t = (art(op.art) || {}).title || op.art, ch = V.chain, st = (ch && ch.st ? ch.st(op.code) : null) || {};
+        const mine = Object.assign({}, K.get("ctl.ev") || {}), un = Object.assign({}, K.get("ctl.unev") || {});
+        if ((st.ev === op.art || st.evTitle === t) && ch && ch.put) ch.put(op.code, { ev: null, evTitle: null, evReq: null });
+        else if ((mine[op.code] || []).some((x) => x.id === op.art || x.title === t)) { mine[op.code] = mine[op.code].filter((x) => x.id !== op.art && x.title !== t); K.set("ctl.ev", mine); }
+        if ((C() ? C().evOf(op.code) : []).some((x) => x.id === op.art || x.title === t)) { un[op.code] = (un[op.code] || []).concat([t]); K.set("ctl.unev", un); }
+        break;
+      }
       case "ctl.impl": fact("setImpl", op.code, null, { text: op.text }); break;
       case "ev.state": { const s = Object.assign({}, K.get("evd.state") || {}); if (op.state === "pending") delete s[op.id]; else s[op.id] = { state: op.state, at: TODAY, by: ME, note: op.note || "" }; K.set("evd.state", s); break; }
       case "fnd.owner": {
@@ -59286,13 +59299,16 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const o = e.op || {};
     const back = { ctl: { "ctl.map": "ctl.unmap", "ctl.unmap": "ctl.map", "ctl.ev": "ctl.unev", "ctl.unev": "ctl.ev" } }.ctl[o.t];
     if (back) return Object.assign({}, e, { id: uid(), key: e.key + ":undo", before: e.after, after: e.before, op: Object.assign({}, o, { t: back }), revert: true });
-    if (o.t === "ctl.owner" || o.t === "fnd.owner") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { name: o.was || "" }), revert: true });
-    if (o.t === "ctl.impl") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { text: o.was || "" }), revert: true });
-    if (o.t === "ev.state") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { state: o.was || "pending", note: "" }), revert: true });
+    // the reversal's own "was" is the value it reverses, so reverting a reversal writes what its diff shows
+    if (o.t === "ctl.owner" || o.t === "fnd.owner") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { name: o.was || "", was: o.name || "" }), revert: true });
+    if (o.t === "ctl.impl") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { text: o.was || "", was: o.text || "" }), revert: true });
+    if (o.t === "ev.state") return Object.assign({}, e, { id: uid(), before: e.after, after: e.before, op: Object.assign({}, o, { state: o.was || "pending", note: "", was: o.state }), revert: true });
     return null;
   }
   function save() {
     const L = pending(); if (!L.length) return;
+    // every change was made on WS-X90, and v10's stores write to the program in view: save there only
+    if (!wsx()) { toast("These changes are WS-X90's. Open WS-X90 to save them"); return; }
     const at = now(), done = [];
     for (const c of L) { try { apply(c.op); done.push(Object.assign({}, c, { at, by: ME })); } catch (e) { console.error("v4 save", e); } }
     put("log", done.concat(log()));
@@ -59312,7 +59328,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     if (!n) { b.innerHTML = ""; return; }
     const recs = new Set(pending().map((c) => c.rec)).size;
     b.innerHTML = `<span class="w4-bar-dot" aria-hidden="true"></span><span class="w4-bar-t"><b>${plural(n, "change")}</b> on ${plural(recs, "record")}, not saved</span>
-      <button type="button" class="w4-bar-b" data-w4="review">Review</button><button type="button" class="w4-bar-b" data-w4="discard">Discard</button><button type="button" class="w4-bar-b ink" data-w4="save">Save</button>`;
+      <button type="button" class="w4-bar-b" data-w4="review">Review</button><button type="button" class="w4-bar-b" data-w4="discard">Discard</button>${wsx() ? `<button type="button" class="w4-bar-b ink" data-w4="save">Save</button>` : `<button type="button" class="w4-bar-b ink" aria-disabled="true" data-w4="save" title="These changes are WS-X90's. Open WS-X90 to save them">Save in WS-X90</button>`}`;
   }
   function bump() { bar(); redraw(); }
 
@@ -59348,7 +59364,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     const L = pending();
     if (!L.length) { closeDlg(); return; }
     dlg(`Review ${plural(L.length, "change")}`, `<p class="w4-mu">Nothing is written until you save. Each change goes into its record's history.</p><ul class="w4-chs">${L.map((c) => changeRow(c, true)).join("")}</ul>`,
-      `<button type="button" class="w4-btn quiet" data-w4="discard">Discard all</button><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="dlg.close">Keep editing</button><button type="button" class="w4-btn ink" data-w4="save">Save ${plural(L.length, "change")}</button>`, true);
+      `<button type="button" class="w4-btn quiet" data-w4="discard">Discard all</button><span class="w4-sp"></span><button type="button" class="w4-btn" data-w4="dlg.close">Keep editing</button><button type="button" class="w4-btn ink" data-w4="save"${wsx() ? "" : ' aria-disabled="true" title="These changes are WS-X90\'s. Open WS-X90 to save them"'}>Save ${plural(L.length, "change")}</button>`, true);
   }
   function historyDlg(rec) {
     const L = log().filter((e) => !rec || e.rec === rec);
@@ -59722,7 +59738,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
   function install() {
     for (const [route, fn] of Object.entries(pages)) {
       const old = S[route]; ORIG[route] = old;
-      const g = function () { if (!wsx() && route !== "my-work") return old ? old.apply(this, arguments) : ""; try { return fn(); } catch (e) { console.error("v4", e); return old ? old.apply(this, arguments) : ""; } };
+      const g = function () { if (!wsx()) return old ? old.apply(this, arguments) : ""; try { return fn(); } catch (e) { console.error("v4", e); return old ? old.apply(this, arguments) : ""; } };
       if (old) { Object.keys(old).forEach((k) => { g[k] = old[k]; }); g.__v3marks = (old.__v3marks || []).slice(); }
       g.__v4 = true; S[route] = g;
     }
@@ -59850,6 +59866,7 @@ window.PA_PACK = {"packs":["pk/pack-0.jpg","pk/pack-1.jpg","pk/pack-2.jpg","pk/p
     }
   });
   window.addEventListener("hashchange", () => { closePicker(); closeAt(); setTimeout(bar, 0); });
+  if (V.on) V.on(() => setTimeout(bar, 0)); // a program switched keeps the bar's Save honest
   V.on((path) => { if (path === "*") { UI.c.sel.clear(); setTimeout(bar, 0); } });
 
   if (V3.ready) V3.ready(install); else setTimeout(install, 0);
