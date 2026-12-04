@@ -6772,6 +6772,14 @@ a.k3s-wire:hover::before, a.k3s-wire:hover::after { background: var(--sel); }
 .k3s-list .k3-table td.nw .num { font-size: 13.5px; }
 .k3s .k3-head-r > .k3-head-t { flex: 1 1 320px; }
 
+/* v3 SaaS: the system scope in the side nav, and the system chip by a page title */
+.sys-sw { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.sys-sw-l { font-size: 12px; color: #64748b; font-weight: 500; }
+.sys-sw details.k3-menu { flex: 1; min-width: 0; }
+.sys-sw details.k3-menu > summary { width: 100%; justify-content: space-between; }
+.sys-sw .k3-menu-l { min-width: 180px; }
+.sys-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #e8f1fc; color: #005bb8; font-size: 12px; font-weight: 600; margin-inline-start: 10px; white-space: nowrap; }
+
 /* ————————————————————————————————————————————————————————————————
    Program Assurance · v3 SaaS edition
    One finishing layer over V3: blue primary, orange accent, slate canvas, Inter, and the states a production app has
@@ -41396,6 +41404,315 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
   R(/^rec--(sys-asset|risk-asset)--/, (r) => { const id = dec(r.replace(/^rec--[\w-]+?--/, "")).split("|")[0], m = /^AST-1090(\d\d)$/.exec(id); return m ? route("CN-1091" + m[1], "software") : "system"; });
   V3.compareAs("system", "composition"); V3.compareAs(/^system-boundary/, "boundary"); V3.compareAs("system-connections", "interconnections");
   V3.compareAs(RE, (r) => { const m = RE.exec(r), c = m && D.component(m[1]); return !c ? "composition" : c.boundary === "inside" ? "rec--v7p-el--" + c.code : c.boundary === "connected" ? "interconnections" : "hosts"; });
+})();
+
+// ——— module mod-zzzzzzy-systems.js ———
+// v3 SaaS: a program holds more than one system. WS-X90 is two authorization boundaries: the Air vehicle (the airborne
+// subsystems, the boundary the existing ATO covers) and Ground support (the Ground Support Subsystem, CN-109006, split out
+// as its own boundary for Increment 2). Each system has its own categorization, control baseline, SSP and authorization.
+// The program keeps the team, the lifecycle and gates, requirements, findings and risks; those carry a System.
+// The scope ("all", "av", "gs") is chosen in the side nav under the program and kept for the session (K "sys.scope").
+//   All systems: Controls and Authorization list the systems; program-wide lists show a System column.
+//   One system:  Controls, System and Authorization show that boundary; program-wide lists keep its rows.
+(function () {
+  const PA = window.PA; if (!PA || !PA.v3 || !PA.v3k) return;
+  const V3 = PA.v3, K = PA.v3k, esc = PA.h.esc;
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const GS_ROOT = "CN-109006";
+  const SYS = {
+    av: { id: "av", name: "Air vehicle", code: "SYS-WSX90-AV", conf: "High", integ: "High", avail: "Moderate", impact: "High",
+      auth: "ATO with conditions", tone: "ok", until: "2029-09-17", ao: "R. Calloway", ssp: "SSP 3 · published Oct 30", next: "Sep 17, 2029", nextWhat: "ATO expires" },
+    gs: { id: "gs", name: "Ground support", code: "SYS-WSX90-GS", conf: "Moderate", integ: "Moderate", avail: "Low", impact: "Moderate",
+      auth: "IATT", tone: "warn", until: "2027-02-28", ao: "R. Calloway", ssp: "SSP 1 · draft", next: "Feb 26, 2027", nextWhat: "ATO decision" },
+  };
+  const ORDER = ["av", "gs"];
+  const wsx = () => (typeof V3.wsx === "function" ? V3.wsx() : true);
+  const scope = () => (wsx() ? K.get("sys.scope", "all") || "all" : "all");
+  const base = () => (location.hash || "#home").slice(1).split(/[?&]/)[0];
+  const md = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const fact = (n, ...a) => { try { return typeof V3.facts[n] === "function" ? V3.fact(n, ...a) : null; } catch (e) { return null; } };
+
+  // ——— Which components, and so which controls, each boundary holds ———
+  let CACHE = null;
+  const model = () => {
+    if (CACHE) return CACHE;
+    const comps = fact("components") || [];
+    const kids = {}; comps.forEach((c) => { (kids[c.parent] = kids[c.parent] || []).push(c.code); });
+    const gs = new Set(); const walk = (c) => { gs.add(c); (kids[c] || []).forEach(walk); }; walk(GS_ROOT);
+    const names = comps.filter((c) => gs.has(c.code)).map((c) => c.name);
+    const gsCtl = new Set(); gs.forEach((c) => (fact("controlsOf", c) || []).forEach((x) => gsCtl.add(x)));
+    const order = (a, b) => { const p = (s) => { const m = /^([A-Z]+)-(\d+)(?:\((\d+)\))?/.exec(s) || []; return [m[1] || s, +(m[2] || 0), +(m[3] || 0)]; }; const x = p(a), y = p(b); return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1] || x[2] - y[2]; };
+    const codes = [...gsCtl].sort(order);
+    CACHE = { gs, names, codes, count: comps.filter((c) => gs.has(c.code)).length };
+    return CACHE;
+  };
+  const ctl = (code) => fact("control", code) || { code, title: code, family: code.split("-")[0] };
+  const status = (code) => fact("status", code) || ctl(code).status || "no_requirement";
+  const STW = (s) => (PA.SSP && PA.SSP.STATUS && (PA.SSP.STATUS[s] || PA.SSP.STATUS.no_requirement)) || [s, ""];
+  const pill = (s) => K.status(STW(s)[0], STW(s)[1]);
+  const LADDER = ["no_requirement", "no_evidence", "not_assessed", "other_than_satisfied", "partially_satisfied", "satisfied"];
+  const stats = (id) => {
+    if (id === "av") { const c = fact("controls") || {}; const t = c.total || 0; return { total: t, sat: c.satisfied || 0, req: t - (c.no_requirement || 0), ev: t - (c.no_requirement || 0) - (c.no_evidence || 0), asd: (c.satisfied || 0) + (c.partially_satisfied || 0) + (c.other_than_satisfied || 0) }; }
+    const L = model().codes.map(status), n = (s) => L.filter((x) => LADDER.indexOf(x) >= LADDER.indexOf(s)).length;
+    return { total: L.length, sat: L.filter((x) => x === "satisfied").length, req: n("no_evidence"), ev: n("not_assessed"), asd: n("other_than_satisfied") };
+  };
+  const sysOfText = (t) => (model().names.some((n) => t.includes(n)) ? "gs" : "av");
+
+  // ——— Choosing the scope ———
+  const fndScope = (id) => { const v = Object.assign({}, K.get("fnd.view", {}) || {}); if (id === "gs") { v.comp = GS_ROOT; v.page = 0; } else if (v.comp === GS_ROOT) { v.comp = ""; v.page = 0; } K.set("fnd.view", v); };
+  const setScope = (id) => { K.set("sys.scope", id); fndScope(id); CACHE = null; K.redraw(); };
+  K.on("sys.scope", (id) => setScope(id));
+  K.on("sys.open", ([id, route]) => { K.set("sys.scope", id); fndScope(id); K.go(route); });
+  const scopeLabel = () => (scope() === "all" ? "All systems" : SYS[scope()].name);
+  const switcher = () => `<div class="sys-sw"><span class="sys-sw-l">System</span>${K.menu(scopeLabel(), [{ label: "All systems", act: "sys.scope", arg: "all" }].concat(ORDER.map((id) => ({ label: SYS[id].name, act: "sys.scope", arg: id }))), { sm: true })}</div>`;
+  const drawNav = () => {
+    const nav = document.getElementById("nav"); if (!nav) return; NAVS = scope();
+    const old = nav.querySelector(".sys-sw"); if (old) old.remove();
+    if (!wsx()) return;
+    const facts = nav.querySelector(".pn-facts");
+    if (facts) { const s = scope(); facts.innerHTML = `<span>PRG-1090</span><span>Impact ${esc(s === "all" ? "High" : SYS[s].impact)}</span>`; facts.insertAdjacentHTML("afterend", switcher()); }
+  };
+  if (typeof V3.navDrawn === "function") V3.navDrawn(drawNav);
+  let NAVS = null;
+  new MutationObserver(() => { const nav = document.getElementById("nav"); if (nav && wsx() && (!nav.querySelector(".sys-sw") || NAVS !== scope())) drawNav(); }).observe(document.body, { childList: true, subtree: true });
+
+  // ——— The systems, one row each ———
+  const sysRows = (route) => ORDER.map((id) => { const s = SYS[id], st = stats(id); return { act: "sys.open", arg: [id, route], cells: [esc(s.name), esc(s.impact), `<span class="num">${fmt(st.total)}</span>`, `<span class="num">${pct(st.sat, st.total)}%</span>`, K.status(s.auth, s.tone), esc(md(s.until))] }; });
+  const SYSCOLS = [{ label: "System" }, { label: "Impact" }, { label: "Controls", cls: "end" }, { label: "Satisfied", cls: "end" }, { label: "Authorization" }, { label: "Until", cls: "nw" }];
+  const systemsSection = (route) => K.section({ title: "Systems", count: ORDER.length, actions: K.btn("Add system", { sm: true, act: "sys.add" }), body: K.table({ cols: SYSCOLS, rows: sysRows(route), label: "Systems", keep: true }) });
+  K.on("sys.add", () => K.form({ title: "Add system", submit: "Add system", fields: [
+    { key: "name", label: "Name", required: true },
+    { key: "impact", label: "Impact", type: "select", half: true, options: ["Low", "Moderate", "High"], value: "Moderate" },
+    { key: "baseline", label: "Baseline", type: "select", half: true, options: ["NIST SP 800-53 Rev 5 Low", "NIST SP 800-53 Rev 5 Moderate", "NIST SP 800-53 Rev 5 High"], value: "NIST SP 800-53 Rev 5 Moderate" },
+    { key: "root", label: "Components", type: "select", options: (fact("components") || []).filter((c) => c.kind === "Subsystem").map((c) => [c.code, c.name]) },
+  ], onSubmit: (v) => { K.toast(`${v.name} added as a system of WS-X90`); return null; } }));
+
+  // ——— Overview: the systems under the header ———
+  V3.S("overview", (orig) => {
+    const html = orig(); if (!wsx()) return html;
+    const sec = systemsSection("controls");
+    const at = html.indexOf("</nav>", html.indexOf("k3-tabs")); if (at > 0) return html.slice(0, at + 6) + sec + html.slice(at + 6);
+    const h = html.indexOf("</header>"); return h > 0 ? html.slice(0, h + 9) + sec + html.slice(h + 9) : html;
+  });
+
+  // ——— Controls: one baseline a system ———
+  const gsLayers = (n) => { const mod = 287, add = Math.max(0, n - mod + 21), cn = mod + add - 17; return [["NIST SP 800-53 Rev 5 Moderate", "", mod], ["CNSSI 1253", `+${add} −17`, cn], ["Ground support tailoring", (n - cn >= 0 ? "+" : "−") + Math.abs(n - cn), n]]; };
+  const baseCard = (n, layers) => `<section class="k3-card k3c-base" aria-label="Baseline"><div class="k3-sec-h"><h2 class="k3-card-t">Baseline</h2>${K.btn("Edit baseline", { sm: true, act: "sys.base" })}</div><div class="k3c-base-n"><span class="num">${fmt(n)}</span> controls</div><ul class="k3c-lys">${layers.map(([l, d, c]) => `<li><span class="k3c-ly"><span class="l">${esc(l)}</span><span class="d num">${esc(d)}</span><span class="n num">${fmt(c)}</span></span></li>`).join("")}</ul></section>`;
+  K.on("sys.base", () => K.toast("Ground support's baseline opens in the baseline editor"));
+  const comp = (st) => K.completion({ label: "Controls satisfied", done: st.sat, total: st.total, unit: "controls", minis: [{ label: "With a requirement", done: st.req, total: st.total }, { label: "With evidence", done: st.ev, total: st.total }, { label: "Assessed", done: st.asd, total: st.total }] });
+  const head = (title, s) => K.head({ title, chip: s ? `<span class="sys-chip">${esc(SYS[s].name)}</span>` : "" });
+  const gsControls = () => {
+    const m = model(), st = stats("gs"), q = (K.get("sys.q", "") || "").toLowerCase(), f = K.get("sys.f", "") || "";
+    const rows = m.codes.map((code) => ({ code, c: ctl(code), s: status(code) })).filter((x) => (!f || x.s === f) && (!q || `${x.code} ${x.c.title}`.toLowerCase().includes(q)));
+    const counts = {}; m.codes.forEach((c) => { const s = status(c); counts[s] = (counts[s] || 0) + 1; });
+    const opts = LADDER.slice().reverse().filter((s) => counts[s]).map((s) => ({ id: s, label: STW(s)[0], count: counts[s] }));
+    return K.page({ head: head("Controls", "gs"), body: [
+      K.cards(comp(st), baseCard(st.total, gsLayers(st.total))),
+      K.toolbar({ search: { act: "sys.q", value: K.get("sys.q", ""), placeholder: "Search controls" }, filters: [{ label: "Status", key: "status", act: "sys.f", value: f, options: opts }] }),
+      K.table({ cols: [{ label: "Control" }, { label: "Status" }, { label: "Family" }, { label: "Responsibility" }], label: "Ground support controls", rows: rows.map((x) => ({ panel: "k3c-control", id: x.code, cells: [K.name(x.c.title, "", x.code), pill(x.s), esc(x.c.family || ""), esc(String(x.c.responsibility || "This system").replace(/ with .*/, ""))] })), empty: { title: "No controls match" } }),
+    ] });
+  };
+  K.on("sys.q", (v) => { K.set("sys.q", v || ""); K.redraw(); });
+  K.on("sys.f", (v) => { K.set("sys.f", v || ""); K.redraw(); });
+  const sysComp = (id, route) => { const st = stats(id); return K.completion({ title: SYS[id].name, label: "Controls satisfied", done: st.sat, total: st.total, unit: "controls", act: "sys.open", arg: [id, route], minis: [{ label: "With a requirement", done: st.req, total: st.total }, { label: "With evidence", done: st.ev, total: st.total }, { label: "Assessed", done: st.asd, total: st.total }] }); };
+  const chooser = (title, route) => K.page({ head: head(title), body: [route === "controls" ? K.cards(sysComp("av", route), sysComp("gs", route)) : "", K.table({ cols: SYSCOLS, rows: sysRows(route), label: "Systems", keep: true })] });
+  V3.S("controls", (orig) => { if (!wsx()) return orig(); const s = scope(); if (s === "all") return chooser("Controls", "controls"); if (s === "gs") return gsControls(); return chip(orig(), "av"); });
+
+  // ——— Authorization: one decision a system ———
+  const gsAuth = () => K.page({ head: head("Authorization", "gs"), body: [K.aside([
+    K.details("Authorization", [["Decision", K.status("IATT", "warn")], ["Decided", "Nov 20, 2026"], ["Until", md(SYS.gs.until)], ["Authorizing official", "R. Calloway"], ["Scope", "Ground Support Subsystem, Increment 2"]]),
+    K.section({ title: "Next decision", body: K.table({ keep: true, cols: [{ label: "Decision" }, { label: "Planned", cls: "nw" }, { label: "Status" }], rows: [{ cells: ["ATO", "Feb 26, 2027", K.status("Planned", "")] }] }) }),
+    K.section({ title: "Package", body: K.table({ keep: true, cols: [{ label: "Part" }, { label: "Status" }], rows: [["SSP", "Draft", ""], ["Security assessment report", "Not started", ""], ["POA&M", "Draft", ""], ["Risk assessment report", "Not started", ""]].map(([a, b]) => ({ cells: [esc(a), K.status(b, b === "Draft" ? "warn" : "")] })) }) }),
+  ], [K.details("Ground support", [["Code", SYS.gs.code], ["Impact", "Moderate"], ["Confidentiality", "Moderate"], ["Integrity", "Moderate"], ["Availability", "Low"], ["SSP", SYS.gs.ssp]])])] });
+  V3.S("authorization", (orig) => { if (!wsx()) return orig(); const s = scope(); if (s === "all") return chooser("Authorization", "authorization"); if (s === "gs") return gsAuth(); return chip(orig(), "av"); });
+
+  const chip = (html, s) => (html.includes("sys-chip") ? html : html.replace(/(<h1 class="k3-title"[^>]*>[\s\S]*?<\/h1>)/, `$1<span class="sys-chip">${esc(SYS[s].name)}</span>`));
+
+  // ——— System (the component tree): the boundary's own components ———
+  const T0 = K.table;
+  const isInv = (r) => /^(system|inventory)$/.test(r);
+  const LISTS = /^(findings|risks|evidence|requirements|issues|poam)(-|$)/;
+  const rowText = (r) => (r.cells || []).map((c) => String(c == null ? "" : c).replace(/<[^>]+>/g, " ")).join(" ");
+  K.table = function (spec) {
+    try {
+      if (!wsx() || !spec || !Array.isArray(spec.rows) || !Array.isArray(spec.cols)) return T0.apply(this, arguments);
+      const r = base(), s = scope(), inModal = document.getElementById("modal") && !document.getElementById("modal").hidden;
+      if (inModal) return T0.apply(this, arguments);
+      if (isInv(r) && s !== "all" && spec.cols[0] && /Component/.test(spec.cols[0].label || "")) {
+        const keepRow = (row) => { if (row.group) return true; const t = rowText(row), g = sysOfText(t); return /WS-X90 Sentinel/.test(t) ? s === "av" : g === s; };
+        return T0.call(this, Object.assign({}, spec, { rows: spec.rows.filter(keepRow) }));
+      }
+      if (LISTS.test(r) && spec.rows.length && spec.label !== "Systems") {
+        if (s === "all") {
+          const cols = spec.cols.slice(); cols.splice(1, 0, { label: "System", cls: "nw" });
+          const rows = spec.rows.map((row) => (row.group || !row.cells ? row : Object.assign({}, row, { cells: [row.cells[0], esc(SYS[sysOfText(rowText(row))].name)].concat(row.cells.slice(1)) })));
+          return T0.call(this, Object.assign({}, spec, { cols, rows }));
+        }
+        return T0.call(this, Object.assign({}, spec, { rows: spec.rows.filter((row) => row.group || sysOfText(rowText(row)) === s) }));
+      }
+    } catch (e) { /* fall through */ }
+    return T0.apply(this, arguments);
+  };
+  V3.S(/^(system|inventory)$/, (orig) => {
+    const html = orig(); const s = scope(); if (!wsx() || s === "all") return html;
+    const t = document.createElement("template"); t.innerHTML = chip(html, s);
+    const n = s === "gs" ? model().count : (fact("components") || []).length - model().count, A = SYS[s];
+    const card = t.content.querySelector(".k3-cards");
+    if (card && s === "gs") card.outerHTML = K.cards(`<section class="k3-card"><h2 class="k3-card-t">Authorization in force</h2>${K.facts([["Decision", K.status(A.auth, A.tone)], ["Until", md(A.until)], ["Components", fmt(n)]])}</section>`, `<section class="k3-card"><h2 class="k3-card-t">Categorization</h2>${K.facts([["Confidentiality", A.conf], ["Integrity", A.integ], ["Availability", A.avail]])}</section>`);
+    t.content.querySelectorAll(".k3-tab .k3-ct").forEach((c, i) => { if (i === 0) c.textContent = fmt(n); });
+    t.content.querySelectorAll(".pager").forEach((f) => { f.innerHTML = f.innerHTML.replace(/\b\d+ components\b/, `${fmt(n)} components`); });
+    t.content.querySelectorAll("a, button, span").forEach((e) => { if (e.children.length === 0 && /^\d+ components in the boundary$/.test(e.textContent.trim())) e.textContent = `${fmt(n)} components in the boundary`; });
+    const code = t.content.querySelector(".k3-head .k3-code"); if (code) code.textContent = A.code;
+    return t.innerHTML;
+  });
+  V3.S(/^(findings|risks|evidence|requirements)$/, (orig) => { const html = orig(); const s = scope(); return wsx() && s !== "all" ? chip(html, s) : html; });
+
+  V3.facts.systems = () => ORDER.map((id) => Object.assign({}, SYS[id], stats(id)));
+  V3.facts.systemScope = scope;
+})();
+
+// ——— module mod-zzzzzzy-trust.js ———
+// v3 SaaS: numbers a reader can trust (Joe, Dec 4 2026: the first three fixes of the workflow audit).
+// 1. A control reads Satisfied (or any determination) only while an implementation is written; with none it reads
+//    Not implemented. A determination made before a change that touches the control reads To reassess.
+// 2. The change loop: each change to the system (a component version, new interfaces, connections) is a change record with a
+//    security impact analysis on Authorization › Monitoring. Significant plans a reauthorization; Not significant clears
+//    the controls it would have flagged.
+// 3. Default owners: a finding takes its component's owner, a risk the system owner, a control the owner of the component
+//    that carries it (else the ISSO), a gate waiting on nobody its deciding role. Written once a session into the same stores
+//    Assign owner writes, so every count and filter agrees.
+(function () {
+  const PA = window.PA; if (!PA || !PA.v3 || !PA.v3k) return;
+  const V3 = PA.v3, K = PA.v3k, V = PA.v2, esc = PA.h.esc;
+  const wsx = () => (typeof V3.wsx === "function" ? V3.wsx() : true);
+  const fact = (n, ...a) => { try { return typeof V3.facts[n] === "function" ? V3.fact(n, ...a) : null; } catch (e) { return null; } };
+  const TODAY = "2026-11-17";
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const md = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const DETS = new Set(["satisfied", "partially_satisfied", "other_than_satisfied"]);
+  if (PA.SSP && PA.SSP.STATUS) Object.assign(PA.SSP.STATUS, { not_implemented: ["Not implemented", "bad"], to_reassess: ["To reassess", "warn"] });
+
+  // ——— The changes since the decision in force ———
+  const ISO = ["CA-3", "CA-3(6)", "SC-7", "SC-7(3)", "SC-7(4)", "SC-7(5)", "SC-7(7)", "AC-4", "SC-8", "SC-8(1)"];
+  const CHANGES = [
+    { id: "CR-014", title: "Mission Computer firmware 4.3.0", source: "Component version", at: "2026-11-02", ctl: () => fact("controlsOf", "CN-109101") || [] },
+    { id: "CR-015", title: "Two external interfaces added", source: "Interconnections", at: "2026-11-09", ctl: () => ISO },
+    { id: "CR-016", title: "Four connections without an agreement", source: "Boundary", at: "2026-11-12", ctl: () => ["CA-3", "CA-3(6)", "CA-9"] },
+  ];
+  const sia = (id) => K.get("trust.sia." + id, null);
+  let SC = null, SCAT = 0;
+  const staleMap = () => {
+    if (SC && Date.now() - SCAT < 400) return SC;
+    const m = new Map();
+    CHANGES.forEach((c) => { const a = sia(c.id); if (a && a.result === "Not significant") return; c.ctl().forEach((code) => { if (!m.has(code)) m.set(code, c); }); });
+    SC = m; SCAT = Date.now(); return m;
+  };
+  let IC = new Map(), ICAT = 0;
+  const implemented = (code) => {
+    if (Date.now() - ICAT > 400) { IC = new Map(); ICAT = Date.now(); }
+    if (IC.has(code)) return IC.get(code);
+    let ok = !!fact("impl", code);
+    if (!ok) ok = (fact("componentsOf", code) || []).some((c) => !!fact("impl", code, c));
+    IC.set(code, ok); return ok;
+  };
+  let BUSY = 0;
+  const wrapStatus = () => {
+    const s0 = V3.facts.status; if (typeof s0 !== "function" || s0.__trust) return;
+    const s1 = function (code, prog) {
+      const s = s0.apply(this, arguments);
+      if (BUSY || !wsx() || (prog && prog !== "PRG-1090") || !DETS.has(s)) return s;
+      BUSY++; try { if (!implemented(code)) return "not_implemented"; if (staleMap().has(code)) return "to_reassess"; return s; } finally { BUSY--; }
+    };
+    s1.__trust = true; V3.facts.status = s1;
+  };
+  wrapStatus();
+
+  // A control's record says why.
+  V3.S(/^control--/, (orig, route) => {
+    const html = orig(); if (!wsx()) return html;
+    let code = route.replace(/^control--/, ""); try { code = decodeURIComponent(code); } catch (e) { /* as typed */ } code = code.split("@")[0];
+    const s = fact("status", code); let note = "";
+    if (s === "not_implemented") note = K.next({ label: "Not implemented", text: "Its determination stands on no written implementation.", action: K.btn("Write implementation", { sm: true, primary: true, go: "ssp" }) });
+    else if (s === "to_reassess") { const c = staleMap().get(code); note = K.next({ label: "To reassess", text: esc(c ? c.title : "A change since its determination"), action: K.btn("Open change", { sm: true, primary: true, go: "authorization-monitoring" }) }); }
+    if (!note) return html;
+    const at = html.indexOf("</header>"); return at > 0 ? html.slice(0, at + 9) + note + html.slice(at + 9) : html;
+  });
+
+  // ——— Monitoring: each change with its security impact analysis ———
+  const siaPill = (c) => { const a = sia(c.id); return !a ? K.status("To analyze", "warn") : a.result === "Significant" ? K.status("Significant", "bad") : K.status("Not significant", "ok"); };
+  const changesSection = () => K.section({ title: "Changes", count: CHANGES.length, body: K.table({ keep: true, label: "Changes", cols: [{ label: "Change" }, { label: "Source" }, { label: "Reported", cls: "nw" }, { label: "Controls", cls: "end" }, { label: "Impact analysis" }, { label: "", cls: "tight" }],
+    rows: CHANGES.map((c) => { const a = sia(c.id); return { cells: [K.name(c.title), esc(c.source), `<span class="num">${esc(md(c.at))}</span>`, `<span class="num">${c.ctl().length}</span>`, siaPill(c), a ? "" : K.btn("Analyze", { sm: true, act: "trust.sia", arg: c.id })] }; }) }) });
+  V3.S("authorization-monitoring", (orig) => {
+    const html = orig(); if (!wsx()) return html;
+    const sec = changesSection(), at = html.indexOf("</nav>", html.indexOf("k3-tabs"));
+    return at > 0 ? html.slice(0, at + 6) + sec + html.slice(at + 6) : html;
+  });
+  K.on("trust.sia", (id) => {
+    const c = CHANGES.find((x) => x.id === id); if (!c) return;
+    K.form({ title: "Security impact analysis", submit: "Record analysis", fields: [
+      { key: "change", label: "Change", value: c.title, type: "text" },
+      { key: "result", label: "Result", type: "select", required: true, options: ["Significant", "Not significant"] },
+      { key: "why", label: "Rationale", type: "textarea", rows: 3, required: true },
+    ], onSubmit: (o) => {
+      K.set("trust.sia." + id, { result: o.result, why: o.why, by: "Ingrid Solberg", at: TODAY }); SC = null;
+      if (o.result === "Significant") {
+        const E = PA.v3e; if (E && E.get && E.set) E.set("scn", (E.get("scn", []) || []).concat([{ what: c.title, by: "Security impact analysis", at: TODAY, effect: "Reauthorization" }]));
+        K.set("trust.reauth." + id, { id: "reauth-" + id, type: "ATO", planned: addDays(TODAY, 90), scope: `Reauthorization: ${c.title}` });
+        K.toast(`${c.title}: significant. Reauthorization planned`, { label: "Open decisions", route: "authorization-decisions" });
+      } else K.toast(`${c.title}: not significant. ${c.ctl().length} controls keep their determinations`);
+      K.redraw(); return null;
+    } });
+  });
+  const a0 = V3.facts.authorizations;
+  if (typeof a0 === "function") V3.facts.authorizations = function (prog) {
+    const L = a0.apply(this, arguments) || []; if (prog && prog !== "PRG-1090") return L;
+    const add = CHANGES.map((c) => K.get("trust.reauth." + c.id, null)).filter(Boolean).map((r) => ({ id: r.id, inc: 2, type: r.type, decided: null, by: null, atd: null, scope: r.scope, conditions: [], planned: r.planned }));
+    return L.concat(add.filter((r) => !L.some((x) => x.id === r.id)));
+  };
+
+  // ——— Default owners ———
+  const ISSO = "Priya Raghavan", SO = "Ray Colston", ENG = "Victor Amsel";
+  const GS = () => { const comps = fact("components") || [], kids = {}; comps.forEach((c) => { (kids[c.parent] = kids[c.parent] || []).push(c.code); }); const s = new Set(); const w = (c) => { s.add(c); (kids[c] || []).forEach(w); }; w("CN-109006"); return s; };
+  const compOwner = (code, gs) => { if (!code) return null; const c = fact("component", code); if (c && c.owner) return c.owner; if (c && c.kind === "System") return SO; return gs.has(code) ? ISSO : ENG; };
+  function defaultOwners() {
+    if (!wsx() || K.get("trust.owners", false)) return;
+    const E = PA.v3e; if (!E || typeof E.findings !== "function") return;
+    const gs = GS();
+    // Findings: the component's owner, else the ISSO.
+    E.findings().forEach((f) => { if (f.owner) return; const who = compOwner((f.components || []).find((c) => c !== "CN-109000"), gs) || ISSO;
+      if (f.issueId && !f.chain) V.set("v3.R.own.issue." + f.issueId, who); else if (!f.made) E.mapSet("own", f.id, who); });
+    // Risks: the system owner.
+    (E.rsk ? E.rsk.risks() : []).forEach((r) => { if (!r.owner) V.set("v3.R.own.risk." + r.id, SO); });
+    // Controls: the owner of the first component that carries it, else the ISSO.
+    const own = Object.assign({}, K.get("ctl.own", {}) || {});
+    ((PA.SSP && PA.SSP.controls) || []).forEach((c) => { if (own[c.c]) return; const comp = (fact("componentsOf", c.c) || []).find((x) => x !== "CN-109000"); own[c.c] = comp ? compOwner(comp, gs) : ISSO; });
+    K.set("ctl.own", own);
+    K.set("trust.owners", true);
+  }
+  // A gate or package waiting on nobody waits on its deciding role.
+  const decider = (t) => (/IATT|ATO|package|authoriz/i.test(t) ? "R. Calloway" : /milestone/i.test(t) ? "R. Feldman" : /SRR|SFR|PDR|CDR|TRR|review/i.test(t) ? "Marcus Ryde" : "Joel Barrantes");
+  const T0 = K.table;
+  K.table = function (spec) {
+    try {
+      if (wsx() && spec && Array.isArray(spec.cols) && Array.isArray(spec.rows)) {
+        const ix = spec.cols.findIndex((c) => c && /^(Waiting on|Decides|Decider)$/.test(c.label || ""));
+        if (ix > 0) spec = Object.assign({}, spec, { rows: spec.rows.map((r) => { if (!r || r.group || !r.cells) return r; const v = String(r.cells[ix] == null ? "" : r.cells[ix]); if (v.replace(/<[^>]+>/g, "").trim() && !/k3-none|>—</.test(v) && v.replace(/<[^>]+>/g, "").trim() !== "—") return r; const t = r.cells.map((c) => String(c == null ? "" : c).replace(/<[^>]+>/g, " ")).join(" "); const cells = r.cells.slice(); cells[ix] = K.owner(decider(t)); return Object.assign({}, r, { cells }); }) });
+      }
+    } catch (e) { /* as drawn */ }
+    return T0.apply(this, arguments);
+  };
+  // The workspace's Review queue (drawn outside the kit): a row waiting on nobody waits on its deciding role.
+  const roleOf = (t) => (/Package to decide|IATT|ATO/i.test(t) ? "Authorizing official" : /Gate to decide/i.test(t) && /Milestone|Capability|Production Readiness/i.test(t) ? "Milestone decision authority" : /Gate to decide/i.test(t) ? "Chief engineer" : "ISSM");
+  const fillQueue = () => {
+    document.querySelectorAll("#main table").forEach((tb) => {
+      const ths = [...tb.querySelectorAll("thead th")], ix = ths.findIndex((th) => /^Waiting on$/i.test(th.textContent.trim())); if (ix < 0) return;
+      tb.querySelectorAll("tbody tr").forEach((tr) => { const td = tr.children[ix]; if (!td || td.dataset.trust) return; if (td.textContent.trim() !== "—" && td.textContent.trim() !== "") return; td.dataset.trust = "1"; td.textContent = roleOf(tr.textContent); });
+    });
+  };
+  new MutationObserver(() => { if (/review/.test(location.hash)) fillQueue(); }).observe(document.body, { childList: true, subtree: true });
+  const boot = () => { wrapStatus(); try { defaultOwners(); } catch (e) { /* the stores are not ready */ } K.redraw(); };
+  if (V3.ready) V3.ready(boot); else setTimeout(boot, 0);
 })();
 
 // ——— module mod-zzzzzzz-saas.js ———
