@@ -10,6 +10,8 @@
   const pref = (k, d) => { try { const v = localStorage.getItem("hb.ctl." + k); return v == null ? d : v; } catch (e) { return d; } };
   const setPref = (k, v) => { try { localStorage.setItem("hb.ctl." + k, v); } catch (e) {} };
   const onList = () => document.querySelector('#main .k3-tools[data-k3-list="controls"]');
+  const GRPI = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h11M5 6.5h8.5M5 9.5h8.5M2.5 12.5h11"/></svg>';
+  const CHEV = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
   const DISP = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10"/><circle cx="6" cy="4.5" r="1.4" fill="#fff"/><circle cx="10.5" cy="8" r="1.4" fill="#fff"/><circle cx="7" cy="11.5" r="1.4" fill="#fff"/></svg>';
 
   const openSet = () => new Set(pref("open", "").split(",").filter(Boolean));
@@ -24,7 +26,7 @@
   let busy = false;
   function decorate() {
     markPicked();
-    const tools = onList(); if (!tools || !document.querySelector('#main table[aria-label="Controls"]')) return;
+    const tools = onList(); if (!tools || !document.querySelector('#main table[aria-label="Controls"], #main table[aria-label="Ground support controls"]')) return;
     busy = true;
     const v = (C() && C().view && C().view()) || {};
     // Completion: the main block is a button that filters to Satisfied, pressed while that filter stands.
@@ -38,26 +40,32 @@
       document.querySelectorAll("#main .k3-comp .k3-mini").forEach((b) => { let k = ""; try { k = JSON.parse(b.getAttribute("data-k3a")); } catch (e) {} b.setAttribute("aria-pressed", String(v.status === MINI[k])); });
     }
     // Display button
-    const right = tools.querySelector(".k3-tools-r");
-    if (right && !right.querySelector("[data-hb-disp]")) right.insertAdjacentHTML("afterbegin", `<button type="button" class="hb-disp" data-hb-disp aria-haspopup="dialog" aria-expanded="false" aria-label="Display options" title="Display options">${DISP}</button>`);
+    const g0 = pref("group", "none"), GL = { none: "None", family: "Control family", status: "Status" };
+    const host = tools.querySelector(".sx-tbl") || tools, lab = `<span class="hb-gb-l">Group by:</span> <b>${GL[g0] || "None"}</b>`;
+    let gb = tools.querySelector("[data-hb-disp]");
+    if (!gb) { host.insertAdjacentHTML("beforeend", `<button type="button" class="hb-gb" data-hb-disp aria-haspopup="dialog" aria-expanded="false">${GRPI}<span class="hb-gb-t"></span>${CHEV}</button>`); gb = tools.querySelector("[data-hb-disp]"); }
+    gb.classList.toggle("on", g0 !== "none"); const gt = gb.querySelector(".hb-gb-t"); if (gt.innerHTML !== lab) gt.innerHTML = lab;
     // Group by family and row height on the table
-    const t = document.querySelector('#main table[aria-label="Controls"]');
+    const t = document.querySelector('#main table[aria-label="Controls"], #main table[aria-label="Ground support controls"]');
     if (t && t.tBodies[0]) {
       t.classList.toggle("hb-dense", pref("dense", "0") === "1");
       const tb = t.tBodies[0];
       tb.querySelectorAll("tr.hb-grp").forEach((r) => r.remove());
-      const grouped = pref("group", "none") === "family";
+      const gmode = pref("group", "none"), grouped = gmode === "family" || gmode === "status";
       t.classList.toggle("hb-grouped", grouped);
       const rows = [...tb.rows].filter((r) => r.getAttribute("data-id"));
       rows.forEach((r) => r.classList.remove("hb-gcol"));
       if (grouped) {
         const n = t.tHead ? t.tHead.rows[0].cells.length : 7, open = openSet();
-        const famOf = (r) => (r.getAttribute("data-id") || "").split("@")[0].split("-")[0];
+        const stOf = (r) => (r.cells[1] ? r.cells[1].textContent.trim() : "") || "No status";
+        const famOf = gmode === "status" ? stOf : (r) => (r.getAttribute("data-id") || "").split("@")[0].split("-")[0];
+        if (gmode === "status") { const ORD = ["Not implemented", "No requirement", "No evidence", "Not assessed", "To reassess", "Other than satisfied", "Partially satisfied", "Satisfied"], rk = (r) => { const i = ORD.indexOf(stOf(r)); return i < 0 ? 50 : i; };
+          rows.map((r, i) => [r, i]).sort((a, b) => rk(a[0]) - rk(b[0]) || a[1] - b[1]).forEach(([r], i) => { rows[i] = r; tb.appendChild(r); }); }
         const stat = {}; rows.forEach((r) => { const f = famOf(r), s = (stat[f] = stat[f] || { n: 0, sat: 0 }); s.n++; if ((r.cells[1] && r.cells[1].textContent.trim()) === "Satisfied") s.sat++; });
         let last = null;
         rows.forEach((r) => { const f = famOf(r), on = open.has(f); r.classList.toggle("hb-gcol", !on); if (f === last) return; last = f;
           const s = stat[f], pct = Math.round((s.sat / s.n) * 100);
-          r.insertAdjacentHTML("beforebegin", `<tr class="hb-grp"><td colspan="${n}"><button type="button" class="hb-grp-b" data-hb-fam="${esc(f)}" aria-expanded="${on}"><svg class="hb-grp-c" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg><b>${esc(f)}</b><span class="hb-grp-n">${esc(FAM[f] || "")}</span><em class="num">${s.n} ${s.n === 1 ? "control" : "controls"}</em><span class="hb-grp-s"><span class="hb-grp-bar"><i style="width:${pct}%"></i></span><span class="num">${s.sat} satisfied</span></span></button></td></tr>`); });
+          r.insertAdjacentHTML("beforebegin", `<tr class="hb-grp"><td colspan="${n}"><button type="button" class="hb-grp-b" data-hb-fam="${esc(f)}" aria-expanded="${on}"><svg class="hb-grp-c" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>${gmode === "status" ? `<span class="hb-grp-n">${esc(f)}</span>` : `<b>${esc(f)}</b><span class="hb-grp-n">${esc(FAM[f] || "")}</span>`}<em class="num">${s.n} ${s.n === 1 ? "control" : "controls"}</em><span class="hb-grp-s"${gmode === "status" ? " hidden" : ""}><span class="hb-grp-bar"><i style="width:${pct}%"></i></span><span class="num">${s.sat} satisfied</span></span></button></td></tr>`); });
       }
     }
     busy = false;
@@ -70,12 +78,12 @@
     const opt = (name, val, cur, label) => `<label class="hb-dp-o"><input type="radio" name="${name}" value="${val}"${cur === val ? " checked" : ""}> ${label}</label>`;
     const el = document.createElement("div");
     el.className = "hb-dp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Display options");
-    el.innerHTML = `<div class="hb-dp-h">Group by</div>${opt("hbg", "none", g, "No grouping")}${opt("hbg", "family", g, "Control family")}${g === "family" ? `<div class="hb-dp-a"><button type="button" data-hb-gall="1">Expand all</button><button type="button" data-hb-gall="0">Collapse all</button></div>` : ""}<div class="hb-dp-h">Row height</div>${opt("hbd", "0", d, "Comfortable")}${opt("hbd", "1", d, "Compact")}`;
+    el.innerHTML = `<div class="hb-dp-h">Group by</div>${opt("hbg", "none", g, "No grouping")}${opt("hbg", "family", g, "Control family")}${opt("hbg", "status", g, "Status")}${g !== "none" ? `<div class="hb-dp-a"><button type="button" data-hb-gall="1">Expand all</button><button type="button" data-hb-gall="0">Collapse all</button></div>` : ""}<div class="hb-dp-h">Row height</div>${opt("hbd", "0", d, "Comfortable")}${opt("hbd", "1", d, "Compact")}`;
     document.body.appendChild(el);
     const r = btn.getBoundingClientRect();
-    el.style.top = r.bottom + 8 + "px"; el.style.left = Math.max(8, r.right - el.offsetWidth) + "px";
+    el.style.top = r.bottom + 8 + "px"; el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + "px";
     btn.setAttribute("aria-expanded", "true");
-    el.addEventListener("change", (e) => { const i = e.target; if (i.name === "hbg") { setPref("group", i.value); const b = document.querySelector("[data-hb-disp]"); try { K().redraw(); } catch (x) {} setTimeout(() => { const nb = document.querySelector("[data-hb-disp]"); if (nb) popover(nb); }, 30); return; } if (i.name === "hbd") setPref("dense", i.value); decorate(); });
+    el.addEventListener("change", (e) => { const i = e.target; if (i.name === "hbg") { setPref("group", i.value); setPref("open", ""); const b = document.querySelector("[data-hb-disp]"); try { K().redraw(); } catch (x) {} setTimeout(() => { const nb = document.querySelector("[data-hb-disp]"); if (nb) popover(nb); }, 30); return; } if (i.name === "hbd") setPref("dense", i.value); decorate(); });
     (el.querySelector("input:checked") || el.querySelector("input")).focus();
   }
   function closePop() { document.querySelectorAll(".hb-dp").forEach((p) => p.remove()); document.querySelectorAll("[data-hb-disp]").forEach((b) => b.setAttribute("aria-expanded", "false")); }

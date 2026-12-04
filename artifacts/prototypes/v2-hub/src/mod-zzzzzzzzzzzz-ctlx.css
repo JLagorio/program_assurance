@@ -65,3 +65,11 @@ html.hub #main tr.hb-grp .hb-grp-bar i { display: block !important; }
 html.hub #main .hb-fnote { margin: 0; font-size: 13.5px; color: var(--hb-ink-2); }
 html.hub #main .k3c-ly.on { background: var(--hb-blue-soft); border-radius: 8px; }
 html.hub #main button.k3c-ly { cursor: pointer; }
+/* Group by: a labelled pill in the filter row (Joe: "where's my GROUP BY") */
+html.hub #main button.hb-gb { all: unset; box-sizing: border-box; display: inline-flex !important; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c9cdd4; font-size: 13.5px; color: var(--hb-ink-2); cursor: pointer; white-space: nowrap; flex: none; }
+html.hub #main button.hb-gb b { font-weight: 600; color: var(--hb-ink); }
+html.hub #main button.hb-gb:hover, html.hub #main button.hb-gb[aria-expanded="true"] { background: var(--hb-fill); }
+html.hub #main button.hb-gb.on { background: var(--hb-blue-soft); box-shadow: inset 0 0 0 1px #b9d2ff; }
+html.hub #main button.hb-gb.on b { color: var(--hb-blue); }
+html.hub #main button.hb-gb:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
+html.hub #main tr.hb-grp .hb-grp-s[hidden] { display: none !important; }

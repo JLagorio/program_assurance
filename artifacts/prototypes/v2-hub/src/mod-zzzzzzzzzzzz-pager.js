@@ -16,6 +16,7 @@
     m.querySelectorAll("table").forEach((t) => {
       const tb = t.tBodies[0]; if (!tb) return;
       const frame = t.closest(".frame, .k3-frame") || t.parentElement;
+      if (t.classList.contains("hb-grouped")) { [...tb.rows].forEach((r) => r.classList.remove("hb-pgx")); const f0 = frame.querySelector(":scope > .hb-pg"); if (f0) f0.remove(); t.classList.remove("hb-paged"); return; } // grouped lists fold instead of paging
       const own = frame.querySelector(":scope .pager:not(.hb-pg)") || (frame.parentElement && frame.parentElement.querySelector(":scope > .pager:not(.hb-pg)"));
       if (own && own.querySelector("button")) return; // the table pages itself already
       if (own) own.classList.add("hb-pg-hide"); // a count-only footer: ours says the count and pages
