@@ -12,6 +12,8 @@
   const onList = () => document.querySelector('#main .k3-tools[data-k3-list="controls"]');
   const DISP = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10"/><circle cx="6" cy="4.5" r="1.4" fill="#fff"/><circle cx="10.5" cy="8" r="1.4" fill="#fff"/><circle cx="7" cy="11.5" r="1.4" fill="#fff"/></svg>';
 
+  const openSet = () => new Set(pref("open", "").split(",").filter(Boolean));
+  const setOpen = (set) => setPref("open", [...set].join(","));
   let busy = false;
   function decorate() {
     const tools = onList(); if (!tools) return;
@@ -36,13 +38,18 @@
       t.classList.toggle("hb-dense", pref("dense", "0") === "1");
       const tb = t.tBodies[0];
       tb.querySelectorAll("tr.hb-grp").forEach((r) => r.remove());
-      if (pref("group", "none") === "family") {
-        const rows = [...tb.rows].filter((r) => r.getAttribute("data-id")), n = t.tHead ? t.tHead.rows[0].cells.length : 7;
+      const grouped = pref("group", "none") === "family";
+      t.classList.toggle("hb-grouped", grouped);
+      const rows = [...tb.rows].filter((r) => r.getAttribute("data-id"));
+      rows.forEach((r) => r.classList.remove("hb-gcol"));
+      if (grouped) {
+        const n = t.tHead ? t.tHead.rows[0].cells.length : 7, open = openSet();
         const famOf = (r) => (r.getAttribute("data-id") || "").split("@")[0].split("-")[0];
-        const counts = {}; rows.forEach((r) => { const f = famOf(r); counts[f] = (counts[f] || 0) + 1; });
+        const stat = {}; rows.forEach((r) => { const f = famOf(r), s = (stat[f] = stat[f] || { n: 0, sat: 0 }); s.n++; if ((r.cells[1] && r.cells[1].textContent.trim()) === "Satisfied") s.sat++; });
         let last = null;
-        rows.forEach((r) => { const f = famOf(r); if (f === last) return; last = f;
-          r.insertAdjacentHTML("beforebegin", `<tr class="hb-grp"><td colspan="${n}"><b>${esc(f)}</b><span>${esc(FAM[f] || "")}</span><em class="num">${counts[f]} on this page</em></td></tr>`); });
+        rows.forEach((r) => { const f = famOf(r), on = open.has(f); r.classList.toggle("hb-gcol", !on); if (f === last) return; last = f;
+          const s = stat[f], pct = Math.round((s.sat / s.n) * 100);
+          r.insertAdjacentHTML("beforebegin", `<tr class="hb-grp"><td colspan="${n}"><button type="button" class="hb-grp-b" data-hb-fam="${esc(f)}" aria-expanded="${on}"><svg class="hb-grp-c" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg><b>${esc(f)}</b><span class="hb-grp-n">${esc(FAM[f] || "")}</span><em class="num">${s.n} ${s.n === 1 ? "control" : "controls"}</em><span class="hb-grp-s"><span class="hb-grp-bar"><i style="width:${pct}%"></i></span><span class="num">${s.sat} satisfied</span></span></button></td></tr>`); });
       }
     }
     busy = false;
@@ -55,12 +62,12 @@
     const opt = (name, val, cur, label) => `<label class="hb-dp-o"><input type="radio" name="${name}" value="${val}"${cur === val ? " checked" : ""}> ${label}</label>`;
     const el = document.createElement("div");
     el.className = "hb-dp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Display options");
-    el.innerHTML = `<div class="hb-dp-h">Group by</div>${opt("hbg", "none", g, "No grouping")}${opt("hbg", "family", g, "Control family")}<div class="hb-dp-h">Row height</div>${opt("hbd", "0", d, "Comfortable")}${opt("hbd", "1", d, "Compact")}`;
+    el.innerHTML = `<div class="hb-dp-h">Group by</div>${opt("hbg", "none", g, "No grouping")}${opt("hbg", "family", g, "Control family")}${g === "family" ? `<div class="hb-dp-a"><button type="button" data-hb-gall="1">Expand all</button><button type="button" data-hb-gall="0">Collapse all</button></div>` : ""}<div class="hb-dp-h">Row height</div>${opt("hbd", "0", d, "Comfortable")}${opt("hbd", "1", d, "Compact")}`;
     document.body.appendChild(el);
     const r = btn.getBoundingClientRect();
     el.style.top = r.bottom + 8 + "px"; el.style.left = Math.max(8, r.right - el.offsetWidth) + "px";
     btn.setAttribute("aria-expanded", "true");
-    el.addEventListener("change", (e) => { const i = e.target; if (i.name === "hbg") setPref("group", i.value); if (i.name === "hbd") setPref("dense", i.value); decorate(); });
+    el.addEventListener("change", (e) => { const i = e.target; if (i.name === "hbg") { setPref("group", i.value); const b = document.querySelector("[data-hb-disp]"); try { K().redraw(); } catch (x) {} setTimeout(() => { const nb = document.querySelector("[data-hb-disp]"); if (nb) popover(nb); }, 30); return; } if (i.name === "hbd") setPref("dense", i.value); decorate(); });
     (el.querySelector("input:checked") || el.querySelector("input")).focus();
   }
   function closePop() { document.querySelectorAll(".hb-dp").forEach((p) => p.remove()); document.querySelectorAll("[data-hb-disp]").forEach((b) => b.setAttribute("aria-expanded", "false")); }
@@ -87,6 +94,10 @@
   window.addEventListener("click", (e) => {
     const ly = e.target.closest && e.target.closest("#main .k3c-ly");
     if (ly && !pass && layerDialog(ly)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const gb = e.target.closest && e.target.closest("[data-hb-fam]");
+    if (gb) { e.preventDefault(); const o = openSet(), f = gb.getAttribute("data-hb-fam"); if (o.has(f)) o.delete(f); else o.add(f); setOpen(o); decorate(); const again = document.querySelector(`[data-hb-fam="${f}"]`); if (again) again.focus(); return; }
+    const ga = e.target.closest && e.target.closest("[data-hb-gall]");
+    if (ga) { e.preventDefault(); const all = ga.dataset.hbGall === "1" ? [...document.querySelectorAll("[data-hb-fam]")].map((b) => b.getAttribute("data-hb-fam")) : []; setOpen(new Set(all)); decorate(); return; }
     const d = e.target.closest && e.target.closest("[data-hb-disp]");
     if (d) { e.preventDefault(); if (d.getAttribute("aria-expanded") === "true") closePop(); else popover(d); return; }
     if (!(e.target.closest && e.target.closest(".hb-dp"))) closePop();
@@ -102,7 +113,12 @@
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll("#modal .hb-ly-l li").forEach((li) => { li.hidden = !!q && !li.textContent.toLowerCase().includes(q); });
   });
-  const mo = new MutationObserver(() => { if (!busy) requestAnimationFrame(decorate); });
-  const start = () => { const m = document.getElementById("main"); if (!m) return setTimeout(start, 200); mo.observe(m, { childList: true, subtree: true }); decorate(); };
+  // decorate() changes Main itself, so the observer is off while it runs and what it recorded is dropped.
+  let mo = null, raf = 0;
+  const watch = () => { const m = document.getElementById("main"); if (m && mo) mo.observe(m, { childList: true, subtree: true }); };
+  const decorate0 = decorate;
+  decorate = function () { if (mo) mo.disconnect(); try { decorate0(); } finally { if (mo) { mo.takeRecords(); watch(); } } };
+  mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; decorate(); }); });
+  const start = () => { const m = document.getElementById("main"); if (!m) return setTimeout(start, 200); decorate(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

@@ -38,3 +38,27 @@ html.hub #main table.hb-dense tbody td { height: 34px !important; padding-top: 3
 html.hub #main .k3-vbtn .k3-vname { max-width: 220px !important; }
 html.hub #main .k3-tools .k3-vmenu, html.hub #main .k3-tools .k3-vbtn, html.hub #main .k3-vbtn .k3-vname { flex: none !important; }
 html.hub #main .k3-tools[data-k3-list="controls"] .k3-search { flex: 0 1 190px !important; min-width: 140px; width: auto !important; }
+/* Grouped by family: one header row a family that folds its controls */
+html.hub #main tr.hb-gcol { display: none !important; }
+html.hub #main tr.hb-grp td { padding: 0 !important; height: auto !important; }
+html.hub #main button.hb-grp-b { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 44px; cursor: pointer; font-size: 14px; }
+html.hub #main button.hb-grp-b:hover { background: #f1f3f5; }
+html.hub #main button.hb-grp-b:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: -2px; }
+html.hub #main .hb-grp-c { flex: none; color: var(--hb-ink-3); transition: transform .15s; }
+html.hub #main .hb-grp-b[aria-expanded="true"] .hb-grp-c { transform: rotate(90deg); }
+html.hub #main .hb-grp-b b { width: 30px; }
+html.hub #main .hb-grp-n { color: var(--hb-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.hub #main .hb-grp-b em { margin: 0 !important; }
+html.hub #main .hb-grp-s { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; color: var(--hb-ink-2); font-size: 13px; flex: none; }
+html.hub #main .hb-grp-bar { width: 120px; height: 6px; border-radius: 99px; background: #e6e8ec; overflow: hidden; }
+html.hub #main .hb-grp-bar i { display: block; height: 100%; background: #1f9d55; border-radius: inherit; }
+.hb-dp-a { display: flex; gap: 6px; padding: 2px 8px 6px; }
+.hb-dp-a button { all: unset; cursor: pointer; font-size: 13px; color: #0b5cff; padding: 4px 6px; border-radius: 6px; }
+.hb-dp-a button:hover { background: #eef4ff; }
+html.hub #main tr.hb-grp td { max-width: none !important; overflow: visible !important; white-space: normal !important; }
+html.hub #main tr.hb-grp button.hb-grp-b { display: flex !important; width: 100% !important; max-width: none !important; flex-wrap: nowrap; }
+html.hub #main tr.hb-grp .hb-grp-b > * { display: inline-flex !important; max-width: none !important; width: auto; }
+html.hub #main tr.hb-grp .hb-grp-b > b { width: 30px !important; flex: none; }
+html.hub #main tr.hb-grp .hb-grp-b > .hb-grp-s { margin-inline-start: auto !important; }
+html.hub #main tr.hb-grp .hb-grp-bar { display: block !important; width: 120px !important; }
+html.hub #main tr.hb-grp .hb-grp-bar i { display: block !important; }

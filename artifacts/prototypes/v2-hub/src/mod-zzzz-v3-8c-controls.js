@@ -408,6 +408,8 @@
   const PRESETS = [["No requirement", { status: "no_requirement" }], ["Needs evidence", { status: "no_evidence" }], ["Not assessed", { status: "not_assessed" }], ["Short of satisfied", { status: "short" }], ["Inherited", { responsibility: "inherited" }]];
   const SEED = [{ name: "AC: needs evidence", state: { family: "AC", status: "no_evidence" }, by: "Ingrid Solberg", shared: true }];
   function listWSX() {
+    // v2: grouped by control family (Display), the list is one page and the families fold (mod-zzzzzzzzzzzz-ctlx.js)
+    const PER = (() => { try { return localStorage.getItem("hb.ctl.group") === "family" ? 1e6 : 50; } catch (e) { return 50; } })();
     takeQuestion();
     const v = vw(), m = model(prog()), all = rowsWSX(prog()), c = counts(all), outs = outRows(), isOut = v.status === "out";
     const shown = askRows(all, outs, v), noFam = askRows(all, outs, v, { fam: true }), noSt = applyView(all, v, { status: true }), outN = outView(outs, v).length;
