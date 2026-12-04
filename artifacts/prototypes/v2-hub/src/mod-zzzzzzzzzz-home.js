@@ -56,13 +56,35 @@
   let filter = "all";
   const progTable = () => { const rows = PROGS.filter((p) => filter === "all" || groupOf(p) === filter); return `<table class="hh-table"><thead><tr><th>Program</th><th>Phase</th><th>Next gate</th><th>Owner</th></tr></thead><tbody>${rows.map(progRow).join("")}</tbody></table>`; };
 
-  const body = () => `<div class="hh">
+  // Timeline: every program a lane, its next gate a marker on a 14-weeks-back-to-90-days-ahead axis; one long overdue is a chip.
+  const FROM = "2026-11-03", TO = "2027-02-15", SPAN = (day(TO) - day(FROM)) / 864e5;
+  const x = (iso) => (((day(iso) - day(FROM)) / 864e5) / SPAN) * 100;
+  const MONTHS = ["2026-12-01", "2027-01-01", "2027-02-01"];
+  const lanes = [...PROGS].sort((a, b) => a[4].localeCompare(b[4]) * -1).sort((a, b) => { const ia = day(a[4]) >= day(FROM), ib = day(b[4]) >= day(FROM); return ia === ib ? a[4].localeCompare(b[4]) : ia ? -1 : 1; });
+  const lane = (p) => { const inW = day(p[4]) >= day(FROM); const lateNow = days(p[4]) < 0; return `<a class="hh-lane" ${href(p[0])}><span class="hh-ln">${esc(p[1])}<small>${esc(p[2])}</small></span><span class="hh-track">${inW
+      ? `<span class="hh-mk${lateNow ? " late" : ""}" style="inset-inline-start:${x(p[4]).toFixed(2)}%"><i></i><b>${esc(p[3])} · ${esc(md(p[4]))}</b></span>`
+      : `<span class="hh-od">${esc(p[3])} overdue since ${esc(md(p[4]))}</span>`}</span></a>`; };
+  const timeline = () => `<section class="hh-card hh-tl" aria-labelledby="hh-tl"><div class="hh-h"><h2 id="hh-tl">Gates across programs</h2><span class="hh-key"><i></i>Next gate<i class="late"></i>Late</span></div>
+      <div class="hh-axis"><span class="hh-ln"></span><span class="hh-track">${MONTHS.map((m) => `<span style="inset-inline-start:${x(m).toFixed(2)}%">${day(m).toLocaleDateString("en-US", { month: "short", ...(m.startsWith("2027-01") ? { year: "numeric" } : {}) })}</span>`).join("")}<span class="hh-today" style="inset-inline-start:${x("2026-11-17").toFixed(2)}%">Today</span></span></div>
+      <div class="hh-lanes" style="--today:${x("2026-11-17").toFixed(2)}%">${lanes.map(lane).join("")}</div></section>`;
+
+  const soon = PROGS.filter((p) => days(p[4]) >= 0 && days(p[4]) <= 30).length;
+  const overdue = PROGS.filter((p) => days(p[4]) < 0).length;
+  const noOwner = PROGS.filter((p) => !p[5]).length;
+  const STATS = [
+    ["Programs", PROGS.length, `${PROGS.filter((p) => groupOf(p) === "build").length} in development`, "portfolio", ""],
+    ["Gates in the next 30 days", soon, "next: PDR, Customer C, Nov 19", "portfolio", ""],
+    ["Gates overdue", overdue, `${late.length} by more than a week`, "portfolio", "bad"],
+    ["Programs with no owner", noOwner, "Assign from Programs", "portfolio", "warn"],
+  ];
+  const stat = ([l, n, note, r, tone]) => `<a class="hh-stat ${tone}" href="#${r}"><span>${esc(l)}</span><b>${n}</b><small>${esc(note)}</small></a>`;
+
+  const body = () => `<header class="hh-top"><h1>Home</h1><span class="hh-acts"><a class="btn" href="#my-work">View my work</a><a class="btn ink" href="#program-new">Create program</a></span></header>
+    <div class="hh-stats" role="group" aria-label="Programs at a glance">${STATS.map(stat).join("")}</div>
+    <div class="hh">
     <div class="hh-main">
-      <section class="hh-sec" aria-labelledby="hh-up"><div class="hh-h"><h2 id="hh-up">Coming up</h2><a class="hh-all" href="#portfolio">All programs</a></div>
-        <div class="hh-gates">${upcoming.map(gateRow).join("")}</div>
-        ${late.length ? `<a class="hh-late" href="#portfolio">${late.length} programs have a gate more than a week overdue</a>` : ""}
-      </section>
-      <section class="hh-sec" aria-labelledby="hh-pr"><div class="hh-h"><h2 id="hh-pr">Programs</h2><a class="btn sm ink" href="#program-new">Create program</a></div>
+      ${timeline()}
+      <section class="hh-sec" aria-labelledby="hh-pr"><div class="hh-h"><h2 id="hh-pr">Programs</h2><a class="hh-all" href="#portfolio">Open Programs</a></div>
         <div class="hh-f" role="group" aria-label="Show">${FILTERS.map(([k, l]) => `<button type="button" class="qv${k === filter ? " on" : ""}" data-hh-f="${k}" aria-pressed="${k === filter}">${esc(l)} <span class="ct">${k === "all" ? PROGS.length : PROGS.filter((p) => groupOf(p) === k).length}</span></button>`).join("")}</div>
         <div class="hh-tw">${progTable()}</div>
       </section>
@@ -82,11 +104,7 @@
     const t = document.createElement("template"); t.innerHTML = String(orig() || "");
     const m = t.content.querySelector(".main");
     if (!m) return t.innerHTML;
-    const hero = m.querySelector(".hb-hero"), sep = m.querySelector(".hb-home-sep");
-    [...m.children].forEach((c) => { if (c !== hero && c !== sep) c.remove(); });
-    if (sep) sep.remove();
-    if (hero) { hero.classList.add("hh-hero"); const tl = hero.querySelector(".hb-tools"); if (tl) tl.remove(); const h1 = hero.querySelector("h1"); if (h1) h1.textContent = "Good morning, Ingrid"; }
-    m.insertAdjacentHTML("beforeend", body());
+    m.innerHTML = body();
     return t.innerHTML;
   });
 

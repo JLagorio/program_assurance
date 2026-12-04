@@ -68,3 +68,43 @@ html.hub .hh-f .qv .ct { display: inline !important; background: none !important
 html.hub .hh-f .qv.on .ct { color: var(--hb-blue) !important; }
 html.hub .main.hb-home { padding-top: 8px; }
 html.hub .hh-hero { padding-top: 12px !important; }
+
+/* Home round 3: a title row, a stat band, and gates across programs on one time axis (no greeting, no ask box) */
+html.hub .hh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 20px; flex-wrap: wrap; }
+html.hub .hh-top h1 { margin: 0; font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.01em; color: var(--hb-ink); }
+html.hub .hh-acts { display: flex; gap: 8px; }
+html.hub .hh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { html.hub .hh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html.hub .hh-stat { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--hb-fill); text-decoration: none; color: var(--hb-ink); transition: background 120ms; }
+html.hub .hh-stat:hover { background: var(--hb-fill-2); }
+html.hub .hh-stat span { font-size: 13px; color: var(--hb-ink-2); font-weight: 500; }
+html.hub .hh-stat b { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+html.hub .hh-stat small { font-size: 12.5px; color: var(--hb-ink-3); }
+html.hub .hh-stat.bad b { color: #c92a2a; } html.hub .hh-stat.warn b { color: #c76a00; }
+html.hub .hh { margin-top: 24px; }
+
+html.hub .hh-tl { padding: 16px 16px 8px; }
+html.hub .hh-key { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--hb-ink-3); }
+html.hub .hh-key i { width: 9px; height: 9px; border-radius: 50%; background: var(--hb-blue); margin-inline-start: 8px; }
+html.hub .hh-key i.late { background: #e03131; }
+html.hub .hh-axis, html.hub .hh-lane { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px; align-items: center; }
+html.hub .hh-axis { height: 22px; font-size: 12px; color: var(--hb-ink-3); }
+html.hub .hh-track { position: relative; height: 100%; min-width: 0; }
+html.hub .hh-axis .hh-track > span { position: absolute; top: 2px; transform: translateX(-2px); white-space: nowrap; border-inline-start: 1px solid var(--hb-line); padding-inline-start: 6px; }
+html.hub .hh-axis .hh-today { color: var(--hb-blue) !important; font-weight: 600; border-color: var(--hb-blue) !important; }
+html.hub .hh-lanes { position: relative; }
+html.hub .hh-lanes::before { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: calc(210px + 12px + (100% - 222px) * var(--today-f, 0)); }
+html.hub .hh-lane { height: 40px; text-decoration: none; color: var(--hb-ink); border-top: 1px solid var(--hb-line); border-radius: 8px; padding-inline-end: 8px; }
+html.hub .hh-lane:hover { background: var(--hb-hover); }
+html.hub .hh-ln { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; font-weight: 500; padding-inline-start: 6px; }
+html.hub .hh-ln small { margin-inline-start: 8px; font-size: 12px; font-weight: 400; color: var(--hb-ink-3); }
+html.hub .hh-lane .hh-track { background: linear-gradient(var(--hb-blue), var(--hb-blue)) no-repeat var(--today) 0 / 1px 100%; }
+html.hub .hh-mk { position: absolute; top: 50%; transform: translate(-6px, -50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+html.hub .hh-mk i { width: 12px; height: 12px; border-radius: 50%; background: var(--hb-blue); box-shadow: 0 0 0 3px #fff; flex: none; }
+html.hub .hh-mk b { font-size: 12.5px; font-weight: 500; color: var(--hb-ink-2); background: #fff; padding: 1px 6px; border-radius: 999px; }
+html.hub .hh-lane:hover .hh-mk b { background: var(--hb-hover); }
+html.hub .hh-mk.late i { background: #e03131; } html.hub .hh-mk.late b { color: #c92a2a; }
+html.hub .hh-od { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); font-size: 12.5px; font-weight: 500; color: #c92a2a; background: #fdecec; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+@media (max-width: 700px) { html.hub .hh-axis, html.hub .hh-lane { grid-template-columns: 120px minmax(0, 1fr); } }
+html.hub .hh { margin-top: 0 !important; } html.hub .hh-top { margin-bottom: 0 !important; }
+html.hub .hh-od { max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; } @media (max-width: 700px) { html.hub .hh-axis .hh-today { display: none; } html.hub .hh-tl { padding-inline: 10px; } }
