@@ -1,0 +1,14 @@
+/* v1 migration, step 1: the STIG checklists tab. v1's four views sit under the Evidence tabs as a segmented switch, so the page keeps one line of tabs. */
+html.saas .main.v1s > .ak-tabs.v1s-views { display: inline-flex; gap: 2px; padding: 3px; margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--s-50, #f6f8fa); width: max-content; max-width: 100%; overflow-x: auto; }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab { height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 7px; margin: 0; color: var(--ink-2); font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab::after { display: none; }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab:hover { color: var(--ink); background: rgb(18 26 38 / 0.04); }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab.on { background: var(--s-0, #fff); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(18 26 38 / 0.06); }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab .ct { color: var(--ink-3); font-size: 12px; }
+/* A Deadline column's due date is its cell's one value here (the SaaS layer hides .ak-due as a second line elsewhere). */
+html.saas .main.v1s td .ak-due { display: inline !important; }
+html.saas .main.v1s td .ak-due.bad { color: var(--bad); }
+html.saas .main.v1s td .ak-due.warn { color: var(--warn); }
+/* Keep v1's one-line rows: a long rule or POA&M title is cut with an ellipsis (its title shows it whole), as v1 draws them. */
+html.saas #proto .main.v1s td .ak-due { white-space: nowrap !important; }
+html.saas #proto .main.v1s td .v8g-tr { display: inline-block !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }

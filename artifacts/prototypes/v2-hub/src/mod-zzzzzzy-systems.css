@@ -1,0 +1,7 @@
+/* v3 SaaS: the system scope in the side nav, and the system chip by a page title */
+.sys-sw { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.sys-sw-l { font-size: 12px; color: #64748b; font-weight: 500; }
+.sys-sw details.k3-menu { flex: 1; min-width: 0; }
+.sys-sw details.k3-menu > summary { width: 100%; justify-content: space-between; }
+.sys-sw .k3-menu-l { min-width: 180px; }
+.sys-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #e8f1fc; color: #005bb8; font-size: 12px; font-weight: 600; margin-inline-start: 10px; white-space: nowrap; }

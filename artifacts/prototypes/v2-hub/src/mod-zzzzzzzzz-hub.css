@@ -1,0 +1,122 @@
+/* ————————————————————————————————————————————————————————————————
+   Program Assurance v2 · a hub look (after Joe's Zoom Hub screenshots, Dec 4 2026)
+   VOICE: quiet, white, roomy. IDEA: a file hub. Everything sits on one white canvas; the side nav is a plain list with a soft blue
+   pill for the current place; filters are grey pills; lists are frameless with hairlines; Home opens with a centred ask box.
+   Loads after the SaaS layer; every rule is scoped to html.hub. Our own mark and name, no other brand's.
+   ———————————————————————————————————————————————————————————————— */
+html.hub {
+  --hb-blue: #0b5cff; --hb-blue-2: #0a4fdb; --hb-blue-3: #083fae; --hb-blue-soft: #e8efff; --hb-blue-soft-2: #dbe6ff;
+  --hb-ink: #1f2128; --hb-ink-2: #4a4f5c; --hb-ink-3: #6e7380; --hb-ink-4: #9a9fab;
+  --hb-line: #ebedf0; --hb-fill: #f2f3f5; --hb-fill-2: #e9ebee; --hb-hover: #f6f7f8;
+  --canvas: #ffffff; --page: #ffffff; --nav: #ffffff; --band: #f7f8f9; --line: var(--hb-line); --line-strong: #d6d9de;
+  --ink: var(--hb-ink); --ink-2: var(--hb-ink-2); --ink-3: var(--hb-ink-3); --ink-4: var(--hb-ink-4);
+  --brand: var(--hb-blue); --brand-text: var(--hb-blue); --brand-soft: var(--hb-blue-soft);
+  --p-25: #f6f9ff; --p-50: var(--hb-blue-soft); --p-100: var(--hb-blue-soft-2); --p-500: var(--hb-blue); --p-600: var(--hb-blue-2); --p-700: var(--hb-blue-3);
+  --sel: var(--hb-blue); --track: var(--hb-fill-2);
+  --sh-1: none;
+  --sh-pop: 0 0 0 1px rgb(31 33 40 / 0.06), 0 10px 30px -8px rgb(31 33 40 / 0.18);
+}
+html.hub body { margin: 0; background: #fff; }
+html.hub #proto { background: #fff; }
+
+/* ——— Top: no bar. The mark sits over the side nav, the search is a centred pill, the rest floats at the end ——— */
+html.hub #proto .top { background: #fff; border-bottom: 0; box-shadow: none; height: 60px; }
+html.hub #proto .top .search { border-radius: 999px; background: #fff; border: 1px solid var(--line-strong); height: 38px; max-width: 560px; box-shadow: none; }
+html.hub #proto .top .search:hover { border-color: var(--hb-ink-4); background: #fff; }
+html.hub #proto .top .kbd { border: 0; background: var(--hb-fill); color: var(--hb-ink-3); }
+html.hub .sx-brand b { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+html.hub .sx-tsep { display: none; }
+html.hub .hb-new { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--hb-blue); color: #fff; display: inline-grid; place-items: center; cursor: pointer; flex: none; margin-inline-start: 4px; transition: background 140ms; }
+html.hub .hb-new:hover { background: var(--hb-blue-2); }
+html.hub .hb-new svg { width: 16px; height: 16px; }
+
+/* ——— Side nav: a plain list, soft blue pill for where you are, no bar, no boxes ——— */
+html.hub .pt-shell .side, html.hub #proto .side { background: #fff; border-inline-end: 1px solid var(--hb-line); padding: 6px 10px 12px; }
+html.hub .pt-shell .rail, html.hub .rail { background: #fff; border-inline-end: 1px solid var(--hb-line); }
+html.hub .side a.item, html.hub .side button.item, html.hub .side .item { height: 32px; border-radius: 8px; padding: 0 10px; gap: 10px; color: var(--hb-ink); font-size: 14px; font-weight: 400; }
+html.hub .side .item svg { color: var(--hb-ink-2); opacity: 1; width: 16px; height: 16px; }
+html.hub .side a.item:hover, html.hub .side button.item:hover { background: var(--hb-hover); }
+html.hub .side .item.on, html.hub .pt-shell .side a.item.on, html.hub .side a.item[aria-current="page"] { background: var(--hb-blue-soft); color: var(--hb-blue); font-weight: 500; box-shadow: none; }
+html.hub .side .item.on svg, html.hub .side a.item[aria-current="page"] svg { color: var(--hb-blue); }
+html.hub .side .item.on::before, html.hub .side .item::before { display: none !important; }
+html.hub .side .item .c { background: none; color: var(--hb-ink-3); font-size: 12.5px; min-width: 0; padding: 0; }
+html.hub .side .item.on .c { color: var(--hb-blue); }
+html.hub .side .g, html.hub .side .gbtn, html.hub .v3n-ws { border-top: 0; margin-top: 10px; padding: 8px 10px 4px; font-size: 12px; font-weight: 500; color: var(--hb-ink-3); }
+html.hub .v3n-ws { margin-top: 0; border-bottom: 0 !important; }
+html.hub .side hr, html.hub .side .pn-sep { background: var(--hb-line); }
+
+/* ——— Pages: white, roomy, a smaller title ——— */
+html.hub .pt-main { background: #fff; }
+html.hub .k3-head h1, html.hub .k3-head .k3-head-t h1, html.hub .ph h3, html.hub .ak-ih h1, html.hub .ak-title-row h1 { font-size: 22px; line-height: 30px; font-weight: 650; letter-spacing: -0.015em; }
+
+/* ——— Tabs: blue text and a short underline ——— */
+html.hub .k3-tabs { border-bottom: 1px solid var(--hb-line); gap: 4px; }
+html.hub .k3-tab { color: var(--hb-ink-2); font-weight: 500; }
+html.hub .k3-tab:hover { color: var(--hb-ink); }
+html.hub .k3-tab.on { color: var(--hb-blue); }
+
+/* ——— Filters and views: grey pills; the chosen one soft blue ——— */
+html.hub .qv, html.hub .k3-chip, html.hub .k3-vbtn, html.hub .k3-flt select, html.hub .flt, html.hub .sx-dd > button, html.hub .k3-tools .k3-menu > summary { border: 0 !important; background: var(--hb-fill) !important; color: var(--hb-ink) !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 500; }
+html.hub .qv:hover, html.hub .k3-chip:hover, html.hub .k3-vbtn:hover, html.hub .flt:hover, html.hub .sx-dd > button:hover, html.hub .k3-tools .k3-menu > summary:hover { background: var(--hb-fill-2) !important; }
+html.hub .qv.on, html.hub .k3-chip.on, html.hub .k3-flt.on select, html.hub .sx-dd.on > button, html.hub .k3-vbtn.on { background: var(--hb-blue-soft) !important; color: var(--hb-blue) !important; }
+html.hub .qv .num, html.hub .qv .ct { background: none !important; color: inherit; opacity: 0.75; }
+html.hub .k3-search, html.hub .tools .in, html.hub .sx-tbl .k3-search { border-radius: 999px !important; background: #fff; }
+
+/* ——— Lists: no frame, hairlines, a soft hover ——— */
+html.hub .frame, html.hub .k3-frame { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent; }
+html.hub table thead th, html.hub .k3-table thead th { background: #fff !important; color: var(--hb-ink-3); font-weight: 500; font-size: 13px; border-bottom: 1px solid var(--hb-line); text-transform: none; letter-spacing: 0; }
+html.hub table tbody td { border-bottom: 1px solid var(--hb-line); }
+html.hub table tbody tr { transition: background 120ms; }
+html.hub table tbody tr:hover > td { background: var(--hb-hover); }
+html.hub table tbody tr:hover > td:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+html.hub table tbody tr:hover > td:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+html.hub .pager { border-top: 0; background: transparent; }
+
+/* ——— Buttons: one blue primary; secondaries are quiet grey ——— */
+html.hub .btn { border-radius: 8px; box-shadow: none !important; border: 0; background: var(--hb-fill); color: var(--hb-ink); font-weight: 500; }
+html.hub .btn:hover { background: var(--hb-fill-2); }
+html.hub .btn.ink, html.hub .btn.primary { background: var(--hb-blue) !important; color: #fff !important; }
+html.hub .btn.ink:hover, html.hub .btn.primary:hover { background: var(--hb-blue-2) !important; }
+
+/* ——— Cards: flat, hairline, no shadow ——— */
+html.hub .card, html.hub .pcard, html.hub .k3-card, html.hub .sect, html.hub .mini { box-shadow: none !important; border-color: var(--hb-line); border-radius: 12px; }
+html.hub .pcard:hover { background: var(--hb-hover); }
+
+/* ——— Home: a centred ask box and a row of tools above the page as it was ——— */
+html.hub .hb-hero { display: grid; justify-items: center; gap: 22px; padding: 34px 0 8px; position: relative; }
+html.hub .hb-hero::before { content: ""; position: absolute; inset: -40px -10% auto; height: 340px; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 70% at 70% 10%, rgb(11 92 255 / 0.06), transparent 70%), radial-gradient(40% 60% at 20% 30%, rgb(242 140 0 / 0.045), transparent 70%); }
+html.hub .hb-hero h1 { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; text-align: center; color: var(--hb-ink); max-width: none; text-wrap: nowrap; }
+html.hub .hb-ask { width: min(620px, 100%); border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; padding: 12px 12px 10px 14px; display: grid; gap: 10px; transition: border-color 140ms, box-shadow 140ms; }
+html.hub .hb-ask:focus-within { border-color: var(--hb-blue); box-shadow: 0 0 0 3px rgb(11 92 255 / 0.14); }
+html.hub .hb-ask textarea { border: 0; outline: 0; resize: none; font: 15px/22px var(--font); color: var(--hb-ink); min-height: 44px; background: transparent; padding: 0; }
+html.hub .hb-ask textarea::placeholder { color: var(--hb-ink-4); }
+html.hub .hb-ask-row { display: flex; align-items: center; gap: 4px; }
+html.hub .hb-ask-row .sp { flex: 1; }
+html.hub .hb-chipb { height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--hb-ink-2); font: 500 13px/1 var(--font); cursor: pointer; }
+html.hub .hb-chipb:hover { background: var(--hb-hover); color: var(--hb-ink); }
+html.hub .hb-chipb svg { width: 14px; height: 14px; }
+html.hub .hb-go { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--hb-fill-2); color: var(--hb-ink-4); display: grid; place-items: center; cursor: pointer; transition: background 140ms, color 140ms; }
+html.hub .hb-ask.has .hb-go { background: var(--hb-blue); color: #fff; }
+html.hub .hb-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 28px; }
+html.hub .hb-tool { display: grid; justify-items: center; gap: 8px; width: 92px; border: 0; background: none; cursor: pointer; color: var(--hb-ink); font: 600 13px/16px var(--font); text-decoration: none; padding: 0; }
+html.hub .hb-tool i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--hb-fill); transition: transform 160ms var(--ease, ease), background 160ms; }
+html.hub .hb-tool:hover i { transform: translateY(-2px); background: var(--hb-fill-2); }
+html.hub .hb-tool i b { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: #fff; }
+html.hub .hb-tool i b svg { width: 14px; height: 14px; }
+html.hub .hb-home-sep { height: 18px; }
+@media (max-width: 600px) { html.hub .hb-hero h1 { font-size: 26px; line-height: 32px; text-wrap: balance; } html.hub .hb-tools { gap: 14px 10px; } html.hub .hb-tool { width: 76px; } }
+@media (prefers-reduced-motion: reduce) { html.hub .hb-tool i { transition: none; } }
+html.hub .hb-nm { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; width: 220px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: var(--sh-pop); z-index: 60; display: grid; gap: 2px; }
+html.hub .hb-nm[hidden] { display: none; }
+html.hub .hb-nm a { height: 34px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; color: var(--hb-ink); text-decoration: none; font-size: 14px; }
+html.hub .hb-nm a:hover, html.hub .hb-nm a:focus-visible { background: var(--hb-hover); outline: none; }
+html.hub .v3n-ws { color: var(--hb-ink-3) !important; font-weight: 500 !important; font-size: 12px !important; }
+/* The list filters (the SaaS layer's dashed dropdowns) as grey pills; a filter that is set reads soft blue */
+html.hub .sx-dd, html.hub .flt { border: 0 !important; border-radius: 999px !important; background: var(--hb-fill) !important; color: var(--hb-ink) !important; height: 32px; }
+html.hub .sx-dd:hover, html.hub .flt:hover { background: var(--hb-fill-2) !important; }
+html.hub .sx-dd.on { background: var(--hb-blue-soft) !important; color: var(--hb-blue) !important; }
+html.hub .sx-dd.on .sx-k, html.hub .sx-dd.on .sx-x { color: var(--hb-blue); }
+html.hub .sx-dd .sx-sep { background: rgb(11 92 255 / 0.25); }
+html.hub .sx-dd .sx-plus { color: var(--hb-ink-3); }
+html.hub .k3-search, html.hub .tools .in { height: 34px; }
