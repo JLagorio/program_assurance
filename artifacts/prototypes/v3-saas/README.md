@@ -16,3 +16,11 @@ Published as the artifact "Program Assurance" (slug f439106d-8e4f-44f1-830c-bc3d
 - Build: `cd src && python3 -I build.py prototype`, then stage `out/index.html` with `<!DOCTYPE html>` prepended and publish it.
 - `removed/`: the About-only modules left out of this edition (mod-zz-compare*, mod-v9-navlab).
 - Checked: all 902 routes render with no script error at 1440px; filters, search, sorting, menus, dialogs and toasts driven in a browser.
+
+## Bringing v1 in (from Dec 4 2026)
+Joe's direction: keep this edition's layout and bring v1's pages in slowly, one reviewed change at a time. Each step is a
+`mod-zzzzzzzz-v1-<n><name>` module that loads after the SaaS layer.
+1. `mod-zzzzzzzz-v1-1stig.js/.css`: STIG checklists is the Evidence page's third tab (route `stigs`), v1's page with its four
+   views (Checklists, Open rules, Benchmarks, Imports) as a segmented switch, its alert and actions. The checklists left the
+   Evidence Kind filter; `stigs` is no longer a folded page (0core MERGED, 8d-docs redirect). Cells keep v1's values under the
+   one-value rule (STIG with release, CAT counts, deadlines).

@@ -126,7 +126,7 @@
     lifecycle: "overview", sse: "overview", "getting-started": "overview", people: "overview-team", activity: "overview-activity",
     boundary: "system-boundary", interconnections: "system-connections", ppsm: "system-connections", composition: "system", hosts: "system", inheritance: "system", inventory: "system",
     baseline: "controls", resiliency: "controls", posture: "controls",
-    ssps: "documents", policies: "documents", stigs: "evidence", sources: "evidence", traceability: "requirements",
+    ssps: "documents", policies: "documents", sources: "evidence", traceability: "requirements",
     "cyber-te": "assessments", conmon: "assessments", checks: "assessments", schedule: "assessments",
     poam: "findings", threats: "risks", "package-room": "authorization",
   };

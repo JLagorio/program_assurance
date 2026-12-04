@@ -7228,6 +7228,21 @@ html.saas :is(.pn-hint, .v3p-hint, .se-hint, .v8g-hint, .risk-hint, .a-work-hint
 html.saas .k3-pick-i.held .m { display: inline !important; }
 html.saas td :is(.k3e-mu, .v8b-mu, .v8g-mu, .v7o-mu, .ak-due) { display: none !important; }
 
+/* v1 migration, step 1: the STIG checklists tab. v1's four views sit under the Evidence tabs as a segmented switch, so the page keeps one line of tabs. */
+html.saas .main.v1s > .ak-tabs.v1s-views { display: inline-flex; gap: 2px; padding: 3px; margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--s-50, #f6f8fa); width: max-content; max-width: 100%; overflow-x: auto; }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab { height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 7px; margin: 0; color: var(--ink-2); font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab::after { display: none; }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab:hover { color: var(--ink); background: rgb(18 26 38 / 0.04); }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab.on { background: var(--s-0, #fff); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(18 26 38 / 0.06); }
+html.saas .main.v1s > .ak-tabs.v1s-views .ak-tab .ct { color: var(--ink-3); font-size: 12px; }
+/* A Deadline column's due date is its cell's one value here (the SaaS layer hides .ak-due as a second line elsewhere). */
+html.saas .main.v1s td .ak-due { display: inline !important; }
+html.saas .main.v1s td .ak-due.bad { color: var(--bad); }
+html.saas .main.v1s td .ak-due.warn { color: var(--warn); }
+/* Keep v1's one-line rows: a long rule or POA&M title is cut with an ellipsis (its title shows it whole), as v1 draws them. */
+html.saas #proto .main.v1s td .ak-due { white-space: nowrap !important; }
+html.saas #proto .main.v1s td .v8g-tr { display: inline-block !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+
 </style>
 
 <template id="study-src"><div class="k3-empty"><b>Program Assurance</b></div></template>
@@ -31495,7 +31510,7 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     lifecycle: "overview", sse: "overview", "getting-started": "overview", people: "overview-team", activity: "overview-activity",
     boundary: "system-boundary", interconnections: "system-connections", ppsm: "system-connections", composition: "system", hosts: "system", inheritance: "system", inventory: "system",
     baseline: "controls", resiliency: "controls", posture: "controls",
-    ssps: "documents", policies: "documents", stigs: "evidence", sources: "evidence", traceability: "requirements",
+    ssps: "documents", policies: "documents", sources: "evidence", traceability: "requirements",
     "cyber-te": "assessments", conmon: "assessments", checks: "assessments", schedule: "assessments",
     poam: "findings", threats: "risks", "package-room": "authorization",
   };
@@ -38399,7 +38414,8 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
   K.on("k3d.ev.export", () => K.toast(`${plural(artList().length, "evidence artifact")} exported as CSV, with their reviews and the requirements that cite them`));
   K.on("k3d.stig", (id) => { const s = stigs().find((x) => x.id === id); if (!s) return; if (s.route) K.go(s.route); else if (s.panel) K.openPanel(s.panel, id); });
 
-  const evTabs = (onTab) => K.tabs([{ label: "Evidence", count: artList().length, route: "evidence", on: onTab === "ev" }, wsx() && (ORIG["evidence-sources"] || S["evidence-sources"]) ? { label: "Sources", count: sources().length, route: "evidence-sources", on: onTab === "src" } : null], "Evidence");
+  const evTabs = (onTab) => K.tabs([{ label: "Evidence", count: artList().length, route: "evidence", on: onTab === "ev" }, wsx() && (ORIG["evidence-sources"] || S["evidence-sources"]) ? { label: "Sources", count: sources().length, route: "evidence-sources", on: onTab === "src" } : null, wsx() && stigs().length ? { label: "STIG checklists", count: stigs().length, route: "stigs", on: onTab === "stig" } : null], "Evidence");
+  PA.v3d = { evTabs: (t) => evTabs(t), depth: () => DEPTH, fresh: () => fresh() };
   const evHead = (primary, stig) => K.head({ title: "Evidence", actions: K.menu("More", [{ label: "Export evidence", act: "k3d.ev.export" }, PA.M["a-docs-request"] ? { label: "Request evidence from an owner", act: "k3d.modal", arg: ["a-docs-request", ""] } : null]
     .concat(stig ? [has("stigs-open") ? { label: "Open STIG rules, across the checklists", act: "k3d.go", arg: "stigs-open" } : null, has("stigs-benchmarks") ? { label: "STIG benchmarks and their releases", act: "k3d.go", arg: "stigs-benchmarks" } : null, has("stigs-imports") ? { label: "Checklist imports", act: "k3d.go", arg: "stigs-imports" } : null] : [])) + primary });
   const evAsk = (v) => {
@@ -38419,11 +38435,11 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
       if (ask.open && ask.open.id) { const id = String(ask.open.id).split("|")[0]; setTimeout(() => { if (art(id)) K.openPanel("k3d-ev", id); }, 90); }
     });
     const v = evView(), all = artList(), q = v.q.trim().toLowerCase(), ck = stigs();
-    const rail = K.rail({ label: "Kind", key: "kind", act: "k3d.ev.rail", items: [{ id: "", label: "All evidence", count: all.length, on: !v.rail }].concat(EVKINDS.map((k) => ({ id: k, label: EVKW[k], count: all.filter((a) => a.kind === k).length, on: v.rail === k })), ck.length ? [{ id: "stig", label: "STIG checklists", count: ck.length, on: v.rail === "stig" }] : []) });
+    const rail = K.rail({ label: "Kind", key: "kind", act: "k3d.ev.rail", items: [{ id: "", label: "All evidence", count: all.length, on: !v.rail }].concat(EVKINDS.map((k) => ({ id: k, label: EVKW[k], count: all.filter((a) => a.kind === k).length, on: v.rail === k }))) });
     const head = evHead(K.btn("Add evidence", { primary: true, act: "k3d.ev.new" }), v.rail === "stig");
     const owners = uniq(all.map((a) => a.owner)).sort(), ownOpts = owners.map((o) => [o, o]), revOpts = EVCHIPS.map((c) => [c[0], c[1]]);
     const views = { total: all.length, all: "All evidence", count: (st) => evAsk({ rail: st.kind || "", chip: st.review || "", owner: st.owner || "", q: st.q || "" }).rows.length,
-      presets: EVCHIPS.filter((c) => all.some(c[2])).map((c) => ({ label: c[1], state: { review: c[0] }, count: all.filter(c[2]).length })).concat(ck.length ? [{ label: "STIG checklists", state: { kind: "stig" }, count: ck.length }] : []),
+      presets: EVCHIPS.filter((c) => all.some(c[2])).map((c) => ({ label: c[1], state: { review: c[0] }, count: all.filter(c[2]).length })),
       seed: [{ name: "Scans to review", state: { kind: "Scan result", review: "pending" }, by: "Joel Barrantes" }] };
     if (v.rail === "stig") {
       const rows = evAsk(v).rows;
@@ -38472,7 +38488,8 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
   });
   K.on("k3d.src.q", (t) => { K.set("evd.src", Object.assign({}, K.get("evd.src", {}) || {}, { q: t || "" })); K.redraw(); });
   K.on("k3d.src.state", (x) => { K.set("evd.src", Object.assign({}, K.get("evd.src", {}) || {}, { state: x || "" })); K.redraw(); });
-  V3.redirect("stigs", () => { K.set("evd.view", { rail: "stig" }); return "evidence"; });
+  // stigs is the Evidence page's STIG checklists tab (mod-zzzzzzzz-v1-1stig.js); an old saved "stig" kind view opens it.
+  V3.redirect("evidence", () => (evView().rail === "stig" ? (K.set("evd.view", { rail: "" }), "stigs") : "evidence"));
   V3.compareAs("evidence", "evidence");
 
   // ——— Add evidence ———
@@ -42123,6 +42140,45 @@ ${r.stack}`:n}function Ce(r,e){return r=r>>>0,ft().subarray(r/4,r/4+e)}function 
     const m = doc.querySelector("#main > .main"); if (m) m.classList.add("sx-in");
   }
   if (PA.v3.ready) PA.v3.ready(boot); else setTimeout(boot, 0);
+})();
+
+// ——— module mod-zzzzzzzz-v1-1stig.js ———
+// v1 migration, step 1 (Dec 4 2026): v1's STIG checklists page becomes the Evidence page's third tab, beside Evidence and Sources.
+// The page is v1's own (Checklists, Open rules, Benchmarks, Imports, with its alert and actions), drawn under the Evidence header
+// and tab strip; its four views are a segmented switch under the tabs. Loads after the SaaS layer.
+(function () {
+  const PA = window.PA, V3 = PA && PA.v3, K = PA && PA.v3k;
+  if (!V3 || !K) return;
+  // The menu marks Evidence on every STIG route (stigs is no longer a folded page, so the shell's map no longer names it).
+  const navOf = V3.navOf;
+  if (navOf) V3.navOf = (route, key) => (/^stigs(-|$)/.test(route) ? "evidence" : navOf(route, key));
+  V3.S(/^stigs(-open|-benchmarks|-imports)?$/, (orig) => {
+    const html = orig();
+    if (!PA.v3d || PA.v3d.depth() || !V3.wsx()) return html;
+    const t = document.createElement("template"); t.innerHTML = String(html || "");
+    const root = t.content.querySelector(".main") || t.content;
+    const ih = root.querySelector(":scope > .ak-ih");
+    const btns = ih ? ih.querySelector(".btns") : null;
+    const actions = btns ? btns.innerHTML : "";
+    if (ih) ih.remove();
+    const sub = root.querySelector(":scope > .ak-tabs");
+    if (sub) { sub.classList.add("v1s-views"); sub.setAttribute("role", "navigation"); sub.setAttribute("aria-label", "STIG checklists"); }
+    // One value a cell (the SaaS layer keeps a cell's first value only): the STIG with its release, and the open rules by
+    // category, become one plain value each, so nothing v1 showed is dropped.
+    for (const tb of root.querySelectorAll("table")) {
+      const heads = [...tb.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+      const flat = heads.map((x, i) => (/^STIG$|CAT/.test(x) ? i : -1)).filter((i) => i >= 0);
+      if (!flat.length) continue;
+      flat.forEach((i) => { const th = tb.querySelectorAll("thead th")[i]; if (heads[i] === "Open by CAT") th.textContent = "Open CAT I · II · III"; });
+      for (const tr of tb.querySelectorAll("tbody tr")) flat.forEach((i) => { const td = tr.children[i]; if (td) td.textContent = td.textContent.replace(/\s+/g, " ").replace(/\s*·\s*/g, " · ").replace(/↑\s*/, "↑ ").trim(); });
+    }
+    // A due date keeps its words and tone without its icon, and a cell that only says what is missing ("No POA&M item") says it as
+    // its value, so the one-value rule does not empty either.
+    for (const d of root.querySelectorAll("td .ak-due svg")) d.remove();
+    for (const td of root.querySelectorAll("tbody td")) { const el = td.children; if (el.length === 1 && el[0].classList.contains("v8g-mu") && !td.querySelector("a, button")) td.textContent = td.textContent.trim(); }
+    PA.v3d.fresh();
+    return K.page({ cls: "k3d v1s", head: K.head({ title: "Evidence", actions }), tabs: PA.v3d.evTabs("stig"), body: root.innerHTML });
+  });
 })();
 
 window.PA.start();

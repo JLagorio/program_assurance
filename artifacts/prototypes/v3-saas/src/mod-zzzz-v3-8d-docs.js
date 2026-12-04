@@ -709,7 +709,8 @@
   K.on("k3d.ev.export", () => K.toast(`${plural(artList().length, "evidence artifact")} exported as CSV, with their reviews and the requirements that cite them`));
   K.on("k3d.stig", (id) => { const s = stigs().find((x) => x.id === id); if (!s) return; if (s.route) K.go(s.route); else if (s.panel) K.openPanel(s.panel, id); });
 
-  const evTabs = (onTab) => K.tabs([{ label: "Evidence", count: artList().length, route: "evidence", on: onTab === "ev" }, wsx() && (ORIG["evidence-sources"] || S["evidence-sources"]) ? { label: "Sources", count: sources().length, route: "evidence-sources", on: onTab === "src" } : null], "Evidence");
+  const evTabs = (onTab) => K.tabs([{ label: "Evidence", count: artList().length, route: "evidence", on: onTab === "ev" }, wsx() && (ORIG["evidence-sources"] || S["evidence-sources"]) ? { label: "Sources", count: sources().length, route: "evidence-sources", on: onTab === "src" } : null, wsx() && stigs().length ? { label: "STIG checklists", count: stigs().length, route: "stigs", on: onTab === "stig" } : null], "Evidence");
+  PA.v3d = { evTabs: (t) => evTabs(t), depth: () => DEPTH, fresh: () => fresh() };
   const evHead = (primary, stig) => K.head({ title: "Evidence", actions: K.menu("More", [{ label: "Export evidence", act: "k3d.ev.export" }, PA.M["a-docs-request"] ? { label: "Request evidence from an owner", act: "k3d.modal", arg: ["a-docs-request", ""] } : null]
     .concat(stig ? [has("stigs-open") ? { label: "Open STIG rules, across the checklists", act: "k3d.go", arg: "stigs-open" } : null, has("stigs-benchmarks") ? { label: "STIG benchmarks and their releases", act: "k3d.go", arg: "stigs-benchmarks" } : null, has("stigs-imports") ? { label: "Checklist imports", act: "k3d.go", arg: "stigs-imports" } : null] : [])) + primary });
   const evAsk = (v) => {
@@ -729,11 +730,11 @@
       if (ask.open && ask.open.id) { const id = String(ask.open.id).split("|")[0]; setTimeout(() => { if (art(id)) K.openPanel("k3d-ev", id); }, 90); }
     });
     const v = evView(), all = artList(), q = v.q.trim().toLowerCase(), ck = stigs();
-    const rail = K.rail({ label: "Kind", key: "kind", act: "k3d.ev.rail", items: [{ id: "", label: "All evidence", count: all.length, on: !v.rail }].concat(EVKINDS.map((k) => ({ id: k, label: EVKW[k], count: all.filter((a) => a.kind === k).length, on: v.rail === k })), ck.length ? [{ id: "stig", label: "STIG checklists", count: ck.length, on: v.rail === "stig" }] : []) });
+    const rail = K.rail({ label: "Kind", key: "kind", act: "k3d.ev.rail", items: [{ id: "", label: "All evidence", count: all.length, on: !v.rail }].concat(EVKINDS.map((k) => ({ id: k, label: EVKW[k], count: all.filter((a) => a.kind === k).length, on: v.rail === k }))) });
     const head = evHead(K.btn("Add evidence", { primary: true, act: "k3d.ev.new" }), v.rail === "stig");
     const owners = uniq(all.map((a) => a.owner)).sort(), ownOpts = owners.map((o) => [o, o]), revOpts = EVCHIPS.map((c) => [c[0], c[1]]);
     const views = { total: all.length, all: "All evidence", count: (st) => evAsk({ rail: st.kind || "", chip: st.review || "", owner: st.owner || "", q: st.q || "" }).rows.length,
-      presets: EVCHIPS.filter((c) => all.some(c[2])).map((c) => ({ label: c[1], state: { review: c[0] }, count: all.filter(c[2]).length })).concat(ck.length ? [{ label: "STIG checklists", state: { kind: "stig" }, count: ck.length }] : []),
+      presets: EVCHIPS.filter((c) => all.some(c[2])).map((c) => ({ label: c[1], state: { review: c[0] }, count: all.filter(c[2]).length })),
       seed: [{ name: "Scans to review", state: { kind: "Scan result", review: "pending" }, by: "Joel Barrantes" }] };
     if (v.rail === "stig") {
       const rows = evAsk(v).rows;
@@ -782,7 +783,8 @@
   });
   K.on("k3d.src.q", (t) => { K.set("evd.src", Object.assign({}, K.get("evd.src", {}) || {}, { q: t || "" })); K.redraw(); });
   K.on("k3d.src.state", (x) => { K.set("evd.src", Object.assign({}, K.get("evd.src", {}) || {}, { state: x || "" })); K.redraw(); });
-  V3.redirect("stigs", () => { K.set("evd.view", { rail: "stig" }); return "evidence"; });
+  // stigs is the Evidence page's STIG checklists tab (mod-zzzzzzzz-v1-1stig.js); an old saved "stig" kind view opens it.
+  V3.redirect("evidence", () => (evView().rail === "stig" ? (K.set("evd.view", { rail: "" }), "stigs") : "evidence"));
   V3.compareAs("evidence", "evidence");
 
   // ——— Add evidence ———
