@@ -29,6 +29,8 @@
     const t = document.createElement("template"); t.innerHTML = html;
     addFacts(t.content);
     systemsCard(t.content);
+    // The Team tab is the team's one home; the rail does not repeat it (Joe, Dec 4)
+    t.content.querySelectorAll(".k3-aside-s > section").forEach((sec) => { const h = sec.querySelector("h2, h3, .k3-card-t"); if (h && h.textContent.replace(/\d+$/, "").trim() === "Team") sec.remove(); });
     return t.innerHTML;
   };
   function addFacts(root) {
