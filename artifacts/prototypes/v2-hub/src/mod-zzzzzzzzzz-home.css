@@ -1,0 +1,70 @@
+/* Program Assurance v2 · Home, round 2: Coming up, Programs by phase, and For you. Scoped to html.hub. */
+html.hub .hh-hero { padding-top: 28px !important; padding-bottom: 8px !important; gap: 18px !important; }
+html.hub .hh-hero h1 { font-size: 26px !important; line-height: 34px !important; }
+html.hub .hh { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; margin-top: 28px; }
+@media (max-width: 1100px) { html.hub .hh { grid-template-columns: minmax(0, 1fr); } }
+html.hub .hh-main, html.hub .hh-side { display: grid; gap: 32px; min-width: 0; }
+html.hub .hh-side { gap: 16px; }
+html.hub .hh-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+html.hub .hh-h h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--hb-ink); }
+html.hub .hh-all { font-size: 13px; font-weight: 500; color: var(--hb-blue); text-decoration: none; }
+html.hub .hh-all:hover { text-decoration: underline; }
+
+/* Coming up: one tile a gate, a calendar leaf, the gate and the program, and how far off */
+html.hub .hh-gates { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+html.hub .hh-gate { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px 12px; padding: 12px; border: 1px solid var(--hb-line); border-radius: 12px; text-decoration: none; color: var(--hb-ink); background: #fff; transition: background 120ms, border-color 120ms; }
+html.hub .hh-gate:hover { background: var(--hb-hover); border-color: var(--line-strong); }
+html.hub .hh-cal { grid-row: span 2; width: 44px; height: 48px; border-radius: 10px; background: var(--hb-fill); display: grid; place-items: center; align-content: center; line-height: 1; }
+html.hub .hh-cal small { font-size: 10.5px; font-weight: 600; text-transform: uppercase; color: var(--hb-ink-3); letter-spacing: .04em; }
+html.hub .hh-cal b { font-size: 18px; font-weight: 600; margin-top: 3px; }
+html.hub .hh-gt { display: grid; min-width: 0; }
+html.hub .hh-gt b { font-size: 14px; font-weight: 600; }
+html.hub .hh-gt span { font-size: 13px; color: var(--hb-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.hub .hh-when { font-size: 12.5px; color: var(--hb-ink-3); }
+html.hub .hh-gate.late .hh-cal { background: #fdecec; color: #c92a2a; }
+html.hub .hh-gate.late .hh-cal small, html.hub .hh-gate.late .hh-when { color: #c92a2a; }
+html.hub .hh-late { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--hb-ink-2); text-decoration: none; }
+html.hub .hh-late:hover { color: var(--hb-blue); text-decoration: underline; }
+
+/* Programs: filters, then a list with the phase as five steps */
+html.hub .hh-f { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+html.hub .hh-f .ct { margin-inline-start: 4px; }
+html.hub .hh-tw { overflow-x: auto; }
+html.hub .hh-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+html.hub .hh-table th { text-align: start; padding: 0 12px; }
+html.hub .hh-table td { padding: 8px 12px; vertical-align: middle; height: 52px !important; }
+html.hub .hh-table tbody tr { cursor: pointer; }
+html.hub .hh-pn { display: block; color: var(--hb-ink) !important; font-weight: 500; text-decoration: none; }
+html.hub .hh-pn:hover { color: var(--hb-blue) !important; }
+html.hub .hh-sub { display: block; font-size: 12.5px; color: var(--hb-ink-3); margin-top: 2px; }
+html.hub .hh-ph { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+html.hub .hh-ph i { width: 14px; height: 6px; border-radius: 3px; background: var(--hb-fill-2); }
+html.hub .hh-ph i.done { background: #9bbcff; }
+html.hub .hh-ph i.now { background: var(--hb-blue); }
+html.hub .hh-ph b { margin-inline-start: 8px; font-size: 13px; font-weight: 500; color: var(--hb-ink-2); }
+html.hub .hh-next { white-space: nowrap; }
+html.hub .hh-next.late { color: #c92a2a; }
+html.hub .hh-who { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+html.hub .hh-who i { width: 24px; height: 24px; border-radius: 50%; background: var(--hb-fill); color: var(--hb-ink-2); font: 600 10.5px/24px var(--font); text-align: center; font-style: normal; }
+html.hub .hh-none { color: var(--hb-ink-3); }
+
+/* For you and What's new: soft cards on the right */
+html.hub .hh-card { border: 1px solid var(--hb-line); border-radius: 14px; padding: 16px; background: #fff; }
+html.hub .hh-task { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 10px; padding: 8px 6px; margin: 0 -6px; border-radius: 8px; text-decoration: none; color: var(--hb-ink); }
+html.hub .hh-task:hover { background: var(--hb-hover); }
+html.hub .hh-task i { width: 8px; height: 8px; border-radius: 50%; background: var(--hb-ink-3); margin-top: 6px; }
+html.hub .hh-task.bad i { background: #e03131; } html.hub .hh-task.warn i { background: #f08c00; }
+html.hub .hh-task b { display: block; font-size: 13.5px; font-weight: 500; line-height: 19px; }
+html.hub .hh-task small { display: block; font-size: 12.5px; color: var(--hb-ink-3); margin-top: 1px; }
+html.hub .hh-counts { display: grid; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hb-line); }
+html.hub .hh-counts a { display: flex; justify-content: space-between; padding: 7px 6px; margin: 0 -6px; border-radius: 8px; color: var(--hb-ink-2); text-decoration: none; font-size: 13.5px; }
+html.hub .hh-counts a:hover { background: var(--hb-hover); color: var(--hb-ink); }
+html.hub .hh-counts b { font-weight: 600; color: var(--hb-ink); }
+html.hub .hh-note { display: block; font-size: 13.5px; line-height: 20px; color: var(--hb-ink-2); text-decoration: none; }
+html.hub .hh-note b { color: var(--hb-ink); font-weight: 600; }
+html.hub .hh-note:hover b { color: var(--hb-blue); }
+html.hub .hh-sec, html.hub .hh-card { display: block !important; }
+html.hub .hh-f .qv .ct { display: inline !important; background: none !important; color: var(--hb-ink-3) !important; padding: 0 !important; opacity: 1 !important; }
+html.hub .hh-f .qv.on .ct { color: var(--hb-blue) !important; }
+html.hub .main.hb-home { padding-top: 8px; }
+html.hub .hh-hero { padding-top: 12px !important; }
