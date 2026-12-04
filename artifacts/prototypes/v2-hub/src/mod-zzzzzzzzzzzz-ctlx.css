@@ -1,0 +1,40 @@
+/* Search fields are round, as every other control (Joe, Dec 4) */
+html.hub .k3-search, html.hub .k3-search input, html.hub label.k3-search input[type="search"] { border-radius: 999px !important; }
+html.hub #main .k3-search { overflow: hidden; }
+/* The saved view menu leads the row and says it is a view */
+html.hub #main .k3-tools .k3-vmenu { order: -1; }
+html.hub #main .k3-tools .sx-tbl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html.hub #main .k3-vbtn { background: #fff !important; box-shadow: inset 0 0 0 1px #c9cdd4 !important; border-radius: 999px !important; font-weight: 600 !important; color: var(--hb-ink) !important; }
+html.hub #main .k3-vbtn .k3-vname::before { content: "View: "; font-weight: 500; color: var(--hb-ink-3); }
+/* Completion: the satisfied block and the measures filter, and show which filter stands */
+html.hub #main .k3-comp-m.hb-click { cursor: pointer; border-radius: 10px; margin: -8px; padding: 8px; }
+html.hub #main .k3-comp-m.hb-click:hover { background: var(--hb-fill); }
+html.hub #main .k3-comp-m.hb-click:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
+html.hub #main .k3-comp-m[aria-pressed="true"], html.hub #main .k3-mini[aria-pressed="true"] { background: var(--hb-blue-soft) !important; box-shadow: inset 0 0 0 1px #b9d2ff; border-radius: 10px; }
+/* Display button and popover */
+html.hub button.hb-disp { all: unset; box-sizing: border-box; width: 36px; height: 36px; border-radius: 999px; display: inline-grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--hb-border); color: var(--hb-ink-2); cursor: pointer; }
+html.hub button.hb-disp:hover, html.hub button.hb-disp[aria-expanded="true"] { background: var(--hb-fill); color: var(--hb-ink); }
+html.hub button.hb-disp:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
+html.hub .k3-tools-r { display: flex; align-items: center; gap: 8px; }
+.hb-dp { position: fixed; z-index: 60; width: 220px; background: #fff; border: 1px solid #e3e5e9; border-radius: 12px; box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 8px; font-size: 14px; }
+.hb-dp-h { font-size: 12px; font-weight: 600; color: #6e7380; padding: 8px 8px 4px; }
+.hb-dp-o { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.hb-dp-o:hover { background: #f3f4f6; }
+/* Family group rows */
+html.hub #main tr.hb-grp td { background: #f7f8fa !important; height: 36px !important; padding: 0 16px !important; font-size: 13px; color: var(--hb-ink-2); border-top: 1px solid #e3e5e9; max-width: none !important; }
+html.hub #main tr.hb-grp td b { font-weight: 600; color: var(--hb-ink); margin-inline-end: 8px; }
+html.hub #main tr.hb-grp td em { font-style: normal; color: var(--hb-ink-3); margin-inline-start: 10px; }
+html.hub #main table.hb-dense tbody td { height: 34px !important; padding-top: 3px !important; padding-bottom: 3px !important; font-size: 13px; }
+/* Layer dialog */
+.hb-ly-s { margin: 0 0 12px; color: #3d4250; }
+.hb-ly { max-height: 52vh; overflow: auto; margin-top: 12px; }
+.hb-ly-h { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: #1f2329; }
+.hb-ly-h .num { color: #6e7380; font-weight: 500; margin-inline-start: 4px; }
+.hb-ly-l { list-style: none; margin: 0; padding: 0; border: 1px solid #e3e5e9; border-radius: 10px; }
+.hb-ly-l li { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid #eef0f3; font-size: 13.5px; min-width: 0; }
+.hb-ly-l li:first-child { border-top: 0; }
+.hb-ly-l li b { flex: none; width: 92px; font-weight: 600; }
+.hb-ly-l li span { color: #3d4250; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.hub #main .k3-vbtn .k3-vname { max-width: 220px !important; }
+html.hub #main .k3-tools .k3-vmenu, html.hub #main .k3-tools .k3-vbtn, html.hub #main .k3-vbtn .k3-vname { flex: none !important; }
+html.hub #main .k3-tools[data-k3-list="controls"] .k3-search { flex: 0 1 190px !important; min-width: 140px; width: auto !important; }
