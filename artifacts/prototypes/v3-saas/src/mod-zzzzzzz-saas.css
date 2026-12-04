@@ -432,3 +432,16 @@ html.saas th[aria-sort="descending"] .sx-sort-i { transform: rotate(180deg); }
 html.saas th[aria-sort="ascending"], html.saas th[aria-sort="descending"] { color: var(--ink); }
 html.saas .pt-bottom .ri .n, html.saas .pt-bottom .ri small, html.saas .pt-bottom [class*="badge"] { background: var(--o-500) !important; color: #fff !important; }
 html.saas .tools .in { margin-inline-end: 4px; }
+
+/* ——— One value per cell; label and control only for fields ——— */
+html.saas .sx-x { display: none !important; }
+html.saas td .k3-nm-d { display: none !important; }
+html.saas td .k3-nm-c, html.saas td .ak-code, html.saas td .k3-code, html.saas td .pn-code, html.saas td .v7a-code, html.saas td code {
+  font-family: var(--font) !important; font-size: inherit !important; background: none !important; border: 0 !important; padding: 0 !important; color: inherit !important; font-weight: inherit !important; letter-spacing: 0 !important; }
+html.saas td .k3-nm-c { margin-inline-end: 0 !important; } html.saas td .k3-nm { column-gap: .3em !important; }
+html.saas .k3-f .hint, html.saas .k3-f .opt, html.saas .k3-form > p.k3-muted, html.saas .k3-pick > p.k3-muted,
+html.saas .k3-pick-i .m:not(:empty), html.saas .k3-pick-i .k3-nm-d,
+html.saas #modal :is(.ak-desc, .note-p, .hint, .pn-hint, .v3p-hint, .se-hint, .v8g-hint, .risk-hint, .a-work-hint, .a-work-help, .a-tests-mhelp, .wr-hint, .wr-intro, .wr-lede, .v3g-hint, .sx-edhint, .platform-stepnote, .se-note, .se-desc, .se-why, .wr-why, .wr-note),
+html.saas :is(.pn-hint, .v3p-hint, .se-hint, .v8g-hint, .risk-hint, .a-work-hint, .a-work-help, .a-tests-mhelp, .wr-hint, .v3g-hint, .sx-edhint, .platform-stepnote) { display: none !important; }
+html.saas .k3-pick-i.held .m { display: inline !important; }
+html.saas td :is(.k3e-mu, .v8b-mu, .v8g-mu, .v7o-mu, .ak-due) { display: none !important; }

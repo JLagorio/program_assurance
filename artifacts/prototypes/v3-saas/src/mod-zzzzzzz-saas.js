@@ -361,8 +361,32 @@
       if (SORT[key]) applySort(table, SORT[key]);
     });
   }
+
+  // ——— One value per cell: anything after a cell's first value is hidden and kept as its tooltip ———
+  const KEEP = ".pill,.k3-pill,[class*='pill'],[class*='badge'],.k3-st,.st,button,a,[class*='btn'],[class*='link'],.sx-sort-i,.sx-tip,.v8b-req,.k3-ring,svg,input,select,textarea,.ak-chg-v,.k3-nm-t,.k3o-crt,.k3o-why,.v8g-tr,.v7o-tr,.v7a-cut,.v7o-inl,.a-work-sys,.nm,.k3-nm-c";
+  const AV = (el, txt) => /(^|[-_])av(\b|[-_])|avatar|initials/.test(el.className || "") || (/^[A-Z]{1,3}$/.test(txt) && el.children.length === 0 && el.parentElement && el.parentElement.tagName !== "TD");
+  function oneValue() {
+    doc.querySelectorAll("#proto td:not([data-sx1]), #modal td:not([data-sx1]), #panel td:not([data-sx1])").forEach((td) => {
+      td.dataset.sx1 = "";
+      if (td.colSpan > 2) return;
+      const parts = []; const w = doc.createTreeWalker(td, NodeFilter.SHOW_TEXT); let t;
+      while ((t = w.nextNode())) { const x = t.textContent.trim(); if (!x) continue; const el = t.parentElement; if (el === td && !parts.length) { parts.push(td); continue; } if (el === td || parts.includes(el)) continue; if (el.closest(".k3-sr,.v2-sr,.sr-only,.k3-sr-only")) continue; parts.push(el); }
+      if (parts.length < 2) return;
+      let i = 0; while (i < parts.length - 1 && AV(parts[i], parts[i].textContent.trim())) i++;
+      const first = parts[i], cls0 = first === td ? "\u0000" : first.className;
+      const hid = [];
+      parts.slice(i + 1).forEach((el) => {
+        const k = el.closest(KEEP); if (k && td.contains(k) && !k.contains(first) && !el.closest(".k3-nm-d")) return;
+        if (el.className && el.className === cls0 && /code|tag/.test(cls0)) return; // a list of like values (T1078 T1110)
+        if (first !== td && (first.contains(el) || el.contains(first))) return;
+        el.classList.add("sx-x"); hid.push(el.textContent.trim());
+      });
+      if (!first.closest(".k3-ring")) td.querySelectorAll(".k3-ring").forEach((r) => { if (!r.contains(first)) { r.classList.add("sx-x"); hid.push(r.textContent.trim()); } });
+      if (hid.length) { const tip = first === td ? td : first.closest("[data-sx-tip]") || first; if (!tip.dataset.sxTip) tip.dataset.sxTip = td.innerText.replace(/\s+/g, " ").trim() + " · " + hid.join(" · "); }
+    });
+  }
   function sweep(scope) {
-    toolbars(); fakeSearch(); sortables();
+    oneValue(); toolbars(); fakeSearch(); sortables();
     (scope || doc).querySelectorAll(".k3-flt select:not(.sx-hid)").forEach(enhance);
     topbar(); sideNav();
     const t = doc.getElementById("v2-toast"); if (t) toastX(t);
