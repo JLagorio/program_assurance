@@ -22,11 +22,17 @@
     rail.insertAdjacentHTML("afterbegin", `<section class="k3-card hb-syscard"><div class="k3-sec-h"><h2 class="k3-card-t">Systems<span class="k3-ct num">${table.querySelectorAll("tbody tr").length}</span></h2>${add ? add.outerHTML : ""}</div><div class="hb-sys-l">${items}</div></section>`);
     sec.remove();
   };
-  V3.S("overview", (orig) => {
+  // The same header card on Overview, Team and Activity, so it holds still as the tab changes (Joe, Dec 4)
+  const withFacts = (orig) => {
     const html = String(orig() || "");
     if (!V3.wsx || !V3.wsx()) return html;
     const t = document.createElement("template"); t.innerHTML = html;
-    const head = t.content.querySelector(".k3-head"); if (!head || head.querySelector(".hb-facts")) return t.innerHTML;
+    addFacts(t.content);
+    systemsCard(t.content);
+    return t.innerHTML;
+  };
+  function addFacts(root) {
+    const head = root.querySelector(".k3-head"); if (!head || head.querySelector(".hb-facts")) return;
     const code = head.querySelector(".k3-head-t .k3-code"), chip = head.querySelector(".k3-head-t .k3o-chip");
     const ato = chip ? chip.outerHTML : "";
     if (code) code.remove(); if (chip) chip.remove();
@@ -40,7 +46,12 @@
       ["Authorizing official", "R. Calloway"],
     ];
     head.insertAdjacentHTML("beforeend", `<dl class="hb-facts">${F.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
-    systemsCard(t.content);
-    return t.innerHTML;
-  });
+  }
+  V3.S("overview", withFacts);
+  // Team and Activity are re-wrapped by the overview module whenever their screen changes, so their header is finished on the page.
+  const SAME = /^overview-(team|activity)/;
+  let fmo = null;
+  const finish = () => { const m = document.getElementById("main"); if (!m || !SAME.test((location.hash || "").slice(1)) || !V3.wsx || !V3.wsx()) return; if (fmo) fmo.disconnect(); try { addFacts(m); } finally { if (fmo) { fmo.takeRecords(); fmo.observe(m, { childList: true, subtree: true }); } } };
+  const fstart = () => { const m = document.getElementById("main"); if (!m) return setTimeout(fstart, 200); fmo = new MutationObserver(finish); fmo.observe(m, { childList: true, subtree: true }); finish(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fstart); else fstart();
 })();

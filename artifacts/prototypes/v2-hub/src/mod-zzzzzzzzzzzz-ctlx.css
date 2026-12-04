@@ -73,3 +73,8 @@ html.hub #main button.hb-gb.on { background: var(--hb-blue-soft); box-shadow: in
 html.hub #main button.hb-gb.on b { color: var(--hb-blue); }
 html.hub #main button.hb-gb:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
 html.hub #main tr.hb-grp .hb-grp-s[hidden] { display: none !important; }
+
+/* Search leads the row; Group by sits at the far right with the list's own settings (Joe, Dec 4) */
+html.hub #main .k3-tools .sx-tbl > .k3-search { order: -2; }
+html.hub #main .k3-tools .k3-tools-r:has(.hb-gb) { display: flex !important; margin-inline-start: auto; }
+@media (max-width: 640px) { html.hub #main .k3-tools .k3-tools-r:has(.hb-gb) { flex-wrap: wrap !important; justify-content: flex-start; margin-inline-start: 0; flex: 1 1 100% !important; max-width: 100%; min-width: 0; } }

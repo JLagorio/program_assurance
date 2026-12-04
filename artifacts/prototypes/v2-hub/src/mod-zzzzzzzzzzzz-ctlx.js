@@ -41,9 +41,9 @@
     }
     // Display button
     const g0 = pref("group", "none"), GL = { none: "None", family: "Control family", status: "Status" };
-    const host = tools.querySelector(".sx-tbl") || tools, lab = `<span class="hb-gb-l">Group by:</span> <b>${GL[g0] || "None"}</b>`;
+    const right = tools.querySelector(".k3-tools-r"), host = right || tools.querySelector(".sx-tbl") || tools, lab = `<span class="hb-gb-l">Group by:</span> <b>${GL[g0] || "None"}</b>`;
     let gb = tools.querySelector("[data-hb-disp]");
-    if (!gb) { host.insertAdjacentHTML("beforeend", `<button type="button" class="hb-gb" data-hb-disp aria-haspopup="dialog" aria-expanded="false">${GRPI}<span class="hb-gb-t"></span>${CHEV}</button>`); gb = tools.querySelector("[data-hb-disp]"); }
+    if (!gb) { host.insertAdjacentHTML(right ? "afterbegin" : "beforeend", `<button type="button" class="hb-gb" data-hb-disp aria-haspopup="dialog" aria-expanded="false">${GRPI}<span class="hb-gb-t"></span>${CHEV}</button>`); gb = tools.querySelector("[data-hb-disp]"); }
     gb.classList.toggle("on", g0 !== "none"); const gt = gb.querySelector(".hb-gb-t"); if (gt.innerHTML !== lab) gt.innerHTML = lab;
     // Group by family and row height on the table
     const t = document.querySelector('#main table[aria-label="Controls"], #main table[aria-label="Ground support controls"]');

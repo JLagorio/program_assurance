@@ -95,3 +95,11 @@ html.hub .hb-sys-b { display: flex; align-items: center; gap: 10px; font-size: 1
 html.hub .hb-sys-bar { flex: 1; height: 6px; border-radius: 99px; background: #eceef1; overflow: hidden; }
 html.hub .hb-sys-bar i { display: block; height: 100%; background: var(--hb-blue); border-radius: inherit; }
 html.hub .hb-sys-a { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+
+/* Lifecycle: the phases keep a readable width and scroll sideways when the column is narrow; so do its steps (Joe, Dec 4) */
+html.hub #main .k3o-strip { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 6px; }
+html.hub #main .k3o-strip > * { scroll-snap-align: start; }
+html.hub #main #k3o-life .tablebox { overflow-x: auto; }
+html.hub #main #k3o-life .tablebox > table { min-width: 620px; }
+/* The program header is the same height on every tab, with or without a More button */
+html.hub #main .k3-head:has(.hb-facts) > .k3-head-r { min-height: 36px; }
