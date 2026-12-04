@@ -1,0 +1,74 @@
+/* ————————————————————————————————————————————————————————————————
+   Program Assurance · v1, modern base (step 1)
+   v1's screens and flows unchanged. This layer only restyles: slate neutrals, blue primary, orange for attention,
+   Inter, softer corners, hover and focus states. Loads last; every rule is scoped to html.modern. Dark mode keeps v1's tokens.
+   ———————————————————————————————————————————————————————————————— */
+:root.modern {
+  --p-50: #eef5ff; --p-100: #d9e9fd; --p-500: #0a6bd6; --p-600: #005bb8; --p-700: #004792;
+  --o-50: #fff5e8; --o-500: #f28c00; --o-600: #cc7300;
+  --s-50: #f6f8fa; --s-100: #eef1f5; --s-150: #e6eaf0; --s-300: #c7cfda; --s-400: #98a3b3; --s-500: #6b7686; --s-600: #4d5766; --s-900: #121a26;
+  --canvas: #ffffff;
+  --page: #f3f5f8;
+  --nav: #ffffff;
+  --band: var(--s-50);
+  --line: var(--s-150);
+  --line-strong: var(--s-300);
+  --ink: var(--s-900);
+  --ink-2: var(--s-600);
+  --ink-3: var(--s-500);
+  --ink-4: var(--s-400);
+  --brand: var(--p-500);
+  --brand-text: var(--p-600);
+  --brand-soft: var(--p-50);
+  --mode: #0b2a52;
+  --ok: #0f8a5f; --ok-soft: #e7f6ef;
+  --bad: #d03a36; --bad-soft: #fdeeed;
+  --warn: #b86a00; --warn-soft: var(--o-50);
+  --info: var(--p-600); --info-soft: var(--p-50);
+  --track: var(--s-150);
+  --shadow-panel: 0 0 0 1px rgb(18 26 38 / 0.07), -24px 0 48px -24px rgb(18 26 38 / 0.28);
+  --font: "Inter", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  font-feature-settings: "cv11";
+}
+/* v1 leaves the browser's 8px body margin, which framed the app in grey */
+html.modern body { margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html.modern ::selection { background: var(--p-100, #d9e9fd); }
+html.modern :focus-visible { outline-color: var(--brand); }
+html.modern input[type="checkbox"], html.modern input[type="radio"] { accent-color: var(--brand); }
+
+/* Top bar */
+html.modern #proto .top { background: var(--canvas); }
+html.modern #proto .top .tile { background: linear-gradient(135deg, var(--brand) 0%, var(--p-700, #004792) 100%); border-radius: 8px; }
+html.modern #proto .top .search { border-radius: 10px; background: var(--band); transition: border-color 140ms, background 140ms; }
+html.modern #proto .top .search:hover { border-color: var(--line-strong); background: var(--canvas); }
+
+/* Rail: blue selection, orange counts */
+html.modern .ri { transition: background 140ms var(--ease), color 140ms var(--ease); }
+html.modern .ri.on { background: var(--brand-soft); color: var(--brand-text); }
+html.modern .ri-b { background: var(--o-500, #f28c00); color: #fff; }
+
+/* Program menu */
+html.modern .pt-shell .side { background: var(--canvas); }
+html.modern .pt-shell .side a.item { transition: background 140ms var(--ease), color 140ms var(--ease); }
+html.modern .pt-shell .side a.item:hover { background: var(--band); }
+html.modern .item.on, html.modern .pt-shell .side a.item.on { background: var(--brand-soft); color: var(--brand-text); font-weight: 600; }
+html.modern .item.on::before { background: var(--brand); }
+html.modern .item.on svg { opacity: 1; }
+
+/* Section tabs */
+html.modern .sectab { transition: color 140ms var(--ease), border-color 140ms var(--ease); }
+html.modern .sectab.on { color: var(--brand-text); border-bottom-color: var(--brand); }
+
+/* Buttons: blue primary, quiet secondary with a hover */
+html.modern .btn { border-radius: 8px; transition: background-color 140ms var(--ease), box-shadow 140ms var(--ease), color 140ms var(--ease); }
+html.modern .btn:hover { box-shadow: 0 0 0 1px var(--line-strong); background: var(--band); }
+html.modern .btn.ink { background: var(--brand); color: #fff; box-shadow: none; }
+html.modern .btn.ink:hover { background: var(--p-600, #005bb8); }
+html.modern .btn.ink:active { background: var(--p-700, #004792); }
+
+/* Surfaces: softer corners */
+html.modern .card, html.modern .frame, html.modern .sect, html.modern .pcard, html.modern .mwrow, html.modern .next, html.modern .mini { border-radius: 12px; }
+html.modern .pill { font-weight: 500; }
+html.modern .bar i { transition: width 400ms var(--ease); }
