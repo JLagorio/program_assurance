@@ -143,3 +143,32 @@ html.hub #panel .k3-sec table tbody tr:last-child > td { border-bottom: 0; }
 html.hub #panel .k3-pk-all { display: block; justify-self: stretch; width: auto !important; margin: 4px -14px -8px; padding: 9px 14px; border-top: 1px solid var(--hb-line); color: var(--hb-blue) !important; font-weight: 600; font-size: 13px; text-decoration: none; border-end-start-radius: 12px; border-end-end-radius: 12px; }
 html.hub #panel .k3-pk-all:hover { background: var(--hb-hover); }
 html.hub #panel .k3-facts { background: var(--hb-fill); border-radius: 12px; padding: 12px 14px; }
+
+/* ——— Round 3, calmer like Zoom (Joe: "still feels off"): lighter type, pill tabs, a quiet side nav, plain neutral statuses ——— */
+/* Titles: smaller and lighter */
+html.hub .k3-head h1, html.hub .k3-head .k3-head-t h1, html.hub .k3-title, html.hub .ak-ih h1 { font-size: 20px !important; line-height: 28px !important; font-weight: 600 !important; letter-spacing: -0.01em; }
+/* Tabs: Zoom's pill switch, no underline */
+html.hub .k3-tabs, html.hub .ak-tabs { border-bottom: 0 !important; gap: 6px !important; }
+html.hub .k3-tab, html.hub .ak-tab { height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; margin: 0 !important; color: var(--hb-ink-2) !important; font: 500 14px/1 var(--font) !important; background: transparent; }
+html.hub .k3-tab:hover, html.hub .ak-tab:hover { background: var(--hb-fill) !important; color: var(--hb-ink) !important; }
+html.hub .k3-tab.on, html.hub .ak-tab.on { background: var(--hb-blue-soft) !important; color: var(--hb-blue) !important; }
+html.hub .k3-tab .k3-ct, html.hub .k3-tab .ct, html.hub .ak-tab .ct { background: none !important; padding: 0 !important; color: inherit !important; opacity: .7; font-weight: 500 !important; }
+/* Tables: regular-weight names, 14px rows, a light header band */
+html.hub table thead th, html.hub .k3-table thead th { background: #f7f8fa !important; font-size: 12.5px !important; height: 36px; }
+html.hub .k3-table td, html.hub table tbody td { height: 44px; font-size: 14px; }
+html.hub #main tbody td, html.hub #main tbody td :is(a, button, b, strong) { font-weight: 400; }
+html.hub #main tbody td:first-child, html.hub #main tbody td:first-child :is(a, button:not(.k3-eye), b, strong), html.hub #main tbody th { font-weight: 500 !important; }
+/* Links inside tables and facts read as text, blue only on hover (Zoom keeps blue for actions) */
+html.hub #main tbody td a:not(.btn), html.hub .k3-facts dd a, html.hub #panel tbody td a:not(.btn) { color: var(--hb-ink) !important; text-decoration: none; }
+html.hub #main tbody td a:not(.btn):hover, html.hub .k3-facts dd a:hover, html.hub #panel tbody td a:not(.btn):hover { color: var(--hb-blue) !important; text-decoration: underline; }
+/* Neutral statuses lose their pill: icon and text only */
+html.hub .pill.p-none { background: none !important; box-shadow: none !important; padding-inline: 0 !important; color: var(--hb-ink-2) !important; font-weight: 400 !important; }
+/* Side nav: drop the code chips, the increment line is quiet text, the program switcher is flat */
+html.hub .side .pn-facts { display: none !important; }
+html.hub .side .v2g-head { background: none !important; border: 0 !important; color: var(--hb-ink-3) !important; padding: 2px 12px 0 !important; font-weight: 400 !important; }
+html.hub .side .pn-sw { border: 0 !important; box-shadow: none !important; background: none !important; padding-inline: 8px !important; }
+html.hub .side .pn-sw:hover { background: var(--hb-hover) !important; }
+html.hub .side .item { font-weight: 400 !important; color: var(--hb-ink) !important; }
+html.hub .side .item.on { font-weight: 500 !important; color: var(--hb-blue) !important; }
+html.hub .k3-facts dd :is(button, .k3-link) { color: var(--hb-ink) !important; }
+html.hub .k3-facts dd :is(button, .k3-link):hover { color: var(--hb-blue) !important; text-decoration: underline; }
