@@ -62,3 +62,6 @@ html.hub #main tr.hb-grp .hb-grp-b > b { width: 30px !important; flex: none; }
 html.hub #main tr.hb-grp .hb-grp-b > .hb-grp-s { margin-inline-start: auto !important; }
 html.hub #main tr.hb-grp .hb-grp-bar { display: block !important; width: 120px !important; }
 html.hub #main tr.hb-grp .hb-grp-bar i { display: block !important; }
+html.hub #main .hb-fnote { margin: 0; font-size: 13.5px; color: var(--hb-ink-2); }
+html.hub #main .k3c-ly.on { background: var(--hb-blue-soft); border-radius: 8px; }
+html.hub #main button.k3c-ly { cursor: pointer; }

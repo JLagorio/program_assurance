@@ -35,6 +35,13 @@
 
   const VIEWS = [["all", "All"], ["mine", "Assigned to me"], ["approval", "Needs my approval"], ["waiting", "Waiting on others"], ["late", "Overdue"], ["week", "Due this week"]];
   let view = "all";
+  // Saved views (Joe, Dec 4: the saved-view selector on every list). A saved view is a filter with an optional program or type.
+  let SAVED = null, cur = "";
+  const saved = (all) => { if (SAVED) return SAVED; const top = (k) => { const c = {}; all.forEach((r) => { if (r[k]) c[r[k]] = (c[r[k]] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ""; }; const prog = top("prog");
+    SAVED = [{ id: "s1", name: `${prog}: due this week`, v: "week", prog, by: "Ingrid Solberg", shared: false }, { id: "s2", name: "Urgent and overdue", v: "late", by: "Ingrid Solberg", shared: false }, { id: "s3", name: "Approvals asked of me", v: "approval", by: "Priya Raghavan", shared: true }].filter((x) => x.v !== "week" || prog);
+    return SAVED; };
+  const curView = (all) => saved(all).find((x) => x.id === cur) || null;
+  const inSaved = (r, sv) => inView(r, sv.v) && (!sv.prog || r.prog === sv.prog);
   const inView = (r, v) => v === "all" ? r.kind !== "waiting" || true : v === "mine" ? r.mine && r.kind === "task" : v === "approval" ? r.kind === "approval" : v === "waiting" ? r.kind === "waiting"
     : v === "late" ? !!r.due && days(r.due) < 0 && r.kind !== "waiting" : v === "week" ? !!r.due && days(r.due) >= 0 && days(r.due) <= 7 : true;
 
@@ -49,7 +56,7 @@
     : `<a class="mw-t" href="#${esc(r.x.r)}"${r.x.q ? ` data-v2go="${esc(r.x.r)}" data-v2q="${esc(JSON.stringify(r.x.q))}"` : ""}${r.x.prog ? ` data-v2prog="${esc(r.x.prog)}"` : ""}>${esc(r.x.t)}</a>`;
   const row = (r) => `<tr class="mw-r" tabindex="0"><td><span class="mw-item">${icon(r)}<span class="mw-tw">${nameLink(r)}</span></span></td><td><span class="mw-type ${r.kind}${r.type === "Urgent" ? " urgent" : ""}">${esc(r.type)}</span></td><td>${esc(r.prog)}</td><td>${dueCell(r)}</td><td>${owner(r)}</td></tr>`;
 
-  const list = (all) => { const shown = all.filter((r) => inView(r, view)); return shown.length ? `<table class="mw-table"><thead><tr><th>Item</th><th>Type</th><th>Program</th><th>Due</th><th>Owner</th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table>` : `<p class="mw-empty">Nothing here.</p>`; };
+  const list = (all) => { const sv = curView(all), shown = all.filter((r) => (sv ? inSaved(r, sv) : inView(r, view))); return shown.length ? `<table class="mw-table"><thead><tr><th>Item</th><th>Type</th><th>Program</th><th>Due</th><th>Owner</th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table>` : `<p class="mw-empty">Nothing here.</p>`; };
 
   // The week ahead: Today to 7 days on, each day with what falls due.
   const week = (all) => { const out = []; for (let i = 0; i < 7; i++) { const d = new Date(TODAY.getTime() + i * 864e5); const due = all.filter((r) => r.due && days(r.due) === i); out.push(`<div class="mw-day${due.length ? " has" : ""}"><span class="mw-dn"><small>${d.toLocaleDateString("en-US", { weekday: "short" })}</small><b>${d.getDate()}</b></span><span class="mw-dl">${due.length ? due.map((r) => `<span>${esc(r.x.t)}</span>`).join("") : (i === 0 ? `<span class="mw-dim">Nothing due today</span>` : "")}</span></div>`); } return out.join(""); };
@@ -58,6 +65,12 @@
     ["Priya Raghavan", "CVE-2024-6387 on the Mission Computer", "Taking Mission Computer version 2 closes it for every consumer.", "3d"],
   ];
 
+  const TICK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  function viewMenu(all, n) {
+    const sv = curView(all), name = sv ? sv.name : view === "all" ? "All my work" : VIEWS.find((v) => v[0] === view)[1];
+    const item = (on, attr, label, ct, sub) => `<button type="button" role="menuitemradio" aria-checked="${on}" class="k3-menu-i k3-vi${on ? " on" : ""}" ${attr}><span class="k3-vi-c">${on ? TICK : ""}</span><span class="k3-vi-n">${esc(label)}</span>${sub ? `<span class="k3-vi-s">${esc(sub)}</span>` : ""}<span class="k3-vi-ct num">${ct}</span></button>`;
+    return `<details class="k3-menu k3-vmenu mw-vm"><summary class="k3-vbtn" aria-label="View: ${esc(name)}" title="Saved views"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg><span class="k3-vname">${esc(name)}</span><span class="k3-caret" aria-hidden="true">⌄</span></summary><div class="k3-menu-l k3-vlist" role="menu" aria-label="Views"><div class="k3-vg">Views</div>${VIEWS.map(([k, l]) => item(!sv && view === k, `data-mw-v="${k}"`, k === "all" ? "All my work" : l, n(k))).join("")}<div class="k3-vg">Saved views</div>${saved(all).map((x) => item(sv === x, `data-mw-sv="${esc(x.id)}"`, x.name, all.filter((r) => inSaved(r, x)).length, x.shared ? "Shared" : "Private")).join("")}<button type="button" role="menuitem" class="k3-menu-i k3-vcmd" data-mw-save>Save view…</button></div></details>`;
+  }
   function page() {
     const all = rows();
     const n = (v) => all.filter((r) => inView(r, v)).length;
@@ -67,7 +80,7 @@
       <div class="hh-stats" role="group" aria-label="My work at a glance">${STATS.map(([k, l, tone]) => `<button type="button" class="hh-stat ${tone}${view === k ? " on" : ""}" data-mw-v="${k}" aria-pressed="${view === k}"><span>${esc(l)}</span><b>${n(k)}</b></button>`).join("")}</div>
       <div class="hh">
         <div class="hh-main"><section class="hh-sec">
-          <div class="hh-f" role="group" aria-label="Show">${VIEWS.slice(0, 4).map(([k, l]) => `<button type="button" class="qv${view === k ? " on" : ""}" data-mw-v="${k}" aria-pressed="${view === k}">${esc(l)} <span class="ct">${n(k)}</span></button>`).join("")}${["late", "week"].includes(view) ? `<button type="button" class="qv on" data-mw-v="all">${esc(VIEWS.find((v) => v[0] === view)[1])} ✕</button>` : ""}</div>
+          <div class="hh-f" role="group" aria-label="Show">${viewMenu(all, n)}${VIEWS.slice(0, 4).map(([k, l]) => `<button type="button" class="qv${view === k ? " on" : ""}" data-mw-v="${k}" aria-pressed="${view === k}">${esc(l)} <span class="ct">${n(k)}</span></button>`).join("")}${["late", "week"].includes(view) ? `<button type="button" class="qv on" data-mw-v="all">${esc(VIEWS.find((v) => v[0] === view)[1])} ✕</button>` : ""}</div>
           <div class="hh-tw mw-tw">${list(all)}</div>
         </section></div>
         <aside class="hh-side">
@@ -90,8 +103,14 @@
 
   const redraw = () => { const m = document.querySelector("#proto .main.mw"); if (!m) return; const w = document.createElement("template"); w.innerHTML = page(); m.replaceWith(w.content.firstElementChild); };
   document.addEventListener("click", (e) => {
+    const s1 = e.target.closest && e.target.closest("[data-mw-sv]");
+    if (s1) { cur = s1.getAttribute("data-mw-sv"); view = (SAVED.find((x) => x.id === cur) || {}).v || "all"; redraw(); return; }
+    const sb = e.target.closest && e.target.closest("[data-mw-save]");
+    if (sb && PA.v3k) { const base = SAVED.find((x) => x.id === cur), label = base ? base.name : (VIEWS.find((v) => v[0] === view) || [0, "All"])[1];
+      PA.v3k.form({ title: "Save view", submit: "Save view", intro: `This view will ask: <b>${esc(label)}</b>.`, fields: [{ key: "name", label: "Name", required: true, value: `${label} (mine)` }, { key: "share", label: "Visibility", type: "select", required: true, options: [["0", "Private"], ["1", "Shared with the workspace"]], value: "0" }],
+        onSubmit: (v) => { const id = "u" + (SAVED.length + 1); SAVED.push({ id, name: v.name, v: view, prog: base ? base.prog : "", by: ME, shared: v.share === "1" }); cur = id; redraw(); PA.v3k.toast(`View “${v.name}” saved`); return null; } }); return; }
     const b = e.target.closest && e.target.closest("[data-mw-v]");
-    if (b) { const k = b.getAttribute("data-mw-v"); view = view === k && b.classList.contains("hh-stat") ? "all" : k; redraw(); return; }
+    if (b) { cur = ""; const k = b.getAttribute("data-mw-v"); view = view === k && b.classList.contains("hh-stat") ? "all" : k; redraw(); return; }
     const tr = e.target.closest && e.target.closest("tr.mw-r");
     if (tr && !e.target.closest("a, button")) { const a = tr.querySelector(".mw-t"); if (a) a.click(); }
   });

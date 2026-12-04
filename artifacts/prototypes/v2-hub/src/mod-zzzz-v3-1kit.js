@@ -177,7 +177,18 @@
     const pre = V.presets || L.filters.filter((f) => f.chips).flatMap((f) => f.options.slice(0, 6).map((o) => ({ id: `${f.key}:${o.id}`, label: o.label, state: { [f.key]: String(o.id) }, count: o.count })));
     return [{ id: "all", name: V.all || `All ${L.noun}`, state: {}, count: V.total }].concat(pre.map((p) => ({ id: p.id || "p:" + fkey(p.label), name: p.label, state: p.state || {}, count: p.count }))).map((v) => Object.assign(v, { builtin: true }));
   };
-  const savedOf = (L) => K.get("views." + L.id, null) || ((L.views || {}).seed || []).map((x, n) => ({ id: "seed-" + n, name: x.name, state: x.state || {}, shared: x.shared !== false, by: x.by || "" }));
+  // v2: every list comes with saved views (Joe, Dec 4). A list that seeds none gets up to two from its own filters: the
+  // options that hold the most records, each saved under what it lists.
+  const autoSeed = (L) => {
+    const out = [];
+    for (const f of L.filters) { if (f.fold || !f.act) continue;
+      const o = f.options.filter((x) => x && x.id !== "" && x.id != null && !x.head && x.label).sort((a, b) => (b.count || 0) - (a.count || 0))[0];
+      if (o) out.push({ name: `${f.label}: ${o.label}`, state: { [f.key]: String(o.id) }, by: out.length ? "Priya Raghavan" : "Ingrid Solberg", shared: !out.length });
+      if (out.length === 3) break; }
+    return out;
+  };
+  const seedsOf = (L) => { const s = ((L.views || {}).seed || []).slice(), pre = new Set(builtins(L).map((v) => normS(v.state)).concat(s.map((x) => normS(x.state || {})))); for (const a of autoSeed(L)) { if (s.length >= 3) break; if (!pre.has(normS(a.state))) s.push(a); } return s; };
+  const savedOf = (L) => K.get("views." + L.id, null) || seedsOf(L).map((x, n) => ({ id: "seed-" + n, name: x.name, state: x.state || {}, shared: x.shared !== false, by: x.by || "" }));
   const viewsOf = (L) => builtins(L).concat(savedOf(L));
   const describe = (L, st) => { const parts = []; L.filters.forEach((f) => { const v = st[f.key]; if (v == null || v === "") return; const o = f.options.find((x) => String(x.id) === String(v)); parts.push(`${f.label}: ${o ? o.label : v}`); }); if (st.q) parts.push(`Search “${st.q}”`); return parts.length ? parts.join(" · ") : `Every one of the ${L.noun}`; };
   const VIEWI = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>';

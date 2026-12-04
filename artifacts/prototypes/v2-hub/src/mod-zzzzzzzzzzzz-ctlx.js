@@ -14,14 +14,22 @@
 
   const openSet = () => new Set(pref("open", "").split(",").filter(Boolean));
   const setOpen = (set) => setPref("open", [...set].join(","));
+  // Ground support's page filters natively (sys.pick): the whole satisfied block is the click target and the standing filter is tinted.
+  function markPicked() {
+    const go = document.querySelector("#main .k3-comp .k3-comp-go[data-k3='sys.pick']"); if (!go) return;
+    const f = (PA.v3k && PA.v3k.get("sys.f", "")) || "", m = go.closest(".k3-comp-m");
+    m.classList.add("hb-click"); m.setAttribute("aria-pressed", String(f === "satisfied"));
+    document.querySelectorAll("#main .k3-comp .k3-mini[data-k3='sys.pick']").forEach((b) => { let k = ""; try { k = JSON.parse(b.getAttribute("data-k3a")); } catch (e) {} b.setAttribute("aria-pressed", String(f === k)); });
+  }
   let busy = false;
   function decorate() {
-    const tools = onList(); if (!tools) return;
+    markPicked();
+    const tools = onList(); if (!tools || !document.querySelector('#main table[aria-label="Controls"]')) return;
     busy = true;
     const v = (C() && C().view && C().view()) || {};
     // Completion: the main block is a button that filters to Satisfied, pressed while that filter stands.
     const comp = document.querySelector("#main .k3-comp .k3-comp-m");
-    if (comp) {
+    if (comp && !comp.querySelector(".k3-comp-go")) {
       const on = v.status === "satisfied";
       comp.setAttribute("role", "button"); comp.tabIndex = 0; comp.classList.add("hb-click");
       comp.setAttribute("data-k3", "k3c.f.status"); comp.setAttribute("data-k3a", JSON.stringify(on ? "" : "satisfied"));
@@ -87,12 +95,12 @@
       : `<h5 class="hb-ly-h">Tailored in <span class="num">${row.added.length}</span></h5>${list(row.added)}<h5 class="hb-ly-h">Tailored out <span class="num">${row.removed.length}</span></h5>${list(row.removed)}`;
     K().dialog({ title: row.name, wide: true, cancel: "Close", submit: row.added.length ? "Show in the list" : false,
       body: `<p class="hb-ly-s">${sum}</p><label class="k3-search wide"><span class="k3-sr">Find a control</span><input type="search" placeholder="Find a control" data-hb-lyq autocomplete="off"></label><div class="hb-ly">${tabs}</div>`,
-      onOk: () => { pass = true; const b = document.querySelector(`#main .k3c-ly[data-k3a='${JSON.stringify(key)}']`); if (b) b.click(); pass = false; } });
+      onOk: () => { pass = true; const b = document.querySelector(`#main .k3c-ly[data-k3='k3c.layer'][data-k3a='${JSON.stringify(key)}']`); if (b) b.click(); pass = false; } });
     return true;
   }
 
   window.addEventListener("click", (e) => {
-    const ly = e.target.closest && e.target.closest("#main .k3c-ly");
+    const ly = e.target.closest && e.target.closest("#main .k3c-ly[data-k3='k3c.layer']");
     if (ly && !pass && layerDialog(ly)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     const gb = e.target.closest && e.target.closest("[data-hb-fam]");
     if (gb) { e.preventDefault(); const o = openSet(), f = gb.getAttribute("data-hb-fam"); if (o.has(f)) o.delete(f); else o.add(f); setOpen(o); decorate(); const again = document.querySelector(`[data-hb-fam="${f}"]`); if (again) again.focus(); return; }
@@ -101,6 +109,8 @@
     const d = e.target.closest && e.target.closest("[data-hb-disp]");
     if (d) { e.preventDefault(); if (d.getAttribute("aria-expanded") === "true") closePop(); else popover(d); return; }
     if (!(e.target.closest && e.target.closest(".hb-dp"))) closePop();
+    const blk = e.target.closest && e.target.closest("#main .k3-comp-m.hb-click");
+    if (blk && !e.target.closest(".k3-comp-go")) { const go = blk.querySelector(".k3-comp-go"); if (go) { e.preventDefault(); e.stopImmediatePropagation(); go.click(); return; } }
     const f = e.target.closest && e.target.closest("#main .k3-comp .k3-comp-m, #main .k3-comp .k3-mini");
     if (f) setTimeout(() => { const m = document.getElementById("main"), t = m && m.querySelector('.k3-tools[data-k3-list="controls"]'); if (t) m.scrollTo({ top: Math.max(0, t.offsetTop - 16), behavior: "smooth" }); }, 60);
   }, true);

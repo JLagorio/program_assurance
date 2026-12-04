@@ -34,8 +34,14 @@
     const names = comps.filter((c) => gs.has(c.code)).map((c) => c.name);
     const gsCtl = new Set(); gs.forEach((c) => (fact("controlsOf", c) || []).forEach((x) => gsCtl.add(x)));
     const order = (a, b) => { const p = (s) => { const m = /^([A-Z]+)-(\d+)(?:\((\d+)\))?/.exec(s) || []; return [m[1] || s, +(m[2] || 0), +(m[3] || 0)]; }; const x = p(a), y = p(b); return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1] || x[2] - y[2]; };
-    const codes = [...gsCtl].sort(order);
-    CACHE = { gs, names, codes, count: comps.filter((c) => gs.has(c.code)).length };
+    // v2: Ground support's baseline in three layers, from where each control entered the program's stack; a layer switched
+    // off in Edit baseline leaves the system's controls (K "sys.gs.off").
+    const all = [...gsCtl].sort(order), src = (PA.v3c && PA.v3c.model && PA.v3c.model().src) || new Map();
+    const lyOf = (c) => { const k = src.get(c); return k === "high" || !k ? "base" : k === "cnssi" ? "cnssi" : "tailor"; };
+    const off = new Set(K.get("sys.gs.off", []) || []);
+    const layers = [["base", "NIST SP 800-53 Rev 5 Moderate"], ["cnssi", "CNSSI 1253"], ["tailor", "Ground support tailoring"]].map(([key, name]) => ({ key, name, on: !off.has(key), codes: all.filter((c) => lyOf(c) === key) }));
+    const codes = all.filter((c) => !off.has(lyOf(c)));
+    CACHE = { gs, names, codes, layers, lyOf, count: comps.filter((c) => gs.has(c.code)).length };
     return CACHE;
   };
   const ctl = (code) => fact("control", code) || { code, title: code, family: code.split("-")[0] };
@@ -88,22 +94,37 @@
   });
 
   // ——— Controls: one baseline a system ———
-  const gsLayers = (n) => { const mod = 287, add = Math.max(0, n - mod + 21), cn = mod + add - 17; return [["NIST SP 800-53 Rev 5 Moderate", "", mod], ["CNSSI 1253", `+${add} −17`, cn], ["Ground support tailoring", (n - cn >= 0 ? "+" : "−") + Math.abs(n - cn), n]]; };
-  const baseCard = (n, layers) => `<section class="k3-card k3c-base" aria-label="Baseline"><div class="k3-sec-h"><h2 class="k3-card-t">Baseline</h2>${K.btn("Edit baseline", { sm: true, act: "sys.base" })}</div><div class="k3c-base-n"><span class="num">${fmt(n)}</span> controls</div><ul class="k3c-lys">${layers.map(([l, d, c]) => `<li><span class="k3c-ly"><span class="l">${esc(l)}</span><span class="d num">${esc(d)}</span><span class="n num">${fmt(c)}</span></span></li>`).join("")}</ul></section>`;
-  K.on("sys.base", () => K.toast("Ground support's baseline opens in the baseline editor"));
-  const comp = (st) => K.completion({ label: "Controls satisfied", done: st.sat, total: st.total, unit: "controls", minis: [{ label: "With a requirement", done: st.req, total: st.total }, { label: "With evidence", done: st.ev, total: st.total }, { label: "Assessed", done: st.asd, total: st.total }] });
+  const gsLayers = () => { let run = 0; return model().layers.map((l, i) => { if (l.on) run += l.codes.length; return [l.name, !l.on ? "Not applied" : i ? `+${l.codes.length}` : "", run, l.key]; }); };
+  const baseCard = (n, layers) => `<section class="k3-card k3c-base" aria-label="Baseline"><div class="k3-sec-h"><h2 class="k3-card-t">Baseline</h2>${K.btn("Edit baseline", { sm: true, act: "sys.base" })}</div><div class="k3c-base-n"><span class="num">${fmt(n)}</span> controls</div><ul class="k3c-lys">${layers.map(([l, d, c, k]) => `<li><button type="button" class="k3c-ly${K.get("sys.ly", "") === k ? " on" : ""}" title="${esc(`See what ${l} tailors in`)}"${K.a("sys.layer", k)}><span class="l">${esc(l)}</span><span class="d num">${esc(d)}</span><span class="n num">${fmt(c)}</span></button></li>`).join("")}</ul></section>`;
+  K.on("sys.base", () => { const L = model().layers;
+    K.form({ title: "Edit baseline", submit: "Save baseline", intro: `<b>${esc(L[0].name)}</b> is the reference baseline and always applies (${fmt(L[0].codes.length)} controls). Choose the layers applied on top of it.`,
+      fields: [{ key: "layers", label: "Layers", type: "checks", options: L.slice(1).map((l) => [l.key, `${l.name} · +${l.codes.length} controls`]), value: L.slice(1).filter((l) => l.on).map((l) => l.key) }],
+      onSubmit: (v) => { const on = new Set([].concat(v.layers || [])); K.set("sys.gs.off", L.slice(1).filter((l) => !on.has(l.key)).map((l) => l.key)); K.set("sys.ly", ""); CACHE = null; K.redraw(); K.toast(`Ground support baseline saved · ${fmt(model().codes.length)} controls`); return null; } }); });
+  K.on("sys.layer", (key) => { const m = model(), l = m.layers.find((x) => x.key === key); if (!l) return;
+    const i = m.layers.indexOf(l), before = m.layers.slice(0, i).filter((x) => x.on).reduce((n, x) => n + x.codes.length, 0);
+    const list = l.codes.length ? `<ul class="hb-ly-l">${l.codes.map((c) => `<li><b>${esc(c)}</b><span>${esc(ctl(c).title || "")}</span></li>`).join("")}</ul>` : '<p class="k3-muted">None.</p>';
+    const sum = !l.on ? `${esc(l.name)} is not applied, so it changes nothing.` : i ? `${esc(l.name)} took the baseline from ${fmt(before)} to ${fmt(before + l.codes.length)} controls.` : `${esc(l.name)} is the reference baseline: it selects ${fmt(l.codes.length)} of Ground support's controls.`;
+    K.dialog({ title: l.name, wide: true, cancel: "Close", submit: l.on && l.codes.length ? "Show in the list" : false,
+      body: `<p class="hb-ly-s">${sum}</p><label class="k3-search wide"><span class="k3-sr">Find a control</span><input type="search" placeholder="Find a control" data-hb-lyq autocomplete="off"></label><div class="hb-ly"><h5 class="hb-ly-h">${i ? "Tailored in" : "Selected"} <span class="num">${l.codes.length}</span></h5>${list}${i ? '<h5 class="hb-ly-h">Tailored out <span class="num">0</span></h5><p class="k3-muted">None.</p>' : ""}</div>`,
+      onOk: () => { K.set("sys.ly", key); K.redraw(); } }); });
+  K.on("sys.ly.clear", () => { K.set("sys.ly", ""); K.redraw(); });
+  const GROUPF = { has_req: "no_evidence", has_ev: "not_assessed", assessed: "other_than_satisfied" };
+  K.on("sys.pick", (v) => { K.set("sys.f", K.get("sys.f", "") === v ? "" : v); K.redraw(); });
+  const comp = (st) => K.completion({ label: "Controls satisfied", done: st.sat, total: st.total, unit: "controls", act: "sys.pick", arg: "satisfied", minis: [{ label: "With a requirement", done: st.req, total: st.total, act: "sys.pick", arg: "has_req" }, { label: "With evidence", done: st.ev, total: st.total, act: "sys.pick", arg: "has_ev" }, { label: "Assessed", done: st.asd, total: st.total, act: "sys.pick", arg: "assessed" }] });
   const head = (title, s) => K.head({ title, chip: s ? `<span class="sys-chip">${esc(SYS[s].name)}</span>` : "" });
   const gsControls = () => {
-    const m = model(), st = stats("gs"), q = (K.get("sys.q", "") || "").toLowerCase(), f = K.get("sys.f", "") || "";
-    const rows = m.codes.map((code) => ({ code, c: ctl(code), s: status(code) })).filter((x) => (!f || x.s === f) && (!q || `${x.code} ${x.c.title}`.toLowerCase().includes(q)));
+    const m = model(), st = stats("gs"), q = (K.get("sys.q", "") || "").toLowerCase(), f = K.get("sys.f", "") || "", ly = K.get("sys.ly", "") || "";
+    const rows = m.codes.map((code) => ({ code, c: ctl(code), s: status(code) })).filter((x) => (!f || (GROUPF[f] ? LADDER.indexOf(x.s) >= LADDER.indexOf(GROUPF[f]) : x.s === f)) && (!ly || m.lyOf(x.code) === ly) && (!q || `${x.code} ${x.c.title}`.toLowerCase().includes(q)));
     const counts = {}; m.codes.forEach((c) => { const s = status(c); counts[s] = (counts[s] || 0) + 1; });
     const opts = LADDER.slice().reverse().filter((s) => counts[s]).map((s) => ({ id: s, label: STW(s)[0], count: counts[s] }));
     return K.page({ head: head("Controls", "gs"), body: [
-      K.cards(comp(st), baseCard(st.total, gsLayers(st.total))),
+      K.cards(comp(st), baseCard(st.total, gsLayers())),
+      f || ly ? `<p class="hb-fnote" role="status">Showing ${fmt(rows.length)} of ${fmt(m.codes.length)} controls${GROUPF[f] ? `: ${{ has_req: "with a requirement", has_ev: "with evidence", assessed: "assessed" }[f]}` : f ? `: ${esc(STW(f)[0].toLowerCase())}` : ""}${ly ? `${f ? "," : ":"} from ${esc((m.layers.find((l) => l.key === ly) || {}).name || "")}` : ""}. ${K.actLink("Show every control", "sys.clearall")}</p>` : "",
       K.toolbar({ search: { act: "sys.q", value: K.get("sys.q", ""), placeholder: "Search controls" }, filters: [{ label: "Status", key: "status", act: "sys.f", value: f, options: opts }] }),
       K.table({ cols: [{ label: "Control" }, { label: "Status" }, { label: "Family" }, { label: "Responsibility" }], label: "Ground support controls", rows: rows.map((x) => ({ panel: "k3c-control", id: x.code, cells: [K.name(x.c.title, "", x.code), pill(x.s), esc(x.c.family || ""), esc(String(x.c.responsibility || "This system").replace(/ with .*/, ""))] })), empty: { title: "No controls match" } }),
     ] });
   };
+  K.on("sys.clearall", () => { K.set("sys.f", ""); K.set("sys.ly", ""); K.redraw(); });
   K.on("sys.q", (v) => { K.set("sys.q", v || ""); K.redraw(); });
   K.on("sys.f", (v) => { K.set("sys.f", v || ""); K.redraw(); });
   const sysComp = (id, route) => { const st = stats(id); return K.completion({ title: SYS[id].name, label: "Controls satisfied", done: st.sat, total: st.total, unit: "controls", act: "sys.open", arg: [id, route], minis: [{ label: "With a requirement", done: st.req, total: st.total }, { label: "With evidence", done: st.ev, total: st.total }, { label: "Assessed", done: st.asd, total: st.total }] }); };
