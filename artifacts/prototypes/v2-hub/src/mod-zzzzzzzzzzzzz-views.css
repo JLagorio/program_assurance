@@ -1,0 +1,11 @@
+/* Program Assurance v2 · the saved-view menu on lists outside the kit's toolbar. */
+html.hub #main tr.hb-vwx { display: none !important; }
+html.hub #main .hb-vwbar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+html.hub #main .hb-vw { position: relative; flex: none; }
+html.hub #main .hb-vw > summary { list-style: none; cursor: pointer; white-space: nowrap; max-width: 260px; }
+html.hub #main .hb-vw > summary::-webkit-details-marker { display: none; }
+html.hub #main .hb-vw .k3-vname { overflow: hidden; text-overflow: ellipsis; }
+html.hub #main .hb-vw .k3-vlist { inset-inline: 0 auto; text-align: start; }
+html.hub #main .k3-sec-h .hb-vw { margin-inline-start: auto; }
+html.hub #main .k3-sec-h .hb-vw .k3-vlist { inset-inline: auto 0; }
+@media (max-width: 640px) { html.hub #main .hb-vw .k3-vlist { max-width: calc(100vw - 32px); min-width: min(300px, calc(100vw - 32px)); } }

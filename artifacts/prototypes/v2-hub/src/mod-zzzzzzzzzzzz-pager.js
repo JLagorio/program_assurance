@@ -7,7 +7,7 @@
   const state = new Map(); // key -> {page, size, n}
   const main = () => document.getElementById("main");
   const keyOf = (t) => location.hash.split("?")[0] + "|" + (t.getAttribute("aria-label") || "") + "|" + [...document.querySelectorAll("#main table")].indexOf(t);
-  const shown = (r) => !r.hidden && r.style.display !== "none";
+  const shown = (r) => !r.hidden && r.style.display !== "none" && !r.classList.contains("hb-vwx");
   const chev = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   let busy = false;
   function apply() {
