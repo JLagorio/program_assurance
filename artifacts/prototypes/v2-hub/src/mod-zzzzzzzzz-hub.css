@@ -126,7 +126,7 @@ html.hub .sx-dd .sx-plus { color: var(--hb-ink-3); }
 html.hub .k3-search, html.hub .tools .in { height: 34px; }
 
 /* ——— Every button is a pill (Joe, Dec 4) ——— */
-html.hub :is(.btn, button.btn, summary.btn, a.btn, .k3-mini, .k3-att-r, .sx-iconbtn, .k3-vbtn, .gbtn, .a-docs-mbtn, .v7a-libtn, .platform-linkbtn, .a-people-ownbtn, .dlg-f button, .dlg button:not(.k3-link):not(.k3-menu-i), .k3-pn-a :is(a, button), .k3-menu > summary, .hb-chipb) { border-radius: 999px !important; }
+html.hub :is(.btn, button.btn, summary.btn, a.btn, button.k3-mini, .k3-att-r, .sx-iconbtn, .k3-vbtn, .gbtn, .a-docs-mbtn, .v7a-libtn, .platform-linkbtn, .a-people-ownbtn, .dlg-f button, .dlg button:not(.k3-link):not(.k3-menu-i), .k3-pn-a :is(a, button), .k3-menu > summary, .hb-chipb) { border-radius: 999px !important; }
 html.hub .btn { padding-inline: 14px; }
 html.hub .btn.sm { padding-inline: 12px; }
 html.hub .panel .bar-top :is(button, a), html.hub .k3-menu-i { border-radius: 999px !important; }

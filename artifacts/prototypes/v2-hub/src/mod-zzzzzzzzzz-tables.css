@@ -1,0 +1,40 @@
+/* Program Assurance v2 · Joe's comments (Dec 4): one line a cell, a drawn chevron, real Columns/Settings buttons, readable chosen pills */
+/* Every table: one line, truncated; the whole text is the cell's tooltip */
+html.hub #proto table th, html.hub #proto table td, html.hub #panel table td { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; max-width: 230px; }
+html.hub #proto table td *, html.hub #proto table th * { white-space: nowrap !important; }
+html.hub #proto table td > :is(span, a, div, b, button):not(.pill):not(.k3-eye):not(.ak-cb):not(.a-work-cb) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+html.hub #proto table td > div, html.hub #proto table td > span.v8g-tr { display: block; }
+html.hub #proto .frame .tablebox, html.hub #proto .k3-frame { overflow-x: auto; }
+html.hub #proto .mw-t { -webkit-line-clamp: 1 !important; display: block !important; white-space: nowrap; text-overflow: ellipsis; }
+html.hub #proto .mw-item { min-width: 0; }
+html.hub #proto table.hb-dense td { height: 36px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+
+/* The chosen pill keeps its count readable: blue on soft blue */
+html.hub .qv.on .num, html.hub .qv.on .ct, html.hub .k3-tab.on .num { color: var(--hb-blue) !important; background: none !important; opacity: 1 !important; }
+html.hub .qv .num { color: var(--hb-ink-3); margin-inline-start: 6px; }
+
+/* Filters: label and a drawn chevron on one centred line */
+html.hub .hb-hasch { display: inline-flex !important; align-items: center; gap: 4px; list-style: none; }
+html.hub .hb-hasch::-webkit-details-marker { display: none; }
+html.hub .hb-chev { width: 14px; height: 14px; flex: none; color: var(--hb-ink-3); }
+/* The search keeps its own width so the first filter never sits on it */
+html.hub #proto .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html.hub #proto .tools > .in { flex: 0 1 260px; min-width: 180px; }
+html.hub #proto .tools > .in input { width: 100%; }
+
+/* Columns and Settings: round grey icon buttons */
+html.hub #proto .tools .end { margin-inline-start: auto; display: inline-flex; gap: 6px; }
+html.hub [data-hb-ib] { width: 34px; height: 34px; border-radius: 999px !important; display: inline-grid !important; place-items: center; background: var(--hb-fill) !important; color: var(--hb-ink-2) !important; border: 0 !important; cursor: pointer; padding: 0 !important; box-shadow: none !important; }
+html.hub [data-hb-ib]:hover { background: var(--hb-fill-2) !important; color: var(--hb-ink) !important; }
+html.hub [data-hb-ib]:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
+html.hub [data-hb-ib] svg { width: 16px; height: 16px; }
+html.hub .hb-pop { position: absolute; z-index: 80; min-width: 220px; max-height: 360px; overflow: auto; padding: 8px; border-radius: 12px; background: #fff; box-shadow: var(--sh-pop, 0 8px 28px rgba(0,0,0,.14)); display: grid; gap: 2px; font: 14px/20px var(--font); color: var(--hb-ink); }
+html.hub .hb-pop b { font-size: 12px; font-weight: 600; color: var(--hb-ink-3); padding: 4px 8px 6px; }
+html.hub .hb-pop label { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+html.hub .hb-pop label:hover { background: var(--hb-hover); }
+html.hub .hb-pop input { accent-color: var(--hb-blue); width: 16px; height: 16px; margin: 0; }
+html.hub .hb-pop-l { all: unset; cursor: pointer; color: var(--hb-blue); font-weight: 500; font-size: 13px; padding: 8px; margin-top: 4px; border-top: 1px solid var(--hb-line); }
+html.hub #proto table td > :is(span, a, b, button):not(.pill):not(.k3-eye):not(.ak-cb):not(.a-work-cb):not([class*="owner"]):not([class*="av"]):not(.mw-item):not(.mw-who):not(.mw-due):not(.hh-who):not(.hh-ph):not(.k3-c1):not([class*="-c1"]) { display: inline-block; max-width: 100% !important; }
+html.hub #proto .mw-table td { max-width: none; }
+html.hub #proto .mw-t { overflow: hidden !important; text-overflow: ellipsis !important; max-width: 100%; }
+html.hub #proto .mw-tw { overflow: hidden; }
