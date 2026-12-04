@@ -64,7 +64,11 @@ html.hub .k3-search, html.hub .tools .in, html.hub .sx-tbl .k3-search { border-r
 
 /* ——— Lists: no frame, hairlines, a soft hover ——— */
 html.hub .frame, html.hub .k3-frame { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent; }
-html.hub table thead th, html.hub .k3-table thead th { background: #fff !important; color: var(--hb-ink-3); font-weight: 500; font-size: 13px; border-bottom: 1px solid var(--hb-line); text-transform: none; letter-spacing: 0; }
+/* Headers read as a soft grey band with rounded ends, in darker ink (Zoom's tables) */
+html.hub table thead th, html.hub .k3-table thead th { background: var(--hb-fill) !important; color: var(--hb-ink-2) !important; font-weight: 600 !important; font-size: 13px; border-bottom: 0 !important; text-transform: none; letter-spacing: 0; }
+html.hub table thead th:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+html.hub table thead th:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+html.hub table thead th :is(a, button) { color: inherit !important; font-weight: inherit !important; }
 html.hub table tbody td { border-bottom: 1px solid var(--hb-line); }
 html.hub table tbody tr { transition: background 120ms; }
 html.hub table tbody tr:hover > td { background: var(--hb-hover); }
@@ -73,7 +77,7 @@ html.hub table tbody tr:hover > td:last-child { border-start-end-radius: 8px; bo
 html.hub .pager { border-top: 0; background: transparent; }
 
 /* ——— Buttons: one blue primary; secondaries are quiet grey ——— */
-html.hub .btn { border-radius: 8px; box-shadow: none !important; border: 0; background: var(--hb-fill); color: var(--hb-ink); font-weight: 500; }
+html.hub .btn { border-radius: 999px !important; box-shadow: none !important; border: 0; background: var(--hb-fill); color: var(--hb-ink); font-weight: 500; }
 html.hub .btn:hover { background: var(--hb-fill-2); }
 html.hub .btn.ink, html.hub .btn.primary { background: var(--hb-blue) !important; color: #fff !important; }
 html.hub .btn.ink:hover, html.hub .btn.primary:hover { background: var(--hb-blue-2) !important; }
@@ -120,3 +124,22 @@ html.hub .sx-dd.on .sx-k, html.hub .sx-dd.on .sx-x { color: var(--hb-blue); }
 html.hub .sx-dd .sx-sep { background: rgb(11 92 255 / 0.25); }
 html.hub .sx-dd .sx-plus { color: var(--hb-ink-3); }
 html.hub .k3-search, html.hub .tools .in { height: 34px; }
+
+/* ——— Every button is a pill (Joe, Dec 4) ——— */
+html.hub :is(.btn, button.btn, summary.btn, a.btn, .k3-mini, .k3-att-r, .sx-iconbtn, .k3-vbtn, .gbtn, .a-docs-mbtn, .v7a-libtn, .platform-linkbtn, .a-people-ownbtn, .dlg-f button, .dlg button:not(.k3-link):not(.k3-menu-i), .k3-pn-a :is(a, button), .k3-menu > summary, .hb-chipb) { border-radius: 999px !important; }
+html.hub .btn { padding-inline: 14px; }
+html.hub .btn.sm { padding-inline: 12px; }
+html.hub .panel .bar-top :is(button, a), html.hub .k3-menu-i { border-radius: 999px !important; }
+html.hub .k3-menu-i { border-radius: 8px !important; }
+
+/* ——— Preview: a calm title-case bar and related lists as bordered cards (HubSpot's association cards in Zoom's quiet style) ——— */
+html.hub .panel .bar-top { background: #fff; text-transform: none; letter-spacing: 0; font: 600 14px/1 var(--font); color: var(--hb-ink); border-bottom: 1px solid var(--hb-line); }
+html.hub #panel .k3-sec { border: 1px solid var(--line-strong) !important; border-radius: 12px; padding: 12px 14px 8px; margin-top: 12px; background: #fff; }
+html.hub #panel .k3-sec-h { margin: 0 0 6px; }
+html.hub #panel .k3-sec-h h2 { color: var(--hb-ink) !important; font-size: 14px !important; font-weight: 600 !important; }
+html.hub #panel .k3-sec-h .k3-ct { background: var(--hb-fill); color: var(--hb-ink-2); border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+html.hub #panel .k3-sec table thead th { background: transparent !important; color: var(--hb-ink-3) !important; font-weight: 500 !important; font-size: 12.5px; border-bottom: 1px solid var(--hb-line) !important; border-radius: 0 !important; padding-top: 2px; }
+html.hub #panel .k3-sec table tbody tr:last-child > td { border-bottom: 0; }
+html.hub #panel .k3-pk-all { display: block; justify-self: stretch; width: auto !important; margin: 4px -14px -8px; padding: 9px 14px; border-top: 1px solid var(--hb-line); color: var(--hb-blue) !important; font-weight: 600; font-size: 13px; text-decoration: none; border-end-start-radius: 12px; border-end-end-radius: 12px; }
+html.hub #panel .k3-pk-all:hover { background: var(--hb-hover); }
+html.hub #panel .k3-facts { background: var(--hb-fill); border-radius: 12px; padding: 12px 14px; }
