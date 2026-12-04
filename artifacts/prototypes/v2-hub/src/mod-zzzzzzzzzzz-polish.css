@@ -79,3 +79,19 @@ html.hub #main .k3-tabs .k3-tab { color: var(--hb-ink-2) !important; }
 html.hub #main .k3-tabs .k3-tab:hover:not(.on) { background: #eceef1 !important; color: var(--hb-ink) !important; }
 html.hub #main .k3-tabs .k3-tab.on { background: #e3e6ea !important; color: var(--hb-ink) !important; font-weight: 600 !important; box-shadow: none !important; }
 html.hub #main .k3-tabs .k3-tab.on .k3-ct, html.hub #main .k3-tabs .k3-tab.on .ct { color: var(--hb-blue) !important; opacity: 1; }
+
+/* Systems as a related card in the overview rail, above Details */
+html.hub .hb-syscard .k3-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html.hub .hb-syscard .k3-card-t .k3-ct { margin-inline-start: 6px; color: var(--hb-ink-3); font-weight: 500; }
+html.hub .hb-sys-l { display: grid; gap: 10px; margin-top: 12px; }
+html.hub button.hb-sys { all: unset; box-sizing: border-box; display: grid; gap: 6px; padding: 12px 14px; border: 1px solid #e3e5e9; border-radius: 10px; cursor: pointer; background: #fff; }
+html.hub button.hb-sys:hover { border-color: #c9cdd4; background: #fafbfc; }
+html.hub button.hb-sys:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
+html.hub .hb-sys-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+html.hub .hb-sys-t b { font-weight: 600; color: var(--hb-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.hub .hb-sys-t .pill { flex: none; }
+html.hub .hb-sys-m { font-size: 13px; color: var(--hb-ink-3); }
+html.hub .hb-sys-b { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--hb-ink-2); }
+html.hub .hb-sys-bar { flex: 1; height: 6px; border-radius: 99px; background: #eceef1; overflow: hidden; }
+html.hub .hb-sys-bar i { display: block; height: 100%; background: var(--hb-blue); border-radius: inherit; }
+html.hub .hb-sys-a { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
