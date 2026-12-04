@@ -1,0 +1,49 @@
+/* Program Assurance v2 · Joe's second round of comments (Dec 4): a grey page with white bordered surfaces, every table in a bordered
+   frame with a plain white header, a program's key facts as labelled fields, and calmer metric tiles on the system cards. */
+html.hub { --hb-canvas: #f5f6f8; --hb-border: #e3e5e9; }
+/* Grey page; the top bar and side nav stay white */
+html.hub #main, html.hub #proto #main.pt-main { background: var(--hb-canvas) !important; }
+/* Every surface on it is white with a thin border */
+html.hub #main :is(.card, .pcard, .k3-card, .sect, .hh-card, .hh-stat, .k3-comp) { background: #fff !important; border: 1px solid var(--hb-border) !important; box-shadow: none !important; }
+/* Tables: a white bordered frame; the header is white with a hairline under it, darker words, no grey band */
+html.hub #main :is(.frame, .k3-frame), html.hub #main .hh-tw { background: #fff !important; border: 1px solid var(--hb-border) !important; border-radius: 12px !important; overflow: hidden; }
+html.hub #main .frame .tablebox { overflow-x: auto; }
+html.hub #main :is(.frame, .k3-frame, .hh-tw) table thead th { background: #fff !important; color: var(--hb-ink-2) !important; font-size: 12.5px !important; font-weight: 600 !important; height: 40px !important; border-bottom: 1px solid var(--hb-border) !important; border-radius: 0 !important; letter-spacing: 0; }
+html.hub #main :is(.frame, .k3-frame, .hh-tw) table tbody tr:last-child > td { border-bottom: 0 !important; }
+html.hub #main :is(.frame, .k3-frame, .hh-tw) table tbody tr:hover > td { border-radius: 0 !important; }
+html.hub #main :is(.frame, .k3-frame) .pager { border-top: 1px solid var(--hb-border) !important; background: #fff; }
+/* On grey, pills and secondary buttons are white with a border so they stay visible */
+html.hub #main :is(.qv, .k3-chip, .k3-vbtn, .flt, .sx-dd > button, .k3-tools .k3-menu > summary) { background: #fff !important; box-shadow: inset 0 0 0 1px var(--hb-border) !important; }
+html.hub #main :is(.qv, .k3-chip, .k3-vbtn, .flt, .sx-dd > button):hover { background: var(--hb-hover) !important; }
+html.hub #main :is(.qv.on, .k3-chip.on, .k3-vbtn.on, .sx-dd.on > button) { background: var(--hb-blue-soft) !important; box-shadow: inset 0 0 0 1px #c9d8ff !important; }
+html.hub #main .btn:not(.ink):not(.primary) { background: #fff !important; box-shadow: inset 0 0 0 1px var(--hb-border) !important; }
+html.hub #main .btn:not(.ink):not(.primary):hover { background: var(--hb-hover) !important; }
+html.hub #main [data-hb-ib] { background: #fff !important; box-shadow: inset 0 0 0 1px var(--hb-border) !important; }
+html.hub #main .k3-tab:not(.on):hover { background: #fff !important; }
+html.hub #main .k3-search, html.hub #main .tools .in { background: #fff !important; }
+
+/* A program's key facts: labels above values, in one row under the title */
+html.hub .hb-facts { display: flex; flex-wrap: wrap; gap: 12px 0; margin-top: 14px; }
+html.hub .hb-facts > div { display: grid; gap: 3px; padding: 0 20px; border-inline-start: 1px solid var(--hb-border); min-width: 0; }
+html.hub .hb-facts > div:first-child { padding-inline-start: 0; border: 0; }
+html.hub .hb-facts dt { font-size: 12px; font-weight: 500; color: var(--hb-ink-3); }
+html.hub .hb-facts dd { margin: 0; font-size: 14px; font-weight: 500; color: var(--hb-ink); white-space: nowrap; }
+html.hub .hb-facts dd a { color: var(--hb-ink); text-decoration: none; }
+html.hub .hb-facts dd a:hover { color: var(--hb-blue); text-decoration: underline; }
+html.hub .hb-facts .pill { font-size: 12.5px; }
+
+/* The system cards' three measures: a row of plain columns, the count large, a thin bar under it */
+html.hub .k3-comp-b { grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important; }
+html.hub .k3-minis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0 !important; border-top: 1px solid var(--hb-border); padding-top: 14px; }
+html.hub .k3-mini { background: none !important; border: 0 !important; border-inline-start: 1px solid var(--hb-border) !important; border-radius: 0 !important; padding: 2px 16px !important; grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "l l" "n p" "b b"; gap: 4px 8px !important; box-shadow: none !important; }
+html.hub .k3-mini:first-child { border-inline-start: 0 !important; padding-inline-start: 0 !important; }
+html.hub button.k3-mini:hover .l { color: var(--hb-blue); }
+html.hub .k3-mini .l { grid-area: l; font-size: 12.5px !important; color: var(--hb-ink-3) !important; }
+html.hub .k3-mini .n { grid-area: n; font-size: 18px !important; font-weight: 600; color: var(--hb-ink) !important; }
+html.hub .k3-mini .p { grid-area: p; align-self: end; font-size: 12.5px; color: var(--hb-ink-3); }
+html.hub .k3-mini .k3-bar { grid-area: b; height: 4px !important; border-radius: 2px; }
+@media (max-width: 700px) { html.hub .k3-minis { grid-template-columns: minmax(0, 1fr) !important; } html.hub .k3-mini { border-inline-start: 0 !important; padding-inline: 0 !important; border-top: 1px solid var(--hb-border) !important; padding-block: 10px !important; } html.hub .k3-mini:first-child { border-top: 0 !important; } }
+html.hub #main button.sx-dd { background: #fff !important; box-shadow: inset 0 0 0 1px var(--hb-border) !important; border: 0 !important; border-radius: 999px !important; }
+html.hub #main button.sx-dd:hover { background: var(--hb-hover) !important; }
+html.hub #main .k3-seg { background: #eceef1 !important; border-radius: 999px !important; }
+html.hub #main .k3-seg > * { border-radius: 999px !important; }
