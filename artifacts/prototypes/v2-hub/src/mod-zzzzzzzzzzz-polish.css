@@ -47,3 +47,20 @@ html.hub #main button.sx-dd { background: #fff !important; box-shadow: inset 0 0
 html.hub #main button.sx-dd:hover { background: var(--hb-hover) !important; }
 html.hub #main .k3-seg { background: #eceef1 !important; border-radius: 999px !important; }
 html.hub #main .k3-seg > * { border-radius: 999px !important; }
+
+/* Pager arrows (Joe: "wtf is this"): round white icon buttons with drawn chevrons, never the browser's native button */
+html.hub button.ib[aria-label="Previous page"], html.hub button.ib[aria-label="Next page"] {
+  appearance: none; -webkit-appearance: none; width: 32px; height: 32px; padding: 0 !important; border: 0 !important; border-radius: 999px !important;
+  background: #fff !important; box-shadow: inset 0 0 0 1px var(--hb-border) !important; color: var(--hb-ink-2) !important;
+  font-size: 0 !important; display: inline-grid !important; place-items: center; cursor: pointer; vertical-align: middle; margin-inline-start: 6px;
+}
+html.hub button.ib[aria-label="Previous page"]::before, html.hub button.ib[aria-label="Next page"]::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+html.hub button.ib[aria-label="Previous page"]::before { transform: scaleX(-1); }
+html.hub button.ib[aria-label$=" page"]:hover:not(:disabled) { background: var(--hb-fill) !important; color: var(--hb-ink) !important; }
+html.hub button.ib[aria-label$=" page"]:disabled { opacity: .4; cursor: default; }
+html.hub button.ib[aria-label$=" page"]:focus-visible { outline: 2px solid var(--hb-blue); outline-offset: 2px; }
+html.hub .pager { align-items: center; }
