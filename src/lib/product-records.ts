@@ -1,3 +1,140 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// The generic record noun is owned by `productRecordNoun`; a create or edit trigger, Dialog title
+// and primary repeat that operation. Use these terms in columns, collection headings and labels:
+//
+// Operational issue / Operational issues. Findings is a workspace grouping when
+// it includes issues and observations.
+//
+// Assessment result: Assessment finding / Assessment findings. It is distinct from an operational
+// issue. Assessment results are the revision of a campaign's plan that holds its findings: a draft
+// until Publish assessment results freezes it.
+//
+// System / Systems. A scope names a recorded assessment scope, not a system; old parameter
+// names do not set UI vocabulary. Create system from product makes a new system, a product variant.
+//
+// Task / Tasks. My work is the personal register; Schedule is the program workspace
+// containing tasks, lifecycle gates and responsibilities.
+//
+// Suppliers is the register and navigation label; its records are organizations, so the
+// operation is Create organization.
+//
+// Risk / Risks; Risk register is the standalone collection, POA&M & risk register is the
+// combined workspace, and POA&M & risk the program tab holding its POA&M plans, remediation items
+// and risks.
+//
+// Overlay / Overlays: a reusable set of control decisions in the library; the operation is
+// Create overlay. A decision Adds or Removes a control. Tailoring is a program's or a system's own
+// last layer, never called an overlay. Control baseline is the result; Configuration baseline is
+// the configuration-management record. Delete overlay removes a draft no program's stack applies.
+// Edit overlays changes the overlays of a program's control baseline, the program's tailoring
+// staying last.
+//
+// Campaign: Assessment campaign / Assessment campaigns, including the program tab and global
+// navigation. Add to assessment campaign puts a control into a campaign's draft plan as the
+// assessment objectives it counts, one plan objective each (one aimed at its statement for a
+// control that counts none), and a plan that holds some takes the rest; of a control its assessors
+// have judged in part, only the objectives nobody has judged (Only what's left); Plan an assessment
+// plans a new campaign around a control the same way, and Plan delta assessment one over the
+// controls a variant owes. Publish assessment results freezes a campaign's draft results and their
+// findings, which the program's control statuses and traces read from then on.
+//
+// Remediation item is the ongoing record; remediation commitment is its version. A
+// POA&M plan groups the items.
+//
+// Record lifecycle: Status for operational progress; State for draft/published version state.
+//
+// Due date in a form, Due in a column and in Details: a calendar day (`due_on`), never a
+// moment. A risk response's due stays a moment.
+//
+// Responsibility: Owner for accountability; Sponsor, Assessor and Observer remain distinct recorded
+// roles. Avoid Lead as a synonym for Owner. Assign owner gives the records chosen in a register one
+// owner, a person or an organization; No owner names the records nobody owns, as the Owner filter's
+// last value.
+//
+// Operations: Create makes a new identity. Edit changes it. Add or Link selects and connects
+// existing records. Map control creates a mapping relationship; Allocate requirement records an
+// allocation.
+//
+// Resiliency technique / Resiliency techniques: one of the 14 cyber resiliency
+// techniques of NIST SP 800-160 Vol. 2. Approach / Approaches: one of the 50 implementation
+// approaches under them. Architectural layer / Architectural layers: one of the 11 layers Table D-5
+// says an approach can be used at, from Hardware and Firmware to Environment of Operation; an
+// approach's are its Architectural layers. A control supports a technique where Table E-1 says so.
+// Control family names the catalog's own grouping beside it. Cyber resiliency is the Section on a
+// control's record and the program's focused view of the ladder. Controls held counts the controls
+// Table E-1 names that the baseline selects; an approach with nothing behind it is one none of
+// whose supporting controls the baseline holds. Guidance is what Table D-4 says of a technique or
+// an approach: its Definition, its Examples and its Discussion, with an approach's one-line
+// description under its name; as a column it counts examples ("13 examples"). The framework's other
+// lists are Resiliency goal, Resiliency objective, and Strategic design principle and Structural
+// design principle.
+//
+// Security outcome / Security outcomes: what a system life cycle process achieves
+// (NIST SP 800-160 Vol. 1), named by its sentence. Add security outcomes draws a gate's criteria
+// from them; Create gate criterion writes one. A drawn criterion's Source is its process, and its
+// preview names the outcome as Security outcome.
+//
+// Life cycle process / Life cycle processes: one of the 30 system life cycle
+// processes of NIST SP 800-160 Vol. 1, in its process group. Process group / Process groups: one of
+// its four groups. Process and Group inside the outcome picker, whose title already says whose they
+// are, and as the facts of an outcome's preview.
+//
+// ATT&CK technique / ATT&CK techniques: a technique of MITRE ATT&CK as NIST SP
+// 800-160 Vol. 2 Rev. 1 names it, Appendix F for ATT&CK for Enterprise and Appendix G for ATT&CK
+// for ICS, read by its identifier and name together (T1190 Exploit Public-Facing Application).
+// Matrix says which a technique belongs to: Enterprise or ICS; T0819 is ICS's Exploit Public-Facing
+// Application. A risk names the techniques it concerns: the operations are Link ATT&CK technique
+// and Unlink ATT&CK technique, never Create or Add. Tactic, Mitigation, Approach and Effect keep
+// the appendix's words; a mitigation the appendix defines itself is a Candidate mitigation, and
+// beside one a mitigation of ATT&CK's own reads ATT&CK mitigation. A specific effect names the
+// High-level effect that holds it. A control counters a technique where the appendix prints the
+// control against it: on a control's record the Section is ATT&CK techniques, and its Risks column
+// counts the program's risks that name each, a count opening them. The free-text Threat stays a
+// field of the risk assessment.
+//
+// Assessment objective: Objective / Objectives: what SP 800-53A asks an assessor to determine of a
+// control, by its label and text (AC-02a.[01], account types allowed for use within the system are
+// defined and documented). A control counts its leaf objectives, those with no objective under
+// them, and each heading that prints a sentence of its own besides the objectives under it (PM-24,
+// a Data Integrity Board is established), nine in SP 800-53 Rev 5: 26 for AC-2, 9 for AC-8 with its
+// heading AC-08a.; an objective above others is the heading they sit under, and mapping it maps
+// every objective under it, while mapping all of them without it leaves its own sentence uncovered.
+// Both Map dialogs ask Objectives: Whole control, the default, or Chosen objectives, one mapping an
+// objective (`mappingCoverages` in status). Objectives mapped and Objectives with evidence count a
+// control's objectives as numbers, 12 of 26, each mapped, or with evidence, on every system that
+// selects the control (`objectiveWords` in product-records); in both Map dialogs a counted heading
+// chosen covers the objectives under it, which read Covered by AC-08a. and are not chosen again;
+// beside a requirement in Map a requirement, Maps 12 of 26 objectives. An assessment objective of a
+// plan is another record: Add to assessment campaign, Plan an assessment and Plan delta assessment
+// write one for each objective a control counts, titled by the objective's label and text and aimed
+// at it, and a plan holds the control once it holds them all or the control's statement; beside a
+// campaign whose plan holds some, Holds 12 of 26 objectives. Of a control its assessors have judged
+// in part, Add to assessment campaign and Plan an assessment write only the objectives nobody has
+// judged (AC-2 with 3 of its 26 judged takes 23), and a plan holds the control once it holds those;
+// beside a campaign whose plan holds some of them, Holds 5 of 23 left to judge. A campaign's
+// Objectives list them in the catalog's reading order, their Target an objective by its label
+// (AC-08a.01) and a statement as Control statement.
+//
+// Countering control / Countering controls: a control the appendix prints
+// against an ATT&CK technique. Its Baseline is In baseline or Not selected; Objectives mapped,
+// Objectives with evidence and Objectives assessed count the assessment objectives the program's
+// requirements cover, cover by a requirement that cites evidence and its assessors have judged, out
+// of those the control counts, as its control status counts them; Requirements counts the program's
+// requirements that map it and With evidence those of them that cite evidence.
+//
+// Business line / Business lines: the level above products, which a program may
+// belong to too. Business lines is its own register and navigation destination, beside Products.
+// The operation is Create business line.
+//
+// Framework item: Never a product noun: a record of a reference framework is named for what it is
+// (a security outcome, a resiliency technique, a tactic). Its facts are the items that hold it,
+// Printed in (where the publication prints it) and Framework (the publication it belongs to); what
+// the publication prints of it is its Definition where the publication defines it and its
+// Description elsewhere.
+
 import type { Database } from "./database.types";
 import type { TableName } from "./models";
 import { labelFor, type Column } from "./records";
@@ -58,13 +195,15 @@ const nouns = {
   change_requests: "change request",
   comments: "comment",
   component_assessment_requests: "component assessment publication request",
-  // One assessment of a published component version; its determinations judge that version's
-  // defined components.
+  // One assessment of a published component set version; its determinations judge that version's
+  // components.
   component_assessments: "component assessment",
   component_contributions: "component contribution",
-  component_definition_revisions: "component version",
-  // The library's reusable component; the parts its versions define are defined components.
-  component_definitions: "component",
+  // A version of a component set.
+  component_definition_revisions: "component set version",
+  // What groups the library's components: a component set (decided 2026-11-15). Each version of
+  // the set defines its components (`defined_components`), each a component.
+  component_definitions: "component set",
   component_determinations: "component determination",
   // A program's offer of a finding or of determinations to a shared component's owner, what it
   // holds, each program's own issue once a finding is accepted, and the commands' receipts.
@@ -77,9 +216,9 @@ const nouns = {
   component_owners: "component owner",
   component_pins: "component pin",
   component_relationships: "component relationship",
-  // The components register: a defined component of each definition's latest version, with its
-  // owner, who uses it and where it stands.
-  component_rows: "defined component",
+  // The components register: a component of each set's latest version, with its owner, who uses
+  // it and where it stands.
+  component_rows: "component",
   // What a component of a version changes against the version before, a control that change
   // affects, and the receipts of Take version.
   component_version_change_controls: "affected control",
@@ -97,7 +236,9 @@ const nouns = {
   controls: "control",
   defined_component_evidence: "evidence citation",
   defined_component_implementations: "control implementation",
-  defined_components: "defined component",
+  // One component of a component set's version: a single component, as the Components register
+  // lists it.
+  defined_components: "component",
   demo_import_batches: "demo import batch",
   demo_import_records: "demo import record",
   demo_import_sources: "demo import source",
@@ -241,7 +382,7 @@ const nouns = {
   result_observations: "result observation",
   result_sets: "result set",
   review_decisions: "review decision",
-  // The Review queue: a record of any kind waiting on a reviewer (evidence to accept, a gate to
+  // The Review queue: a record of any kind waiting on a reviewer (evidence to verify, a gate to
   // decide, a discussion to resolve).
   review_queue_rows: "review",
   // An ATT&CK technique a risk concerns, from NIST SP 800-160 Vol. 2 Rev. 1, Appendix F.
@@ -402,6 +543,14 @@ export const objectiveWords = {
 /** A count of a control's objectives out of all of them, as a fact or a cell says it: "12 of 26". */
 export const objectivesOf = (count: string, total: string) => `${count} of ${total}`;
 
+/**
+ * A control named by itself, as a record title, a trail, a preview title or a toast names it: its
+ * code and its title together ("AC-2 Account Management"), since titles repeat across families and
+ * assessors look a control up by its code. A control with no title stored keeps its code alone.
+ */
+export const controlName = (control: { code: string; title?: string | null | undefined }) =>
+  control.title?.trim() ? `${control.code} ${control.title.trim()}` : control.code;
+
 /** What the control's picker says of a requirement that maps some of its objectives already. */
 export const mapsObjectives = (count: string, total: string) =>
   `Maps ${count} of ${total} objectives`;
@@ -462,6 +611,19 @@ const columnLabels: Record<string, Record<string, string>> = {
     product_changed_at: "Marked as modified",
     product_changed_by: "Marked by",
   },
+  // A component of an SBOM, as the SBOM's own words name its identifiers.
+  sbom_components: { sbom_id: "SBOM", purl: "Package URL", cpe: "CPE" },
+};
+
+/**
+ * Columns that name the library's components alike in every table that holds them: what groups
+ * them is a component set, each version of the set defines its components, and a single one is a
+ * component (decided 2026-11-15), whatever the schema calls them.
+ */
+const componentColumnLabels: Record<string, string> = {
+  component_definition_id: "Component set",
+  component_definition_revision_id: "Component set version",
+  defined_component_id: "Component",
 };
 
 /**
@@ -476,7 +638,10 @@ export function productColumnLabel(
 ): string | undefined {
   if (isFrameworkItems(table) && column === "parent_item_id")
     return frameworkItemWords(values?.["kind"])?.holders[0];
-  return columnLabels[table]?.[column];
+  return (
+    columnLabels[table]?.[column] ??
+    (Object.hasOwn(componentColumnLabels, column) ? componentColumnLabels[column] : undefined)
+  );
 }
 
 /**

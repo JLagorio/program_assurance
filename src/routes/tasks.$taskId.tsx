@@ -1,3 +1,69 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// One page-level h1 names the record. The breadcrumb goes in `PageHeader.Lead` as a `RecordTrail`
+// of `TrailLink`s from record-trail, which matches exactly and marks only its last level current. A
+// page in a program's work scope (each record of the program, whatever its address, and a focused
+// view the side nav does not name) is trailed by `ProgramTrail`: the program's code › the part that
+// lists it › any element that contains it, with no current level, as the pass-six boards draw it
+// (a task through Schedule, a workstream by its program alone); a part, and a view the nav names,
+// has none. A record of no program keeps its register's trail. The name goes in `PageHeader.Title` through `RecordHeading` in work-common, with the record's
+// `StatusBadge` beside it where it has a status or state (a control's is its control status), and
+// `RecordActions` goes in `PageHeader.Actions`: the edit as its one primary, the record's other
+// commands as its children in one Actions menu, which a reader with none does not see. A code goes
+// in the trail or in Details, never in place of the name, except a control's: a control named by
+// itself (its h1, trail, browser title, preview title, a toast) is its code and title, AC-2 Account
+// Management (`controlName` in product-records).
+//
+// The header has no back-chevron row, sentence description, property editor or second action row.
+// Reference: the task record (src/routes/tasks.$taskId.tsx).
+//
+// State, owner, identifiers and dates sit in an `Inspector` group named Details, in a `Shell.Aside`
+// named after the record type, `<Record type> details` (Task details, System details, Program
+// details), whose `summary` is the record's `StatusBadge` where the record has a status or a state.
+// The Aside is the `aside` of an `AsideLayout` around the body it belongs to: everything after the
+// PageHeader (and its error alert) on a record without tabs, and the content of Overview's panel on
+// a tabbed record, so the header and the tab strip span the page on every tab and the Details leave
+// with Overview. Where the layout leaves the body room, the Details are the rail at the body's end,
+// under the tab strip, staying in view as the page scrolls; narrower (a phone, a narrow window,
+// beside an open panel or a widened side nav) they are a closed Details disclosure above the body
+// whose row carries the state, so state, priority and due are one tap from the top and the
+// collections keep their place. A `Shell.Aside` is never rendered outside an `AsideLayout`. A tab
+// that is a register fills the work area without the Details; the System record's Overview, the
+// elements inside the system, is the one register beside them. Reference: the task record
+// (src/routes/tasks.$taskId.tsx), and the program's Overview in program-workspace.
+//
+// A `KeyValue.Group` in the rail or a preview takes a named `labelWidth` (`default`, or `wide` for
+// labels of about twenty characters), and one in a record body takes `labelWidth="auto"`; never a
+// pixel width. A property edited in place (an owner, a type) is an `Editable` row in Details beside
+// the identifiers and state, and a due day is `Editable.Date`; the body holds the authored text (a
+// title, a statement, criteria, a rationale).
+//
+// A larger change follows the form contract. A version chooser in the rail is one of its facts, a
+// KeyValue whose value is the Select. A record whose tabs all read one revision names it in a
+// version menu in `PageHeader.Actions` instead, before the Actions menu and shown on every tab: a
+// trigger reading Revision and its version, and a radio row per revision with its state; creating a
+// revision is one of the Actions menu's commands, and a reader of a shared reference record, which
+// nobody in the workspace authors, sees no menu. Its Overview carries the revision's substance,
+// with the provenance in a collapsed Section. Reference: the profile record
+// (src/routes/profiles.$profileId.tsx).
+//
+// Comments and activity are a `Timeline` in a `Section` of the record body, newest first, each time
+// with its minutes through the reader's locale and zone;
+//
+// A reader who may comment writes in the Comments section's `Composer` (see the closed list under
+// Forms).
+//
+// A missing record is an `Empty` with the search illustration, a clear title, an explanation and a
+// route back. It is never an error alert or an empty title. Loading and failure are different
+// states from not found.
+//
+// It posts through a command in `src/lib` (task-comments) as the reader, keeps the draft and says
+// why after a failure (sending it again never posts it twice), and asks before a page with an
+// unsent draft is left, as a form does. A reader who may not comment sees the feed alone.
+// Reference: the task record (src/routes/tasks.$taskId.tsx).
+
 import { ProgramCollection } from "@/components/prototype/program-shared";
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -8,14 +74,9 @@ import {
   AlertTitle,
   AsideLayout,
   Box,
-  Button,
   Composer,
   DateTime,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLinkItem,
-  DropdownMenuTrigger,
   Editable,
   Empty,
   EmptyDescription,
@@ -33,7 +94,7 @@ import {
   toast,
   useLedgerLocale,
 } from "@ledger/design-system";
-import { AlertCircle, ChevronDown, History, MessageSquare } from "lucide-react";
+import { AlertCircle, History, MessageSquare } from "lucide-react";
 import { useModelSave, useRow, useRows, type Row } from "@/lib/models";
 import { useSetTaskDue } from "@/lib/due-dates";
 import { usePostTaskComment } from "@/lib/task-comments";
@@ -44,7 +105,7 @@ import { Page, RecordPending } from "@/components/app/shell";
 import { useWorkspace } from "@/components/app/workspace";
 import { useDraftGuard } from "@/components/app/use-draft-guard";
 import { LevelIndicator, StatusBadge } from "@/components/app/status";
-import { RecordTrail, TrailLink } from "@/components/prototype/record-trail";
+import { ProgramTrail } from "@/components/prototype/record-trail";
 import { RelationName } from "@/components/prototype/record-tools";
 import {
   DetailFacts,
@@ -52,6 +113,8 @@ import {
   MissingRecord,
   ModelForm,
   QueryState,
+  RecordActions,
+  RecordHeading,
   type FormTarget,
 } from "@/components/prototype/work-common";
 
@@ -224,7 +287,9 @@ function TaskDetail({ taskId }: { taskId: string }) {
   // opened now would carry the old one and fail as a stale write, so the menu items wait and say
   // why, and so does the due day.
   const saving = save.isPending || setDue.isPending;
-  const pending = saving ? { disabledReason: "The task is being saved." } : {};
+  const pending: { disabledReason?: string } = saving
+    ? { disabledReason: "The task is being saved." }
+    : {};
   function open(target: FormTarget) {
     // The trigger stays enabled while its dialog is open; a second press opens nothing new.
     if (!form) setForm(target);
@@ -257,47 +322,24 @@ function TaskDetail({ taskId }: { taskId: string }) {
         {task ? (
           <>
             <PageHeader>
-              <RecordTrail current={task.title}>
-                <TrailLink to="/work">My work</TrailLink>
-                <TrailLink to="/programs/$programId" params={{ programId: task.program_id }}>
-                  <RelationName table="programs" id={task.program_id} peek={false} />
-                </TrailLink>
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{task.title}</PageHeader.Title>
-              </PageHeader.Heading>
+              {/* In its program's work scope: the program's code › Schedule, which lists it. */}
+              <ProgramTrail programId={task.program_id} part="Schedule" />
+              <RecordHeading status={<StatusBadge statuses={taskStatuses} value={task.status} />}>
+                {task.title}
+              </RecordHeading>
               <PageHeader.Actions>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={<Button iconAfter={<ChevronDown />}>Actions</Button>}
-                  />
-                  <DropdownMenuContent align="end">
-                    {canEdit && (
-                      <>
-                        <DropdownMenuItem
-                          onClick={() => open({ table: "tasks", existing: task as DataRecord })}
-                          {...pending}
-                        >
-                          Edit task
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => void toggleDone()} {...pending}>
-                          {task.status === "done" ? "Reopen task" : "Complete task"}
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                    <DropdownMenuLinkItem
-                      closeOnClick
-                      render={
-                        <Link
-                          to="/records/$collection/$recordId"
-                          params={{ collection: "tasks", recordId: task.id }}
-                        />
-                      }
-                    >
-                      Inspect record
-                    </DropdownMenuLinkItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <RecordActions
+                  table="tasks"
+                  editLabel="Edit task"
+                  onEdit={() => open({ table: "tasks", existing: task as DataRecord })}
+                  editDisabledReason={pending.disabledReason}
+                >
+                  {canEdit && (
+                    <DropdownMenuItem onClick={() => void toggleDone()} {...pending}>
+                      {task.status === "done" ? "Reopen task" : "Complete task"}
+                    </DropdownMenuItem>
+                  )}
+                </RecordActions>
               </PageHeader.Actions>
             </PageHeader>
             {error && (
@@ -444,7 +486,7 @@ function TaskDetail({ taskId }: { taskId: string }) {
                             <EmptyTitle>No comments yet</EmptyTitle>
                             <EmptyDescription>
                               {canEdit
-                                ? "Write the first comment to share an update about this task."
+                                ? "Write the first comment to share an update."
                                 : "Comments about this task will appear here."}
                             </EmptyDescription>
                           </EmptyHeader>

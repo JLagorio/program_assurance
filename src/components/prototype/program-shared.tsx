@@ -1,3 +1,53 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// Among other collections under Section headings the same group is drawn in secondaries, written so
+// on both halves, since ProductCollection cannot reach into a group: ProgramCollection takes the
+// other paths as `createMenu` and draws the group in its toolbar and in its empty state. Reference:
+// a gate's Gate criteria in program-shared, whose Create gate criterion is followed by "More ways
+// to create a gate criterion" holding Add security outcomes.
+//
+// A gate's criteria say where each came from in a Source column: the life cycle process the
+// criterion was drawn from, read once from the register's view (`gate_criterion_rows`, through
+// `useGateCriterionSources` in gate-criteria) and handed to ProgramCollection as `queries`, so the
+// collection waits on it and the rows sort, search and export by the process's name. A criterion
+// somebody wrote draws Absent.
+//
+// Every product page and preview uses a named `TabsList variant="line"`.
+//
+// `RetainedTabPanels` in program-shared draws a panel once it is first shown, so its reads start
+// then, and leaves a hidden panel as it was drawn: the record re-rendering re-renders only the
+// panel the reader sees.
+//
+// Do not add `flex-wrap`, a width class or an overflow class to `TabsList`. `TabsContent` starts
+// the panel `space.150` under a horizontal strip, so a screen adds no space between the strip and
+// its panel: no `pt-*` on `TabsContent` or on a panel's first block, no `gap-*` on `Tabs`, and no
+// `contents` on either.
+//
+// A record page's tabs live in the address: choosing one pushes a history entry, so Back returns to
+// the tab before, and an address that names no tab shows the first. Where the address owns the tab,
+// it is the only owner; the component keeps no copy of its own. A record's tab holds no second
+// strip: the collections it holds sit under Section headings, each compact with a small secondary
+// create action, as on the program's Assessment campaigns (Campaigns, Events, Scopes, then
+// Objectives, the longest, last), Schedule and POA&M.
+//
+// A preview's tabs are its own state. A filter over one collection is a `ToggleGroup` or a Toolbar
+// filter, never a tab. A register page that holds more than one collection draws them as line tabs
+// under its one h1, each a register that keeps its question while another is shown, and the address
+// keeps the tab: Findings & assets, and Assessment campaigns (`assessmentTab`), the same
+// collections across every program. Reference: `AssessmentBrowser` in assessment-browser, whose
+// `layout` is `tabs` on the page and `sections` in a program.
+//
+// A record's tabs are the views a reader comes back to, at most about seven where the record allows
+// (Components/Tabs): views that hold the same kind of work share one tab under Section headings
+// (the program's POA&M plans and remediation items), and a view read rarely folds into the
+// Overview (the program's activity).
+//
+// A tab that counts its collection shows a `Count` with `max={9999}`: 0 once its rows load, and no
+// count while they load or after the load failed. A `Section`, a `Related` card or an `Item.Group`
+// that counts rows passes the same cap as `countMax={9999}`.
+
 import { useLocation } from "@tanstack/react-router";
 import { ProductCollection } from "./product-collection";
 import { useCollectionTable } from "./collection-question";
@@ -80,6 +130,7 @@ import {
 } from "@/components/prototype/record-tools";
 import { linkedName } from "@/lib/link-name";
 import { useGateCriterionSources } from "@/lib/gate-criteria";
+import { lifecycleGateDue } from "@/lib/program-timeline";
 import { isOwnedCollection, NO_OWNER } from "@/lib/owner-assign";
 import { AddSecurityOutcomes, CriterionSource } from "./gate-criteria-outcomes";
 import { ownerFilterOptions, useOwnerAssignment } from "./assign-owner";
@@ -195,6 +246,73 @@ export function RetainedTabPanels<T extends string>({
               </Stack>
             </Activity>
           </TabsContent>
+        ))}
+    </>
+  );
+}
+/** Where the shell's Main is, which a page change hands focus to. */
+const MAIN = '[data-shell-area="main"]';
+
+/**
+ * A record's parts with no tab strip, one shown at a time: the program's, which the side nav
+ * reaches and the address names. Like RetainedTabPanels, each is drawn the first time it is shown
+ * and kept while another is, so a register keeps its rows, scroll, selection and question; a hidden
+ * part's effects pause (React's Activity), so it loads nothing and its preview leaves the shell;
+ * each is a failure region; and a hidden part is left as it was drawn. When a link inside a part
+ * opens another (an Overview tray), the part it sat in hides and the browser drops its focus, so
+ * focus goes to Main, as a page change moves it.
+ */
+export function RetainedParts<T extends string>({
+  parts,
+  value,
+  space = "space.300",
+  children,
+}: {
+  parts: readonly T[];
+  value: T;
+  space?: StackProps["space"];
+  /** A part's content. */
+  children: (part: T) => ReactNode;
+}) {
+  const [visited, setVisited] = useState<readonly T[]>([value]);
+  if (!visited.includes(value)) setVisited([...visited, value]);
+  const shownPart = useRef<HTMLDivElement | null>(null);
+  const shownValue = useRef(value);
+  useEffect(() => {
+    if (shownValue.current === value) return;
+    shownValue.current = value;
+    const active = document.activeElement;
+    const dropped =
+      !active ||
+      active === document.body ||
+      !active.isConnected ||
+      !!active.closest("[data-retained-part][hidden]") ||
+      active.checkVisibility?.() === false;
+    if (!dropped) return;
+    shownPart.current?.closest<HTMLElement>(MAIN)?.focus({ preventScroll: true });
+  }, [value]);
+  return (
+    <>
+      {parts
+        .filter((part) => part === value || visited.includes(part))
+        .map((part) => (
+          <div
+            key={part}
+            data-retained-part={part}
+            // Hidden in the same render the part changes, so two parts never show for a frame.
+            hidden={part !== value}
+            ref={part === value ? shownPart : undefined}
+            className="min-w-0"
+          >
+            <Activity mode={part === value ? "visible" : "hidden"}>
+              <Stack space={space} className="min-w-0">
+                {/* The part is a failure region: an outage reads as one alert at its top. */}
+                <QueryState region>
+                  <RetainedContent hidden={part !== value}>{children(part)}</RetainedContent>
+                </QueryState>
+              </Stack>
+            </Activity>
+          </div>
         ))}
     </>
   );
@@ -346,6 +464,29 @@ function previewTitle(row: DataRecord, collection: ColumnNames, table: string) {
   return capitalize(productRecordNoun(table));
 }
 
+/**
+ * The facts of a preview that are a day its record's work falls due, which read as a DueDate
+ * (overdue, due today or soon while the work is open), with what says the work is done or will not
+ * happen: a gate's due day until it is decided, a scheduled assessment's until it is completed.
+ */
+const DUE_FACTS: Partial<
+  Record<string, Record<string, (row: DataRecord) => { done: boolean; cancelled: boolean }>>
+> = {
+  lifecycle_gates: {
+    due_on: (row) =>
+      lifecycleGateDue({
+        status: String(row["status"]),
+        decided_at: typeof row["decided_at"] === "string" ? row["decided_at"] : null,
+      }),
+  },
+  scheduled_assessment_tasks: {
+    due_on: (row) => ({
+      done: row["status"] === "completed",
+      cancelled: row["status"] === "cancelled",
+    }),
+  },
+};
+
 /** A noun at the start of a name: "Lifecycle gate", while "POA&M plan" keeps its case. */
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -442,9 +583,12 @@ function ProgramRecordDialogSurface({
               <KeyValue.Group labelWidth="wide">
                 {facts.map(({ name, relation }) => {
                   const value = row[name];
+                  const due = DUE_FACTS[table]?.[name];
                   return (
                     <KeyValue key={name} label={labels?.[name] ?? factLabel(table, name)} wrap>
-                      {relation && value ? (
+                      {due ? (
+                        <DueDate value={value} {...due(row)} />
+                      ) : relation && value ? (
                         <RelationName
                           table={relation.target_table as TableName}
                           id={String(value)}

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "ClaudeInChromeDomain(mynotes.zoom.us)",
+      "ClaudeInChromeDomain(slides.zoom.us)",
+      "ClaudeInChromeDomain(sheets.zoom.us)",
+      "ClaudeInChromeDomain(app.zoom.us)"
+    ]
+  }
+}

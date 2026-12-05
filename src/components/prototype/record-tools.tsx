@@ -1,3 +1,31 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// When a join row's visible name is another record (an allocation names its system, an issue's
+// observation the observation), the name is that record's own link, the row click opens it and the
+// eye previews the join row; an EntitySection that names the record it links (`links`) does it
+// unsaid, and reads the linked records' names once for the table, so the rows sort, search and
+// export by the name and every row control says it (Preview Signature test report), never the
+// link's id.
+//
+// A register, a record page, a tab and a Details rail never read the record schema, so every route
+// in the screen inventory but /schema and /records/* opens with no `app_schema` read:
+//
+// a column's kind and label are declared on it (`kind`, `statuses`, `label`), else its key decides;
+// a record section that links existing records names the record it links (EntitySection `links`),
+// and its action says Link and that record. A surface that needs the schema (a create or edit
+// Dialog, a preview, a picker) reads it as it opens and says its own failure with Retry; a preview
+// needs it only for a fact that does not say what it is, so a `RecordSummaryPreview` whose fields
+// each draw themselves, carry a vocabulary or declare their `kind` reads none (an assessment
+// results preview, a risk's, a task's, a framework item's); a preview's Edit asks the role, and the
+// form it opens waits on the schema. Reference: EntitySection and ModelFacts in record-tools.
+//
+// A cell or field that names another record reads the name through `useRecordName` in record-names,
+// which reads a page's names together, one request per collection. Reference data (catalog
+// editions, profiles, CCI releases, the NIST SP 800-160 frameworks) is loaded by a workspace
+// administrator; an empty reference collection says so and never asks the reader to import.
+
 import { ProductCollection, type ProductCollectionProps } from "./product-collection";
 import { useCollectionTable } from "./collection-question";
 import { RecordSummaryPreview } from "./record-summary-preview";
@@ -45,7 +73,8 @@ import {
   type StatusVocabulary,
 } from "@/lib/status";
 import type { QueryStatus } from "./work-common";
-export { QueryState } from "./work-common";
+export { NoOwner, QueryState } from "./work-common";
+import { NoOwner } from "./work-common";
 import {
   RecordLink,
   RecordPreviewActions,
@@ -242,7 +271,18 @@ export type DisplayColumn = {
    * reads for it. `render` then draws the fact (ModelFacts) and the table draws the person.
    */
   kind?: "date" | "number" | "category" | "text" | "person" | undefined;
+  /**
+   * Offered as a filter whatever its kind, after the status and category chips: a register's
+   * Program, whose `value` is the program's name.
+   */
+  filter?: boolean | undefined;
+  /**
+   * What a fact (ModelFacts) says when its value is empty: a missing owner's warning words
+   * (`<NoOwner />`). A fact without it is not drawn while empty, since absence is silent.
+   */
+  absent?: ReactNode | undefined;
 };
+
 export type ModelTableEmpty = {
   title?: string;
   description?: string;
@@ -613,15 +653,16 @@ export function ModelTable({
       ),
     [columns, primaryIndex, kinds, vocabularies, model, peopleKeys, links],
   );
-  const chips =
-    filters ??
-    columns
+  const chips = filters ?? [
+    ...columns
       .filter((column, index) => {
         const kind = kinds.get(column.key);
-        return index > 0 && (kind === "status" || kind === "category");
+        return index > 0 && !column.filter && (kind === "status" || kind === "category");
       })
       .map((column) => column.key)
-      .slice(0, 3);
+      .slice(0, 3),
+    ...columns.filter((column) => column.filter).map((column) => column.key),
+  ];
   const table = useCollectionTable({
     columns: tableColumns,
     data,
@@ -764,9 +805,21 @@ export function ModelFacts({
   /** The label column: the kit's `default`, or `wide` when a label is longer than fits. */
   labelWidth?: KeyValueLabelWidth | undefined;
 }) {
-  const columns = fields.map((field): DisplayColumn =>
-    typeof field === "string" ? { key: field } : field,
-  );
+  // A stored fact with no value is not drawn, unless it says what its absence means; a fact the
+  // record does not store (a render of another read) draws itself.
+  const columns = fields
+    .map((field): DisplayColumn => (typeof field === "string" ? { key: field } : field))
+    .filter((column) => {
+      if (column.absent !== undefined) return true;
+      if (column.render && !column.value && !(column.key in record)) return true;
+      const value = column.value ? column.value(record) : record[column.key];
+      return !(
+        value === null ||
+        value === undefined ||
+        value === "" ||
+        (Array.isArray(value) && value.length === 0)
+      );
+    });
   const labels = columns.map((column) => column.label ?? labelFor(column.key.replace(/_id$/, "")));
   const width =
     labelWidth ?? (labels.some((label) => label.length > LONG_LABEL) ? "wide" : undefined);
@@ -775,9 +828,13 @@ export function ModelFacts({
     <KeyValue.Group {...(width === undefined ? {} : { labelWidth: width })}>
       {columns.map((column, index) => {
         const value = column.value ? column.value(record) : record[column.key];
+        const missing =
+          column.absent !== undefined && (value === null || value === undefined || value === "");
         return (
           <KeyValue key={column.key} label={labels[index]!} wrap>
-            {column.render ? (
+            {missing ? (
+              column.absent
+            ) : column.render ? (
               column.render(record)
             ) : column.statuses ? (
               <VocabularyValue
@@ -816,6 +873,7 @@ export function EntitySection({
   links,
   readOnly = false,
   appendOnly = false,
+  addDisabledReason,
   fill,
   showHeading = false,
   compact = showHeading,
@@ -869,6 +927,11 @@ export function EntitySection({
    */
   readOnly?: boolean;
   appendOnly?: boolean;
+  /**
+   * Why the reader may not add just now, though they may write (the act is held to a role they do
+   * not hold): the add action keeps its place and says so.
+   */
+  addDisabledReason?: string | undefined;
   /** The register is the page's one block: it takes the rest of the window. */
   fill?: boolean | undefined;
   /** The lookups the columns read (the people a `person` column names), so the collection loads,
@@ -905,7 +968,15 @@ export function EntitySection({
   };
   const add = (size: "small" | "medium") =>
     canAdd ? (
-      <Button size={size} variant={actionVariant} iconBefore={<Plus />} onClick={() => open("new")}>
+      <Button
+        size={size}
+        variant={actionVariant}
+        iconBefore={<Plus />}
+        onClick={() => {
+          if (!addDisabledReason) open("new");
+        }}
+        {...(addDisabledReason ? { disabledReason: addDisabledReason } : {})}
+      >
         {addLabel}
       </Button>
     ) : undefined;

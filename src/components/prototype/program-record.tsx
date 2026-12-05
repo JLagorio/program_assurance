@@ -1,24 +1,23 @@
 import { productRecordNoun } from "@/lib/product-records";
-import { EmptyMessage, MissingRecord, ReportFailures, type QueryStatus } from "./work-common";
+import {
+  MissingRecord,
+  NoOwner,
+  RecordActions,
+  RecordHeading,
+  ReportFailures,
+  type QueryStatus,
+} from "./work-common";
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Absent,
   AsideLayout,
-  Button,
-  DateTime,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLinkItem,
-  DropdownMenuTrigger,
   Id,
   Inline,
   Inspector,
   KeyValue,
   PageHeader,
-  Prose,
-  Section,
   Shell,
   Skeleton,
   Stack,
@@ -29,8 +28,6 @@ import {
   TextLink,
   VisuallyHidden,
 } from "@ledger/design-system";
-import { ChevronDown } from "lucide-react";
-import { useAssuranceTrace } from "@/lib/assurance-trace";
 import { useRow } from "@/lib/models";
 import { useProductLookup } from "@/lib/product-items";
 import type { SystemElement } from "@/lib/system-tree";
@@ -39,14 +36,12 @@ import type { SystemAssuranceRow } from "@/lib/system-assurance";
 import {
   authorizationStatuses,
   componentStatuses,
-  implementationStatuses,
   revisionStates,
   systemLifecycleStatuses,
 } from "@/lib/status";
 import { StatusBadge } from "@/components/app/status";
 import { useWorkspace } from "@/components/app/workspace";
 import { Page } from "@/components/app/shell";
-import { ControlInspector } from "@/components/prototype/library-controls";
 import { ProgramSystemsTree } from "./program-systems-tree";
 import { SystemElementDialog } from "./system-element-dialog";
 import { SystemControls } from "./system-baseline";
@@ -61,10 +56,8 @@ import {
   impactProvenance,
 } from "./system-assurance-details";
 import { useSystemAssurance } from "./use-system-assurance";
-import { TraceBand } from "./assurance-trace";
-import { ControlStandingFacts } from "./control-status";
 import { RelationName } from "./record-tools";
-import { RecordTrail, TrailLink } from "./record-trail";
+import { ProgramTrail, TrailLink } from "./record-trail";
 import { SspAssembly } from "./ssp-assembly";
 import {
   ProgramCollection,
@@ -113,6 +106,7 @@ function ProgramRecordFrame({
   band,
   properties,
   summary,
+  status,
   queries,
 }: {
   programId: string;
@@ -124,11 +118,11 @@ function ProgramRecordFrame({
   children: ReactNode;
   readOnly?: boolean;
   renderEditor?: ((onClose: () => void) => ReactNode) | undefined;
-  /** The program tab that holds this record's collection: the trail's level after the program. */
-  collection: { label: string; tab: "System" | "Controls" };
+  /** The program part that lists this record: the trail's level after the program. */
+  collection: { tab: "System" | "Controls" };
   /** Levels between the collection and this record, outermost first: TrailLinks to the containing elements. */
   trail?: ReactNode[] | undefined;
-  /** Header actions beside Edit. */
+  /** The record's other commands, as menu items, in the Actions menu after its Edit primary. */
   actions?: ReactNode;
   /** A chain record's band and trace, across the page between the header and the body. */
   band?: ReactNode;
@@ -136,6 +130,8 @@ function ProgramRecordFrame({
   properties?: ReactNode;
   /** The record's state as its status badge, for the Details disclosure's row on a phone. */
   summary?: ReactNode | undefined;
+  /** The record's status or state as its StatusBadge, beside its name. */
+  status?: ReactNode | undefined;
   /**
    * The reads the record is drawn from, the record itself first: a failed refresh of any of them
    * is said in the page's one alert, over the record as it last loaded.
@@ -143,7 +139,6 @@ function ProgramRecordFrame({
   queries: QueryStatus[];
 }) {
   const program = useRow("programs", programId);
-  const workspace = useWorkspace();
   const [editing, setEditing] = useState(false);
   return (
     <Page>
@@ -152,49 +147,24 @@ function ProgramRecordFrame({
       <ProgramQueryState region>
         <ReportFailures queries={[program, ...queries]} />
         <PageHeader>
-          <RecordTrail current={title}>
-            <TrailLink to="/programs">Programs</TrailLink>
-            <TrailLink to="/programs/$programId" params={{ programId }}>
-              {program.data ? `${program.data.code} · ${program.data.name}` : "Program"}
-            </TrailLink>
-            <TrailLink
-              to="/programs/$programId"
-              params={{ programId }}
-              search={{ tab: collection.tab }}
-            >
-              {collection.label}
-            </TrailLink>
+          {/* The work scope's trail: the program's code › the part that lists the record › the
+              elements that hold it; the h1 names the record. */}
+          <ProgramTrail programId={programId} part={collection.tab}>
             {trail}
-          </RecordTrail>
-          <PageHeader.Heading>
-            <PageHeader.Title>{title}</PageHeader.Title>
-          </PageHeader.Heading>
+          </ProgramTrail>
+          <RecordHeading status={status}>{title}</RecordHeading>
           <PageHeader.Actions>
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button iconAfter={<ChevronDown />}>Actions</Button>} />
-              <DropdownMenuContent align="end">
-                {!readOnly &&
-                  !editing &&
-                  workspace.role !== "viewer" &&
-                  row["state"] !== "published" && (
-                    <DropdownMenuItem onClick={() => setEditing(true)}>
-                      {`Edit ${productRecordNoun(table, row)}`}
-                    </DropdownMenuItem>
-                  )}
-                {actions}
-                <DropdownMenuLinkItem
-                  closeOnClick
-                  render={
-                    <Link
-                      to="/records/$collection/$recordId"
-                      params={{ collection: table, recordId: row.id }}
-                    />
-                  }
-                >
-                  Inspect record
-                </DropdownMenuLinkItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <RecordActions
+              table={table}
+              editLabel={`Edit ${productRecordNoun(table, row)}`}
+              readOnly={readOnly || row["state"] === "published"}
+              onEdit={() => {
+                // The primary stays enabled while its dialog is open; a second press opens nothing new.
+                if (!editing) setEditing(true);
+              }}
+            >
+              {actions}
+            </RecordActions>
           </PageHeader.Actions>
         </PageHeader>
         {band}
@@ -300,7 +270,7 @@ export function ProgramSystemRecord({
       recordType="System"
       row={system as DataRecord}
       title={system.name}
-      collection={{ label: "System", tab: "System" }}
+      collection={{ tab: "System" }}
       trail={ancestors.map((ancestor) => (
         <TrailLink
           key={ancestor.id}
@@ -310,17 +280,23 @@ export function ProgramSystemRecord({
           {ancestor.name}
         </TrailLink>
       ))}
-      actions={
-        <>
-          {workspace.role !== "viewer" && row && (
-            <DropdownMenuItem onClick={() => setAddingLibrary({})}>
-              Add from library
-            </DropdownMenuItem>
-          )}
-          {canCreate && (
-            <DropdownMenuItem onClick={() => setAddingChild(true)}>Create system</DropdownMenuItem>
-          )}
-        </>
+      // A viewer has neither command, so no menu.
+      actions={[
+        workspace.role !== "viewer" && row && (
+          <DropdownMenuItem key="library" onClick={() => setAddingLibrary({})}>
+            Add from library
+          </DropdownMenuItem>
+        ),
+        canCreate && (
+          <DropdownMenuItem key="system" onClick={() => setAddingChild(true)}>
+            Create system
+          </DropdownMenuItem>
+        ),
+      ]}
+      status={
+        boundary ? (
+          <StatusBadge statuses={authorizationStatuses} value={system.authorization_status} />
+        ) : undefined
       }
       renderEditor={(onClose) => (
         <SystemElementDialog programId={programId} existing={system} onClose={onClose} />
@@ -552,7 +528,11 @@ function SystemProperties({
           </KeyValue>
         ))}
         <KeyValue label="Owner" wrap>
-          <RelationName table="parties" id={system.system_owner_party_id} />
+          {system.system_owner_party_id ? (
+            <RelationName table="parties" id={system.system_owner_party_id} />
+          ) : (
+            <NoOwner />
+          )}
         </KeyValue>
         {!system.is_authorization_boundary && (
           <KeyValue label="Boundary" wrap>
@@ -582,15 +562,16 @@ function SystemProperties({
             </TextLink>
           </KeyValue>
         )}
-        {system.is_authorization_boundary && (
-          <>
-            <KeyValue label="Lifecycle" wrap>
-              <StatusBadge statuses={systemLifecycleStatuses} value={system.lifecycle_status} />
-            </KeyValue>
-            <KeyValue label="Authorization" wrap>
-              <StatusBadge statuses={authorizationStatuses} value={system.authorization_status} />
-            </KeyValue>
-          </>
+        {/* A boundary's lifecycle and authorization, once recorded: an empty fact is not drawn. */}
+        {system.is_authorization_boundary && system.lifecycle_status && (
+          <KeyValue label="Lifecycle" wrap>
+            <StatusBadge statuses={systemLifecycleStatuses} value={system.lifecycle_status} />
+          </KeyValue>
+        )}
+        {system.is_authorization_boundary && system.authorization_status && (
+          <KeyValue label="Authorization" wrap>
+            <StatusBadge statuses={authorizationStatuses} value={system.authorization_status} />
+          </KeyValue>
         )}
         {row?.baselineTitle && (
           <KeyValue label="Baseline" wrap>
@@ -639,8 +620,9 @@ export function ProgramComponentRecord({
       row={record as DataRecord}
       title={record.name}
       readOnly
-      collection={{ label: "System", tab: "System" }}
+      collection={{ tab: "System" }}
       summary={<StatusBadge statuses={componentStatuses} value={record.status} />}
+      status={<StatusBadge statuses={componentStatuses} value={record.status} />}
       trail={[
         <TrailLink
           key={system.data.id}
@@ -721,147 +703,3 @@ export function ProgramComponentRecord({
   );
 }
 export { ProgramRequirementRecord } from "./requirement-record";
-
-export function ProgramControlRecord({
-  programId,
-  implementationId,
-}: {
-  programId: string;
-  implementationId: string;
-}) {
-  const implementation = useRow("implemented_requirements", implementationId);
-  const plan = useRow("ssp_revisions", implementation.data?.ssp_revision_id);
-  const system = useRow("systems", plan.data?.system_id);
-  const selected = useRow("selected_controls", implementation.data?.selected_control_id);
-  const control = useRow("controls", selected.data?.control_id);
-  // The control's chain in this program: the requirements that meet it here, and what follows.
-  const trace = useAssuranceTrace(
-    control.data ? { kind: "control", id: control.data.id, programId } : null,
-  );
-  const [showSource, setShowSource] = useState(false);
-  const pending =
-    implementation.isPending ||
-    (implementation.data &&
-      (plan.isPending || system.isPending || selected.isPending || control.isPending));
-  const error =
-    implementation.error ?? plan.error ?? system.error ?? selected.error ?? control.error;
-  if (
-    (pending || error) &&
-    [implementation, plan, system, selected, control].some((query) => query.data === undefined)
-  )
-    return <ProgramQueryState queries={[implementation, plan, system, selected, control]} />;
-  if (!implementation.data || system.data?.program_id !== programId)
-    return (
-      <MissingRecord
-        backTo="/programs"
-        kind="Control implementation"
-        description="This record is unavailable in this program."
-      />
-    );
-  const row = implementation.data;
-  return (
-    <ProgramRecordFrame
-      programId={programId}
-      table="implemented_requirements"
-      recordType="Control"
-      readOnly={plan.data?.state === "published"}
-      row={row as DataRecord}
-      title={control.data?.title ?? "Control implementation"}
-      collection={{ label: "Controls", tab: "Controls" }}
-      summary={<StatusBadge statuses={implementationStatuses} value={row.implementation_status} />}
-      actions={
-        control.data && (
-          <DropdownMenuItem onClick={() => setShowSource(true)}>
-            Read control and assessment objectives
-          </DropdownMenuItem>
-        )
-      }
-      band={
-        control.data && (
-          <TraceBand
-            trace={trace}
-            kind="control"
-            name={`the control ${control.data.code} ${control.data.title}`}
-            programId={programId}
-          />
-        )
-      }
-      properties={
-        <KeyValue.Group>
-          {/* Where the program stands on the control, before what its SSP records of it. */}
-          <ControlStandingFacts
-            programId={programId}
-            controlId={control.data?.id}
-            requirements={trace.data?.requirements}
-          />
-          <KeyValue label="Code">
-            {control.data?.code ? <Id>{control.data.code}</Id> : <Absent />}
-          </KeyValue>
-          <KeyValue label="Implementation">
-            <StatusBadge statuses={implementationStatuses} value={row.implementation_status} />
-          </KeyValue>
-          {/* Why the control does not apply: a fact only once the status says it does not. */}
-          {(row.implementation_status === "not_applicable" || row.not_applicable_rationale) && (
-            <KeyValue label="Rationale" wrap>
-              {row.not_applicable_rationale ? (
-                <Text preserveLineBreaks>{row.not_applicable_rationale}</Text>
-              ) : (
-                <Absent />
-              )}
-            </KeyValue>
-          )}
-          <KeyValue label="Updated" wrap>
-            <DateTime value={row.updated_at} format="date" />
-          </KeyValue>
-        </KeyValue.Group>
-      }
-      queries={[implementation, plan, system, selected, control]}
-    >
-      <Section title="Implementation">
-        {row.description ? (
-          <Prose>{row.description}</Prose>
-        ) : (
-          <EmptyMessage
-            compact
-            title="No implementation narrative yet"
-            description="The narrative says how this system meets the control."
-          />
-        )}
-      </Section>
-      <ProgramCollection
-        name="implementation_statements"
-        section
-        title="Statement implementations"
-        filters={{ implemented_requirement_id: row.id }}
-        initialValues={{ ssp_revision_id: row.ssp_revision_id }}
-        columns={[
-          { key: "description", title: "Implementation narrative" },
-          { key: "updated_at", title: "Updated" },
-        ]}
-        canCreate={plan.data?.state === "draft"}
-        readOnly={plan.data?.state === "published"}
-      />
-      <ProgramCollection
-        name="component_contributions"
-        section
-        title="Component contributions"
-        filters={{ implemented_requirement_id: row.id }}
-        initialValues={{ ssp_revision_id: row.ssp_revision_id }}
-        columns={[
-          { key: "description", title: "Contribution" },
-          { key: "implementation_status", title: "Implementation" },
-        ]}
-        canCreate={plan.data?.state === "draft"}
-        readOnly={plan.data?.state === "published"}
-      />
-      {showSource && control.data && (
-        <ControlInspector
-          task="Control source inspection"
-          control={control.data}
-          programId={programId}
-          onClose={() => setShowSource(false)}
-        />
-      )}
-    </ProgramRecordFrame>
-  );
-}

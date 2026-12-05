@@ -1,3 +1,31 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// The Review queue is the workspace's register of everything waiting on a reviewer, across programs
+// and whoever is meant to act, and a navigation destination beside My work; Attention stays the
+// reader's own inbox, with its seen and done. A row is a state the schema records that a reviewer
+// moves, never a draft its author is still writing: an evidence artifact's latest version whose
+// latest review is pending (Evidence to verify, waiting on the reviewer the review names), a draft
+// assessment results revision that holds findings (Assessment results to publish), a draft product
+// assessment that holds determinations (Product assessment to publish, waiting on its assessor), a
+// lifecycle gate in review (Gate to decide), an authorization package's latest published version
+// submitted with no decision (Package to decide) and an open review discussion (Discussion to
+// resolve). The words are `reviewQueueKinds` in status. It is a standalone register over one
+// server-paged read, `review_queue_rows`, the record that has waited longest first: Record, Kind,
+// Program, Waiting on, Waiting since and Requested by, with Kind, Program and Waiting on as its
+// filters and no create action. A row's name opens the page its review is done on: the evidence
+// version's review, the product assessment, the package, the record a discussion was started on. A
+// gate and an assessment results revision have no page of their own, so their names open the
+// queue's preview, a gate's with Open lifecycle gates to its program's Schedule. Review preview
+// says what waits and on whom in the facts its kind holds, and a discussion's opens its thread,
+// where it is resolved.
+//
+// Published, the record leaves the queue and the preview stays on it, outside the current results,
+// its primary keeping its place and focus and saying why it no longer runs. A review recorded, an
+// assessment published, a gate or a package decided, or a discussion resolved anywhere reads the
+// queue again. References: review-queue, and the campaign's Assessment results in campaign-results.
+
 import { ProductCollection } from "./product-collection";
 import { AssuranceReviewThreadDialog } from "./assurance-review";
 import { useServerCollection, vocabularyOptions } from "./collection-question";
@@ -18,7 +46,7 @@ import { usePublishResults } from "./publish-results";
 import { PublishResultsAction } from "./publish-results-action";
 import { ResultsFindings } from "./results-findings";
 import { useMemo, useState, type ReactNode } from "react";
-import { Link, defaultParseSearch, useNavigate } from "@tanstack/react-router";
+import { Link, defaultParseSearch, linkOptions, useNavigate } from "@tanstack/react-router";
 import {
   Absent,
   Button,
@@ -200,6 +228,13 @@ function discussionLink(row: ReviewRow): { to: string; search: Record<string, un
 
 /** Where a row's name leads: the page its review is done on, or nothing for a record with none. */
 function reviewDestination(row: ReviewRow): RecordDestination | null {
+  // An offer is reviewed on its component's Findings, at the version it was offered on.
+  if (row.kind === "component_offer" && row.parent_id)
+    return linkOptions({
+      to: "/library/components/$componentId",
+      params: { componentId: row.parent_id },
+      search: { tab: "Findings", offer: row.id },
+    });
   const { table, record } = reviewRecord(row);
   return recordDestination(table, record);
 }
@@ -340,7 +375,7 @@ export function ReviewQueue() {
           illustration: "done",
           title: "Nothing waiting on a reviewer",
           description:
-            "Evidence to accept, results to publish, gates to decide and open discussions appear here.",
+            "Evidence to verify, results to publish, gates to decide and open discussions appear here.",
         }}
         searchLabel="Find reviews"
         filters={
@@ -411,6 +446,7 @@ function ReviewPreview({
             title: record.name,
             findings: record.determination_count ?? 0,
           }}
+          programId={record.program_id}
           onPublish={publish.ask}
         />
         <ResultsMoreActions key={`more-${record.id}`} resultsId={record.id} />

@@ -71,17 +71,17 @@ import { ProductCollection } from "./product-collection";
 import { ProductAssessmentsSection } from "./product-assessment";
 import { ProductAssessmentTab, ProductStandingTray } from "./product-standing";
 import { ProductRecordDialog } from "./product-record-dialog";
-import { ProductStructure } from "./product-structure";
+import { ProductStructure, StructureSlot } from "./product-structure";
 import { RetainedTabPanels } from "./program-shared";
 import { RecordLink, useDisplayedRecords, useEndOnHide, useOpenRecord } from "./record-preview";
 import { RelationName } from "./record-tools";
 import { RecordSummaryPreview } from "./record-summary-preview";
-import { RecordTrail, TrailLink } from "./record-trail";
 import {
   EmptyMessage,
   MissingRecord,
   QueryState,
   RecordActions,
+  RecordHeading,
   ReportFailures,
 } from "./work-common";
 
@@ -484,6 +484,48 @@ export function ProductLibraryRecord({
         : !configurations.data.some((configuration) => configuration.state === "active")
           ? "Create an active configuration before publishing this version."
           : undefined;
+  // The record's other commands: the Actions menu's, or the slot's `more` on Structure.
+  const commands = editable && (
+    <>
+      <DropdownMenuItem
+        disabledReason={
+          !revisions.data
+            ? "Loading the versions."
+            : busy
+              ? "A version is being created."
+              : openDraft
+                ? `Version ${openDraft.version_number} is a draft. Publish it before creating another.`
+                : undefined
+        }
+        onClick={() => void newVersion()}
+      >
+        Create product version
+      </DropdownMenuItem>
+      {current?.state === "draft" && (
+        <DropdownMenuItem disabledReason={publishReason} onClick={() => void publishVersion()}>
+          Publish version
+        </DropdownMenuItem>
+      )}
+      {current?.state === "published" && (
+        <DropdownMenuItem
+          disabledReason={exportDocument.isPending ? "The export is being prepared." : undefined}
+          onClick={() => void exportOscal()}
+        >
+          Export OSCAL
+        </DropdownMenuItem>
+      )}
+    </>
+  );
+  // The edit is the primary; a reader who authors nothing here sees no menu.
+  const actions = (
+    <RecordActions
+      table="products"
+      editLabel="Edit product"
+      {...(editable ? { onEdit: () => setEditProduct(true) } : {})}
+    >
+      {commands}
+    </RecordActions>
+  );
   if (!product.data)
     return (
       <QueryState queries={[product]}>
@@ -493,58 +535,38 @@ export function ProductLibraryRecord({
   return (
     <Page>
       <PageHeader>
-        <RecordTrail current={product.data.name}>
-          <TrailLink to="/library/products">Products</TrailLink>
-        </RecordTrail>
-        <PageHeader.Heading>
-          <PageHeader.Title>{product.data.name}</PageHeader.Title>
-        </PageHeader.Heading>
-        <PageHeader.Actions>
-          {/* Every library record's one menu: a viewer keeps Inspect record alone. */}
-          <RecordActions
-            table="products"
-            id={product.data.id}
-            editLabel="Edit product"
-            {...(editable ? { onEdit: () => setEditProduct(true) } : {})}
-          >
-            {editable && (
-              <>
-                <DropdownMenuItem
-                  disabledReason={
-                    !revisions.data
-                      ? "Loading the versions."
-                      : busy
-                        ? "A version is being created."
-                        : openDraft
-                          ? `Version ${openDraft.version_number} is a draft. Publish it before creating another.`
-                          : undefined
-                  }
-                  onClick={() => void newVersion()}
-                >
-                  Create product version
-                </DropdownMenuItem>
-                {current?.state === "draft" && (
-                  <DropdownMenuItem
-                    disabledReason={publishReason}
-                    onClick={() => void publishVersion()}
-                  >
-                    Publish version
+        {/* No trail: the product's work scope names it in its switcher and its parts in the side
+            nav, as a program's parts have none. */}
+        {/* The state of the version the page reads, as its Details say it. */}
+        <RecordHeading
+          status={
+            current ? <StatusBadge statuses={revisionStates} value={current.state} /> : undefined
+          }
+        >
+          {product.data.name}
+        </RecordHeading>
+        {current && tab === "Structure" ? (
+          <StructureSlot
+            product={product.data}
+            revision={current}
+            versions={versions}
+            editable={editable}
+            more={{
+              label: "More product actions",
+              items: (
+                <>
+                  <DropdownMenuItem onClick={() => setEditProduct(true)}>
+                    Edit product
                   </DropdownMenuItem>
-                )}
-                {current?.state === "published" && (
-                  <DropdownMenuItem
-                    disabledReason={
-                      exportDocument.isPending ? "The export is being prepared." : undefined
-                    }
-                    onClick={() => void exportOscal()}
-                  >
-                    Export OSCAL
-                  </DropdownMenuItem>
-                )}
-              </>
-            )}
-          </RecordActions>
-        </PageHeader.Actions>
+                  {commands}
+                </>
+              ),
+            }}
+            fallback={actions}
+          />
+        ) : (
+          <PageHeader.Actions>{actions}</PageHeader.Actions>
+        )}
       </PageHeader>
       {editProduct && (
         <ProductRecordDialog
@@ -975,6 +997,7 @@ function ProductRevision({
                   <ProductStructure
                     product={product}
                     revision={revision}
+                    versions={versions}
                     configurations={configurations}
                     editable={editable}
                   />
@@ -1001,8 +1024,7 @@ function ProductRevision({
                     empty={{
                       illustration: "tree",
                       title: "No variants yet",
-                      description:
-                        "A program creates a variant from a configuration of this product.",
+                      description: "A program creates a variant from a configuration.",
                     }}
                     searchLabel="Find variants"
                     filters={
@@ -1229,8 +1251,7 @@ function ConfigurationsTab({
         empty={{
           illustration: "records",
           title: "No configurations",
-          description:
-            "A configuration is one way this product is built; a program starts from one.",
+          description: "Each configuration is one build; a program starts from one.",
           action: createButton("medium"),
         }}
         fill

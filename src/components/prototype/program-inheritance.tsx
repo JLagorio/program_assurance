@@ -7,9 +7,9 @@ import { ProgramCollection } from "./program-shared";
 import { RecordLink, useOpenRecord } from "./record-preview";
 
 /**
- * The program's Inheritance resolution: what it inherits from other systems and organizations,
- * read from the inheritance its latest SSP of each boundary accepts, and then the capabilities it
- * provides for others to inherit.
+ * The program's Inheritance view (once Inheritance resolution, the Controls switch's Inheritance):
+ * what it inherits from other systems and organizations, read from the inheritance its latest SSP
+ * of each boundary accepts, and then the capabilities it provides for others to inherit.
  */
 export function ProgramInheritance({
   programId,
@@ -26,7 +26,7 @@ export function ProgramInheritance({
         section
         empty={{
           title: "No provider capabilities yet",
-          description: "Name a capability this program provides for other systems to inherit.",
+          description: "Name a capability other systems can inherit from this program.",
         }}
         title="Provider capabilities"
         owner="program"
@@ -304,8 +304,7 @@ function InheritedControls({
         empty={{
           illustration: "shield",
           title: "No inherited controls",
-          description:
-            "The program's SSPs accept no implementation offered by another system or organization.",
+          description: "The program's SSPs accept no offered implementation.",
         }}
       />
     </Section>

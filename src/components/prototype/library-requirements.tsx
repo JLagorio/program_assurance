@@ -19,6 +19,7 @@ import {
   Section,
   Shell,
   Stack,
+  Text,
   TextLink,
   defineColumns,
   toast,
@@ -35,7 +36,13 @@ import { ProductRecordDialog } from "./product-record-dialog";
 import { RecordLink, useDisplayedRecords, useOpenRecord } from "./record-preview";
 import { RecordSummaryPreview } from "./record-summary-preview";
 import { RecordTrail, TrailLink } from "./record-trail";
-import { EmptyMessage, MissingRecord, QueryState, RecordActions } from "./work-common";
+import {
+  EmptyMessage,
+  MissingRecord,
+  QueryState,
+  RecordActions,
+  RecordHeading,
+} from "./work-common";
 
 /** A definition with what its versions say: the latest version and state, the published text. */
 type LibraryRow = Row<"requirement_definitions"> & {
@@ -410,14 +417,18 @@ export function RequirementLibraryRecord({
           <RecordTrail current={record.title}>
             <TrailLink to="/library/requirements">Requirements</TrailLink>
           </RecordTrail>
-          <PageHeader.Heading>
-            <PageHeader.Title>{record.title}</PageHeader.Title>
-          </PageHeader.Heading>
+          {/* The state of the version the page reads, as its Details say it. */}
+          <RecordHeading
+            status={
+              current ? <StatusBadge statuses={revisionStates} value={current.state} /> : undefined
+            }
+          >
+            {record.title}
+          </RecordHeading>
           <PageHeader.Actions>
-            {/* Every library record's one menu: a viewer keeps Inspect record alone. */}
+            {/* The edit is the primary; a reader who authors nothing here sees no menu. */}
             <RecordActions
               table="requirement_definitions"
-              id={record.id}
               editLabel="Edit requirement"
               {...(editable
                 ? {
@@ -508,32 +519,28 @@ export function RequirementLibraryRecord({
                               onChange={selectVersion}
                             />
                           ) : (
-                            (current?.version_number ?? <Absent label="No versions" />)
+                            // No version yet is a statement, said in words.
+                            (current?.version_number ?? (
+                              <Text color="color.text.subtle">No versions</Text>
+                            ))
                           )
                         }
                       </QueryValue>
                     </KeyValue>
-                    <KeyValue label="State">
-                      <QueryValue queries={[revisions]}>
-                        {() => (
-                          <StatusBadge
-                            statuses={revisionStates}
-                            value={current?.state}
-                            absentLabel="No versions"
-                          />
+                    {/* A version's facts stand once there is one; a draft has no Published day. */}
+                    {current && (
+                      <>
+                        <KeyValue label="State">
+                          <StatusBadge statuses={revisionStates} value={current.state} />
+                        </KeyValue>
+                        <KeyValue label="Type">{labelFor(current.requirement_type)}</KeyValue>
+                        {current.published_at && (
+                          <KeyValue label="Published">
+                            <DateTime value={current.published_at} format="date" />
+                          </KeyValue>
                         )}
-                      </QueryValue>
-                    </KeyValue>
-                    <KeyValue label="Type">
-                      {current ? labelFor(current.requirement_type) : <Absent />}
-                    </KeyValue>
-                    <KeyValue label="Published">
-                      <DateTime
-                        value={current?.published_at ?? null}
-                        format="date"
-                        absentLabel="Not published"
-                      />
-                    </KeyValue>
+                      </>
+                    )}
                     <KeyValue label="Adopted by">
                       <QueryValue queries={[revisions, adoptions]}>
                         {() =>
@@ -591,8 +598,8 @@ export function RequirementLibraryRecord({
                   title="No versions yet"
                   description={
                     editable
-                      ? "Author the first version: its statement, acceptance criteria and type. Programs adopt a version once it is published."
-                      : "An editor authors this definition's versions; programs adopt a version once it is published."
+                      ? "Author the first version; programs adopt it once published."
+                      : "Programs adopt a version once an editor publishes it."
                   }
                   action={
                     editable ? (

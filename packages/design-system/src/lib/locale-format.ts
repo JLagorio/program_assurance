@@ -200,6 +200,12 @@ export const defaultMessages = {
   chartDimensions: "{rows} by {columns}",
   chartValueShare: "{value}, {share}",
   chartAlsoHere: "Also at this point",
+  /** A due rail's table twin: its item column and its day column. */
+  chartDueItem: "Item",
+  chartDue: "Due",
+  /** A due rail's dot, named by its item and its day; and, late or soon, the words DateLabel uses. */
+  chartDueDot: "{label}, due {day}",
+  chartDueDotState: "{label}, {day}, {state}",
   resizeColumn: "Resize column",
   resize: "Resize",
   month: "Month",
@@ -244,6 +250,10 @@ export const defaultMessages = {
   traceShowMoreOne: "Show {count} more",
   traceShowMoreOther: "Show {count} more",
   traceShowFewer: "Show fewer",
+  /** A rail station's words where nothing else says them: a gap, drafts alone, nothing recorded. */
+  traceRailGap: "Missing",
+  traceRailDraft: "Drafts only",
+  traceRailNone: "Nothing recorded",
   ladderShown: "{shown} of {total}",
   ladderValue: "{value} of {total}",
   ladderFlagged: "{count} flagged",
@@ -252,6 +262,21 @@ export const defaultMessages = {
   ladderRows: "{level}, {node}",
   ladderPath: "Path through {node}: {counts}",
   ladderPathCount: "{shown} of {total} {level}",
+  // COUNTING: Meter and Climb.
+  meterValue: "{value} of {total}",
+  meterLate: "{count} late",
+  climbRung: "Rung",
+  climbReached: "Reached",
+  climbStopped: "Stopped under it",
+  climbStart: "Where the climb starts",
+  // ObjectiveCells: a cell's state in words, its name ("SI-02a.[01], Missing") and a rung's count.
+  objectiveCellsObjective: "Objective",
+  objectiveCellsReached: "Reached",
+  objectiveCellsMissing: "Missing",
+  objectiveCellsWaiting: "Waiting",
+  objectiveCellsNotYet: "Not yet",
+  objectiveCellsName: "{label}, {state}",
+  objectiveCellsOf: "{value} of {total}",
   collapse: "Collapse",
   collapseLabel: "Collapse {label}",
   expandLabel: "Expand {label}",
@@ -466,6 +491,27 @@ export const defaultMessages = {
   gateMet: "Met: {label}",
   gateNotMet: "Not met: {label}",
   taskRowCompleted: "{title}, completed",
+  /** A sign Button's signer as it is read after the label, "Approve security plan as R. Calloway": the name is drawn, the words around it only read. */
+  buttonSigner: "as {signer}",
+  pageHeaderSigningAs: "Signing as {role}",
+  pageHeaderWaitingOn: "Waiting on {name}",
+  pageHeaderRemind: "Remind",
+  /** A standing's date that has passed, after its status: "PDR 35d late". `{name}` is what fell due, and may be empty; `{duration}` is how many days ago, narrow on screen ("35d") and long for a screen reader ("35 days"). */
+  pageHeaderStandingLate: "{name} {duration} late",
+  /** A standing's date that falls today: "CDR due today". */
+  pageHeaderStandingDueToday: "{name} due today",
+  /** A standing's date ahead: "PDR due {date}", the date drawn in the reader's format where `{date}` stands. */
+  pageHeaderStandingDue: "{name} due {date}",
+  /** A standing's expiry that has passed: "ATO expired {date}". */
+  pageHeaderStandingExpired: "{name} expired {date}",
+  /** A standing's expiry that falls today. */
+  pageHeaderStandingExpiresToday: "{name} expires today",
+  /** A standing's expiry ahead: "expires {date}" after the status, where no name is given. */
+  pageHeaderStandingExpires: "{name} expires {date}",
+  /** What a decision key chose, said when the reader's focus is not on its card: "Other than satisfied chosen". */
+  decisionKeysChosen: "{label} chosen",
+  /** Read after a decision card's label when the answer also judges the records under it: "Satisfied and 6 under it". The card draws "+6". */
+  decisionKeysCovers: "and {count} under it",
 } satisfies Record<string, string>;
 
 export type LedgerMessages = { [K in keyof typeof defaultMessages]: string };

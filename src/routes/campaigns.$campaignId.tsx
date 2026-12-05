@@ -2,8 +2,10 @@ import { useState } from "react";
 import { ProductRecordDialog } from "@/components/prototype/product-record-dialog";
 import {
   MissingRecord,
+  NoOwner,
   QueryState,
   RecordActions,
+  RecordHeading,
   ReportFailures,
 } from "@/components/prototype/work-common";
 import { campaignTabs, type CampaignTab } from "@/components/prototype/assessment-tabs";
@@ -25,13 +27,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AssessmentCampaign } from "@/components/prototype/assessment-campaign";
 import { CampaignResults } from "@/components/prototype/campaign-results";
 import { usePublishResults } from "@/components/prototype/publish-results";
-import { RecordTrail, TrailLink } from "@/components/prototype/record-trail";
+import { ProgramTrail } from "@/components/prototype/record-trail";
 import { RelationName } from "@/components/prototype/record-tools";
 import { useRecordTitle } from "@/components/app/browser-title";
 import { Page, RecordPending } from "@/components/app/shell";
 import { StatusBadge } from "@/components/app/status";
 import { useWorkspace } from "@/components/app/workspace";
 import { useCampaignResultsToPublish } from "@/lib/assessment-results";
+import { useActStanding } from "@/lib/program-roles";
 import { campaignStatuses } from "@/lib/status";
 import { useRow } from "@/lib/models";
 
@@ -58,6 +61,9 @@ function CampaignDetail() {
   // the Overview's Assessment results lists among the rest.
   const toPublish = useCampaignResultsToPublish(campaignId);
   const publishResults = usePublishResults();
+  // Where the program records a lead assessor, only they publish: anyone else reads why.
+  const publisher = useActStanding(campaign?.program_id, "publish_assessment_results");
+  const publishWaits = toPublish.waits ?? publisher.refusal;
   return (
     <Page>
       {/* The page is one failure region, and each of its tabs another: an outage reads as one
@@ -70,31 +76,29 @@ function CampaignDetail() {
                 on the other tabs alone: one alert for one outage. */}
             {tab !== "Overview" && <ReportFailures queries={toPublish.queries} />}
             <PageHeader>
-              <RecordTrail current={campaign.title}>
-                <TrailLink to="/campaigns">Assessment campaigns</TrailLink>
-                <TrailLink to="/programs/$programId" params={{ programId: campaign.program_id }}>
-                  <RelationName table="programs" id={campaign.program_id} peek={false} />
-                </TrailLink>
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{campaign.title}</PageHeader.Title>
-              </PageHeader.Heading>
+              {/* In its program's work scope: the program's code › Assessments. */}
+              <ProgramTrail programId={campaign.program_id} part="Assessments" />
+              <RecordHeading
+                status={<StatusBadge statuses={campaignStatuses} value={campaign.status} />}
+              >
+                {campaign.title}
+              </RecordHeading>
               <PageHeader.Actions>
-                {/* One Actions menu, as on the other records: the edit, Publish assessment results
-                    (which stays in place and says why while there is nothing to publish), then
-                    Inspect record. */}
+                {/* As on the other records: the edit as the primary, then the Actions menu with
+                    Publish assessment results, which stays in place and says why while there is
+                    nothing to publish, or the reader is not the program's lead assessor. */}
                 <RecordActions
                   table="assessment_campaigns"
-                  id={campaign.id}
                   editLabel="Edit assessment campaign"
                   onEdit={() => setEditing(true)}
                 >
                   {workspace.role !== "viewer" && (
                     <DropdownMenuItem
                       onClick={() => {
-                        if (toPublish.results) void publishResults.ask(toPublish.results);
+                        if (toPublish.results && !publishWaits)
+                          void publishResults.ask(toPublish.results);
                       }}
-                      {...(toPublish.waits ? { disabledReason: toPublish.waits } : {})}
+                      {...(publishWaits ? { disabledReason: publishWaits } : {})}
                     >
                       Publish assessment results
                     </DropdownMenuItem>
@@ -126,15 +130,24 @@ function CampaignDetail() {
                           <KeyValue label="Status">
                             <StatusBadge statuses={campaignStatuses} value={campaign.status} />
                           </KeyValue>
+                          {/* A missing owner says so; a missing day is not drawn. */}
                           <KeyValue label="Owner">
-                            <RelationName table="parties" id={campaign.owner_party_id} />
+                            {campaign.owner_party_id ? (
+                              <RelationName table="parties" id={campaign.owner_party_id} />
+                            ) : (
+                              <NoOwner />
+                            )}
                           </KeyValue>
-                          <KeyValue label="Starts">
-                            <DateTime value={campaign.starts_at} format="date" />
-                          </KeyValue>
-                          <KeyValue label="Ends">
-                            <DateTime value={campaign.ends_at} format="date" />
-                          </KeyValue>
+                          {campaign.starts_at && (
+                            <KeyValue label="Starts">
+                              <DateTime value={campaign.starts_at} format="date" />
+                            </KeyValue>
+                          )}
+                          {campaign.ends_at && (
+                            <KeyValue label="Ends">
+                              <DateTime value={campaign.ends_at} format="date" />
+                            </KeyValue>
+                          )}
                         </KeyValue.Group>
                       </Inspector.Group>
                     </Shell.Aside>

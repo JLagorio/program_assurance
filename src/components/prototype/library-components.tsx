@@ -59,10 +59,11 @@ import {
   MissingRecord,
   QueryState,
   RecordActions,
+  RecordHeading,
   ReportFailures,
 } from "./work-common";
 
-/** A definition with what its latest version says. */
+/** A component set with what its latest version says. */
 type ComponentRow = Row<"component_definitions"> & {
   categoryLabel: string;
   version: number | null;
@@ -73,6 +74,8 @@ type ComponentRow = Row<"component_definitions"> & {
 };
 
 const componentLabel = productCreateLabel("component_definitions");
+/** A new version of the set: the menu item, the empty state's action and the Dialog say it alike. */
+const versionLabel = productCreateLabel("component_definition_revisions");
 
 /** What the register reads of a definition's version: enough to find and describe its latest. */
 type LatestVersion = Pick<
@@ -152,7 +155,7 @@ export function ComponentLibraryIndex() {
           priority: 1,
         }),
         c.text("name", {
-          header: "Component definition",
+          header: "Component set",
           hideable: false,
           priority: 0,
           minWidth: 200,
@@ -187,7 +190,7 @@ export function ComponentLibraryIndex() {
     getRowId: (row) => row.id,
     // The row's controls are named by code and name, also once a narrow frame folds the ID.
     rowLabel: (row) => `${row.code} · ${row.name}`,
-    label: "Reusable component library",
+    label: "Component sets",
     view: "live-component-library",
     resizable: true,
     reorderable: true,
@@ -203,7 +206,7 @@ export function ComponentLibraryIndex() {
     <Page>
       <PageHeader>
         <PageHeader.Heading>
-          <PageHeader.Title>Components</PageHeader.Title>
+          <PageHeader.Title>Component sets</PageHeader.Title>
         </PageHeader.Heading>
       </PageHeader>
       {creating && (
@@ -212,8 +215,8 @@ export function ComponentLibraryIndex() {
           onClose={() => setCreating(false)}
           onSaved={(record) => {
             void navigate({
-              to: "/library/components/$componentKey",
-              params: { componentKey: record.id },
+              to: "/library/component-sets/$setId",
+              params: { setId: record.id },
             });
           }}
         />
@@ -228,7 +231,7 @@ export function ComponentLibraryIndex() {
                 (records) => downloadLibraryRecords("component-library.json", records),
                 () =>
                   toast.add({
-                    title: "The component library could not be exported",
+                    title: "The component sets could not be exported",
                     type: "error",
                     timeout: 8000,
                     description: "Its records could not be read. Try again.",
@@ -242,19 +245,19 @@ export function ComponentLibraryIndex() {
         fill
         onRowClick={(row) => {
           void navigate({
-            to: "/library/components/$componentKey",
-            params: { componentKey: row.id },
+            to: "/library/component-sets/$setId",
+            params: { setId: row.id },
           });
         }}
         empty={{
           action: canCreate ? create("medium") : undefined,
           illustration: "tree",
-          title: "No reusable components",
+          title: "No component sets",
           description: canCreate
-            ? "Create a component definition, then add its versioned implementation content."
-            : "Component definitions an editor creates here appear in this library.",
+            ? "Create a component set, then add its versioned implementation content."
+            : "Component sets an editor creates here appear in this library.",
         }}
-        searchLabel="Find components"
+        searchLabel="Find component sets"
         filters={
           <>
             <DataTable.Filter table={table} column="categoryLabel" />
@@ -329,16 +332,16 @@ export function ComponentLibraryRecord({
   id: string;
   initialVersion?: string;
   /** The open tab, when the route keeps it in the address; otherwise the record keeps its own. */
-  tab?: ComponentTab | undefined;
-  onTabChange?: ((tab: ComponentTab) => void) | undefined;
+  tab?: ComponentSetTab | undefined;
+  onTabChange?: ((tab: ComponentSetTab) => void) | undefined;
 }) {
   const navigate = useNavigate();
   // Above the version, so choosing another version keeps the reader on the tab they are reading.
   // Where the route keeps the tab, the address owns it, so Back to an address with no tab shows
   // Overview; otherwise the record keeps its own.
-  const [ownTab, setOwnTab] = useState<ComponentTab>("Overview");
+  const [ownTab, setOwnTab] = useState<ComponentSetTab>("Overview");
   const tab = onTabChange ? (routeTab ?? "Overview") : ownTab;
-  function changeTab(next: ComponentTab) {
+  function changeTab(next: ComponentSetTab) {
     if (onTabChange) onTabChange(next);
     else setOwnTab(next);
   }
@@ -373,8 +376,8 @@ export function ComponentLibraryRecord({
     setSelectedVersion(versionId);
     // The version is part of the address, so a reload, Back or a shared link keeps it.
     void navigate({
-      to: "/library/components/$componentKey",
-      params: { componentKey: id },
+      to: "/library/component-sets/$setId",
+      params: { setId: id },
       search: (previous) => ({ ...previous, version: versionId }),
       replace: true,
     });
@@ -405,7 +408,7 @@ export function ComponentLibraryRecord({
   if (!definition.data)
     return (
       <QueryState queries={[definition]}>
-        <MissingRecord backTo="/library/components" kind="Component" />
+        <MissingRecord backTo="/library/component-sets" kind="Component set" />
       </QueryState>
     );
   const record = definition.data;
@@ -413,17 +416,21 @@ export function ComponentLibraryRecord({
     <Page>
       <PageHeader>
         <RecordTrail current={record.name}>
-          <TrailLink to="/library/components">Components</TrailLink>
+          <TrailLink to="/library/component-sets">Component sets</TrailLink>
         </RecordTrail>
-        <PageHeader.Heading>
-          <PageHeader.Title>{record.name}</PageHeader.Title>
-        </PageHeader.Heading>
+        {/* The state of the version the page reads, as its Details say it. */}
+        <RecordHeading
+          status={
+            current ? <StatusBadge statuses={revisionStates} value={current.state} /> : undefined
+          }
+        >
+          {record.name}
+        </RecordHeading>
         <PageHeader.Actions>
-          {/* Every library record's one menu: a viewer keeps Inspect record alone. */}
+          {/* The edit is the primary; a reader who authors nothing here sees no menu. */}
           <RecordActions
             table="component_definitions"
-            id={record.id}
-            editLabel="Edit component"
+            editLabel={`Edit ${productRecordNoun("component_definitions")}`}
             {...(editable
               ? {
                   onEdit: () =>
@@ -446,7 +453,7 @@ export function ComponentLibraryRecord({
                       })}
                   onClick={createVersion}
                 >
-                  Create component version
+                  {versionLabel}
                 </DropdownMenuItem>
                 {current?.state === "draft" && (
                   <>
@@ -458,7 +465,7 @@ export function ComponentLibraryRecord({
                         })
                       }
                     >
-                      Edit component version
+                      Edit {productRecordNoun("component_definition_revisions")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       {...(publishReason ? { disabledReason: publishReason } : {})}
@@ -503,12 +510,12 @@ export function ComponentLibraryRecord({
             description={
               editable
                 ? "Create the first version, then add its components and their control implementations. Programs add a version once it is published."
-                : "An editor authors this component's versions; programs add a version once it is published."
+                : "An editor authors this component set's versions; programs add a version once it is published."
             }
             action={
               editable ? (
                 <Button variant="primary" iconBefore={<Plus />} onClick={createVersion}>
-                  Create component version
+                  {versionLabel}
                 </Button>
               ) : undefined
             }
@@ -519,7 +526,7 @@ export function ComponentLibraryRecord({
   );
 }
 
-const componentTabs = [
+const componentSetTabs = [
   "Overview",
   "Controls",
   "Structure",
@@ -528,7 +535,10 @@ const componentTabs = [
   "Versions",
   "Programs",
 ] as const;
-export type ComponentTab = (typeof componentTabs)[number];
+export type ComponentSetTab = (typeof componentSetTabs)[number];
+/** Whether a value names one of the set record's tabs: an address's `tab` is checked with it. */
+export const isComponentSetTab = (value: unknown): value is ComponentSetTab =>
+  typeof value === "string" && (componentSetTabs as readonly string[]).includes(value);
 
 type ClaimRow = Row<"defined_component_implementations"> & {
   code: string | null;
@@ -554,8 +564,8 @@ function ComponentRevision({
   /** Where the last version choice came from, which this page's focus reads once it is drawn. */
   versionChoice: RefObject<VersionChoice | null>;
   editable: boolean;
-  tab: ComponentTab;
-  onTab: (tab: ComponentTab) => void;
+  tab: ComponentSetTab;
+  onTab: (tab: ComponentSetTab) => void;
 }) {
   const openRecord = useOpenRecord();
   const locale = useLedgerLocale();
@@ -888,9 +898,9 @@ function ComponentRevision({
           onClose={() => setEdit(null)}
         />
       )}
-      <Tabs value={tab} onValueChange={(value) => onTab(value as ComponentTab)}>
-        <TabsList variant="line" aria-label="Component sections">
-          {componentTabs.map((name) => (
+      <Tabs value={tab} onValueChange={(value) => onTab(value as ComponentSetTab)}>
+        <TabsList variant="line" aria-label="Component set sections">
+          {componentSetTabs.map((name) => (
             <TabsTrigger key={name} value={name}>
               {name}
               {name === "Controls" && implementations.data && (
@@ -903,7 +913,7 @@ function ComponentRevision({
           ))}
         </TabsList>
         {/* Each tab keeps its panel once drawn, so a register keeps its rows, question and place. */}
-        <RetainedTabPanels tabs={componentTabs} value={tab} space="space.200">
+        <RetainedTabPanels tabs={componentSetTabs} value={tab} space="space.200">
           {(name) => {
             switch (name) {
               case "Overview":
@@ -914,7 +924,7 @@ function ComponentRevision({
                   <AsideLayout
                     aside={
                       <Shell.Aside
-                        label="Component details"
+                        label="Component set details"
                         summary={<StatusBadge statuses={revisionStates} value={revision.state} />}
                       >
                         <Stack space="space.200">
@@ -1053,7 +1063,7 @@ function ComponentRevision({
               case "Versions":
                 return (
                   <VersionHistory
-                    label="Component versions"
+                    label="Component set versions"
                     versions={versions}
                     shownId={revision.id}
                     shownRef={versionFocus.shown}
@@ -1075,8 +1085,7 @@ function ComponentRevision({
                     empty={{
                       illustration: "tree",
                       title: "No program uses yet",
-                      description:
-                        "A program's use appears here once it adds this component version from the library.",
+                      description: "Listed once a program adds this version from the library.",
                     }}
                     searchLabel="Find component instances"
                     filters={<DataTable.Filter table={usesTable} column="programName" />}
@@ -1355,7 +1364,7 @@ function ComponentTraceability({
     data: requirementRows,
     columns: requirementColumns,
     getRowId: (row) => row.id,
-    label: "Requirements traced to this component",
+    label: "Requirements traced to this component set",
     view: "component-definition-requirements",
     resizable: true,
   });
@@ -1393,13 +1402,12 @@ function ComponentTraceability({
     columns: evidenceColumns,
     getRowId: (row) => row.id,
     rowLabel: (row) => `${row.title} version ${row.version_number}`,
-    label: "Evidence traced to this component",
+    label: "Evidence traced to this component set",
     view: "component-definition-evidence",
     resizable: true,
   });
   const displayedEvidence = useDisplayedRecords(evidenceTable);
-  const derived =
-    "Links appear here when a program that uses this component version links them to its implementation.";
+  const derived = "Listed once a program using this version links them.";
   return kind === "Requirements" ? (
     <>
       <ProductCollection

@@ -94,6 +94,7 @@
   [aria-pressed="true"],
   [role="tree"] [role="treeitem"][aria-selected="true"],
   [data-slot="shell-sidenav-item"][aria-current="page"],
+  [data-slot="view-switcher-link"][aria-current="page"],
   [data-slot="pagination-item"] > [aria-current="page"] {
     forced-color-adjust: none;
     background-color: Highlight;
@@ -116,6 +117,7 @@
       [aria-pressed="true"],
       [role="tree"] [role="treeitem"][aria-selected="true"],
       [data-slot="shell-sidenav-item"][aria-current="page"],
+      [data-slot="view-switcher-link"][aria-current="page"],
       [data-slot="pagination-item"] > [aria-current="page"]
     )
     * {
@@ -135,6 +137,7 @@
     [aria-pressed="true"],
     [role="tree"] [role="treeitem"][aria-selected="true"],
     [data-slot="shell-sidenav-item"][aria-current="page"],
+    [data-slot="view-switcher-link"][aria-current="page"],
     [data-slot="pagination-item"] > [aria-current="page"]
   ):focus-visible {
     outline-color: CanvasText;
@@ -186,10 +189,12 @@
   }
 }
 
-/* TOOLBAR: the current page's bar (PaginationItem) gives way to the Highlight fill above, as the
-   pressed edge and the selected bar do. */
+/* TOOLBAR: the current page's bar (PaginationItem) and the current view's ink edge
+   (ViewSwitcher) give way to the Highlight fill above, as the pressed edge and the selected bar
+   do. */
 @media (forced-colors: active) {
-  [data-slot="pagination-item"] > [aria-current="page"]::after {
+  [data-slot="pagination-item"] > [aria-current="page"]::after,
+  [data-slot="view-switcher-link"][aria-current="page"]::after {
     display: none;
   }
 }
@@ -207,14 +212,15 @@
 }
 
 /* ACTIONS: a bounded Button, IconButton, LinkButton or LinkIconButton keeps its bounds. Primary,
-   secondary and danger draw their edge with a fill or a raised shadow, which forced colours
+   secondary, danger and a sign draw their edge with a fill or a raised shadow, which forced colours
    remove, so they take a ButtonText outline inside their box; a disabled one is GrayText. Subtle
    and link have no edge to keep. The focus outline still wins while the keyboard is on one. */
 @media (forced-colors: active) {
   :is(
     [data-button-variant="primary"],
     [data-button-variant="secondary"],
-    [data-button-variant="danger"]
+    [data-button-variant="danger"],
+    [data-button-variant="sign"]
   ):not(:focus-visible) {
     outline: var(--ds-border-width) solid ButtonText;
     outline-offset: calc(-1 * var(--ds-border-width));
@@ -222,7 +228,8 @@
   :is(
       [data-button-variant="primary"],
       [data-button-variant="secondary"],
-      [data-button-variant="danger"]
+      [data-button-variant="danger"],
+      [data-button-variant="sign"]
     )[data-disabled]:not([data-loading]):not(:focus-visible) {
     outline-color: GrayText;
   }
@@ -541,5 +548,15 @@
 @media (forced-colors: active) {
   [data-slot="preview-navigation"] button[aria-disabled="true"] {
     color: GrayText;
+  }
+}
+
+/* DECISION KEYS: forced colours take a chosen card's tone fill away, so its doubled edge (the
+   card's border and the line inside it) is drawn in Highlight, and the answer is still told from
+   the cards beside it. */
+@media (forced-colors: active) {
+  [data-slot="decision-key"][data-checked],
+  [data-slot="decision-key"][data-checked]::before {
+    border-color: Highlight;
   }
 }

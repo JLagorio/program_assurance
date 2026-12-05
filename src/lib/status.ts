@@ -1,3 +1,64 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// Control status: where a program stands on a control of its control baseline, the
+// furthest step reached. No requirement, No evidence and Not assessed say what the program records
+// against it, by the control's assessment objectives where it has them: No requirement until the
+// program's requirements map every objective (a control mapped in part stays here), No evidence
+// until each objective is mapped by a requirement that cites evidence; a mapping of the whole
+// control covers every objective. Every system counts: an objective, or a control with none, is
+// mapped only once mapped on every system of the program whose control baseline selects the control
+// (its authorization boundaries, the systems that hold an SSP; a mapping on an element counts on
+// its boundary, one that names no system on every system, and a control no system selects is
+// covered by any mapping). Other than satisfied, Partially satisfied and Satisfied are a
+// determination: the worst among the control's objectives once an assessor has judged every
+// objective the control counts, each objective decided by the latest published determination that
+// judges it (a determination on an objective judges it and the objectives under it, one on the
+// statement or an item of its text judges them all, and the newest of them decides: Latest per
+// objective), else the worst a product assessment made where every variant inherits the control; a
+// control judged on some of its objectives reads No requirement, No evidence or Not assessed,
+// whichever it reaches, and no one's determination (Not assessed until all). Objectives assessed
+// counts the objectives judged (3 of 26). Determined by says whose: Program assessment or Product
+// assessment. `controlStatuses` and `controlDeterminers` in status own the words. It is not the
+// Baseline standing (In baseline, Added, Removed, Not selected), which says how the baseline was
+// formed. Next step is the one thing that moves a control up the ladder, in the words of the
+// operation: Map a requirement (Map 14 more objectives for a control mapped in part; Map on
+// R210-STD-CUSA for one short on a system, or Allocate to R210-STD-CUSA where no requirement is
+// allocated there), Link evidence to REQ-442, Add to assessment campaign, Plan an assessment, Open
+// assessment campaign (for a control judged in part, the campaign whose plan holds the objectives
+// not yet judged), Open assessment findings, Open product assessment. Map a requirement, Allocate
+// requirements, Add to assessment campaign and Plan an assessment are done on the control itself,
+// over its page. On its trace a control the product decided offers no requirement and names the
+// assessment instead: Decided by X800 Missile version 2 product assessment.
+//
+// Product delta: Delta: where a control of a variant's control baseline stands against the product
+// the variant was created from. Inherited (as the product delivers it), Shared (the product covers
+// part), Changed here (an element behind it was modified or removed) and Program only (the product
+// gives nothing for it); `variantDeltas` in status owns the words. The controls to assess are those
+// Changed here and Program only. Mark as modified records what a program changed in an element it
+// inherited (Software, Firmware, Hardware, Data) and why; Mark as inherited withdraws it. An
+// element's Change is Modified or Removed. Plan delta assessment makes an assessment campaign over
+// what is owed, each control as the assessment objectives it counts; such a campaign is a delta
+// assessment, and its Variant is the system it assesses. Take version brings a newer product
+// version into the variant; what the program changed stays.
+//
+// Product status: what a product version gives for a control, in its core or in one
+// configuration: Satisfied, Partially satisfied, Other than satisfied, Not assessed (an element
+// claims it and nobody judged it) and Not covered (nothing of the scope claims it);
+// `productControlStatuses` owns the words. Core is the elements every configuration includes. A
+// Product assessment judges a published version against a control baseline. It is not the Control
+// status, which is a program's. Its verbs are Record determination and Clear determination; Publish
+// product assessment freezes it.
+//
+// Compliance: a program's answer to a requirement of a customer's document: Compliant,
+// Partially compliant, Non-compliant or Not applicable, and Unanswered while nobody has answered.
+// Requirements document is the customer's document and Reference the requirement's paragraph in it.
+// Compliance statement is the answer's record: Create compliance statement, Edit compliance
+// statement. Met by says what meets the requirement: Product (as delivered), Variant change,
+// Program or Not allocated. Import requirements reads a document in; Compliance matrix is the
+// program's focused view of one.
+
 import { labelFor } from "./records";
 
 /**
@@ -68,7 +129,7 @@ export const attentionStates = vocabulary([
  * to a shared component's owner comes last. A kind is not a judgment, so every one is neutral.
  */
 export const reviewQueueKinds = vocabulary([
-  ["evidence", "Evidence to accept", "neutral"],
+  ["evidence", "Evidence to verify", "neutral"],
   ["assessment_results", "Assessment results to publish", "neutral"],
   ["product_assessment", "Product assessment to publish", "neutral"],
   ["gate", "Gate to decide", "neutral"],
@@ -239,6 +300,18 @@ export const determinations = vocabulary([
   ["other_than_satisfied", "Other than satisfied", "danger"],
   ["not_assessed", "Not assessed", "neutral"],
 ]);
+/**
+ * Where a library component version stands on a control, as its record says it, the worst first:
+ * a determination (its own, or carried forward from an earlier version), To review where a change
+ * of the version stopped an earlier one from carrying, else Not assessed.
+ */
+export const componentStandings = vocabulary([
+  ["other_than_satisfied", "Other than satisfied", "danger"],
+  ["partially_satisfied", "Partially satisfied", "warning"],
+  ["to_review", "To review", "warning"],
+  ["not_assessed", "Not assessed", "neutral"],
+  ["satisfied", "Satisfied", "success"],
+]);
 /** A test step's result. */
 export const stepDeterminations = vocabulary([
   ["met", "Met", "success"],
@@ -265,22 +338,68 @@ export const recordedImplementationStatuses: StatusVocabulary<
   unrecorded: Object.freeze({ label: "Not recorded", tone: "neutral", rank: -1 } as const),
   ...implementationStatuses,
 });
+/**
+ * An authorization decision in RMF's short words (NIST SP 800-37 Rev. 2), defined once: every
+ * screen that shows a decision reads them here, through the vocabularies below (a decision on a
+ * package, the authorization a system records, a program's standing). ATD is the authorization
+ * termination date, the day an authorization ends, never a decision: a revoked one reads Revoked.
+ * IATT (interim authorization to test) and ATU (authorization to use) have no stored value yet:
+ * no record can hold them until the data change lands, so no screen shows them today.
+ */
+export const authorizationTypes = vocabulary([
+  ["ato", "ATO", "success"],
+  ["ato_with_conditions", "ATO with conditions", "warning"],
+  ["iatt", "IATT", "information"],
+  ["atu", "ATU", "success"],
+  ["dato", "DATO", "danger"],
+  ["atd", "ATD", "neutral"],
+]);
+type AuthorizationType = keyof typeof authorizationTypes;
+/** A stored value that records a decision of a type, in that type's words and tone. */
+const decided = <const Value extends string>(value: Value, type: AuthorizationType) =>
+  [value, authorizationTypes[type].label, authorizationTypes[type].tone] as const;
+/** An authorization whose expiry has passed: the type's words, then expired ("ATO expired"). */
+const lapsed = <const Value extends string>(value: Value) =>
+  [value, `${authorizationTypes.ato.label} expired`, "danger"] as const;
+
+/** The authorization a system records (`systems.authorization_status`). */
 export const authorizationStatuses = vocabulary([
   ["not_assessed", "Not assessed", "neutral"],
   ["in_progress", "In progress", "information"],
-  ["authorized", "Authorized", "success"],
-  ["denied", "Denied", "danger"],
-  ["expired", "Expired", "danger"],
+  decided("authorized", "ato"),
+  decided("denied", "dato"),
+  lapsed("expired"),
 ]);
+/** A decision recorded on a package version (`authorization_decisions.decision`). */
 export const authorizationDecisions = vocabulary([
-  ["authorized", "Authorized", "success"],
-  ["authorized_with_conditions", "Authorized with conditions", "warning"],
-  ["denied", "Denied", "danger"],
+  decided("authorized", "ato"),
+  decided("authorized_with_conditions", "ato_with_conditions"),
+  decided("denied", "dato"),
   ["revoked", "Revoked", "danger"],
 ]);
+/**
+ * A program's authorization standing in RMF's short words, as its header says it beside its
+ * categorization: the newest decision on its packages (an expired authorization reads ATO expired,
+ * a denial DATO, a revocation Revoked), or, with none, what the program has instead. Derived by
+ * `programStanding` in program-standing; no column stores it.
+ */
+export const authorizationStandings = vocabulary([
+  lapsed("ato_expired"),
+  decided("dato", "dato"),
+  ["revoked", "Revoked", "danger"],
+  ["no_package", "No authorization package", "neutral"],
+  ["package_draft", "Package in draft", "neutral"],
+  ["package_submitted", "Package submitted", "information"],
+  decided("ato_with_conditions", "ato_with_conditions"),
+  decided("ato", "ato"),
+]);
+/**
+ * An evidence version's review. Its accepted outcome reads Verified (decided 2026-11-14), so it is
+ * never taken for the assessor's Satisfied; the stored value stays `accepted`.
+ */
 export const evidenceReviewDecisions = vocabulary([
   ["pending", "Pending", "neutral"],
-  ["accepted", "Accepted", "success"],
+  ["accepted", "Verified", "success"],
   ["needs_revision", "Needs revision", "warning"],
   ["rejected", "Rejected", "danger"],
 ]);
@@ -291,6 +410,19 @@ export const componentOfferStates = vocabulary([
   ["returned", "Returned", "warning"],
   ["withdrawn", "Withdrawn", "neutral"],
 ]);
+/**
+ * What a reader does with an offer, in the words every screen that acts on one says: the program's
+ * side offers it to the component's owner and may withdraw it while it waits; the owner's side
+ * accepts it or returns it with a note (`offer_to_component`, `withdraw_component_offer`,
+ * `review_component_offer`). The Review queue lists an offer that waits, as Offer to review, but
+ * no screen acts on one yet.
+ */
+export const componentOfferVerbs = {
+  offer: "Offer to owner",
+  withdraw: "Withdraw offer",
+  accept: "Accept",
+  return: "Return",
+} as const;
 export const evidenceUseDecisions = vocabulary([
   ["pending", "Pending", "neutral"],
   ["accepted", "Accepted", "success"],
@@ -669,8 +801,10 @@ const byValue: readonly StatusVocabulary[] = [
   revisionStates,
   determinations,
   implementationStatuses,
-  evidenceReviewDecisions,
+  // A review decision before an evidence review's: an "accepted" found by its value alone reads
+  // Accepted, never the evidence review's Verified.
   reviewDecisions,
+  evidenceReviewDecisions,
   programStatuses,
   campaignStatuses,
   workstreamStatuses,

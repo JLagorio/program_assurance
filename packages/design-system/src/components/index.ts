@@ -430,6 +430,17 @@ export {
   type TallySize,
   type TallyTone,
 } from "./tally";
+export { Meter, type MeterProps, type MeterSize } from "./meter";
+export { Climb, type ClimbProps, type ClimbRung } from "./climb";
+export {
+  ObjectiveCells,
+  type ObjectiveCellsJudgement,
+  type ObjectiveCellsObjective,
+  type ObjectiveCellsProps,
+  type ObjectiveCellsRung,
+  type ObjectiveCellsSize,
+  type ObjectiveCellsTone,
+} from "./objective-cells";
 export {
   PhaseBar,
   PhaseBarItem,
@@ -565,10 +576,17 @@ export {
 } from "./stat";
 export {
   Stepper,
+  StepperStage,
+  StepperToday,
+  type StepNode,
   type StepState,
+  type StepTone,
   type StepperItemProps,
   type StepperOrientation,
   type StepperProps,
+  type StepperStageProps,
+  type StepperTodayProps,
+  type StepperVariant,
 } from "./stepper";
 export { Switch, type SwitchProps, type SwitchSize } from "./switch";
 export { Table, type TableProps, type TdProps, type ThProps } from "./table";
@@ -584,6 +602,12 @@ export {
   type TabsProps,
   type TabsTriggerProps,
 } from "./tabs";
+export {
+  ViewSwitcher,
+  ViewSwitcherItem,
+  type ViewSwitcherItemProps,
+  type ViewSwitcherProps,
+} from "./view-switcher";
 export { TextLink, type TextLinkProps } from "./text-link";
 export {
   Timeline,
@@ -686,6 +710,7 @@ export {
   type PersonProps,
   Person,
 } from "./avatar";
+export { EmptySeat, type EmptySeatProps } from "./empty-seat";
 
 export { type InputProps, Input } from "./input";
 

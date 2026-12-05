@@ -1,4 +1,21 @@
-import { EmptyMessage, MissingRecord, RecordActions, type QueryStatus } from "./work-common";
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// An operational issue's observations are folded into its record: a `Timeline` in the order they
+// were observed, each opening its preview, with Link observation as the Section's action. An
+// observation has no page of its own.
+//
+// An assessment finding's band sits above what the assessor wrote and the observations, evidence
+// citations and risk assessments it rests on.
+
+import {
+  EmptyMessage,
+  MissingRecord,
+  RecordActions,
+  RecordHeading,
+  type QueryStatus,
+} from "./work-common";
 import { useMemo, useState } from "react";
 import { FileText, Plus } from "lucide-react";
 import {
@@ -40,6 +57,7 @@ import { RetainedTabPanels } from "./program-shared";
 import { ProductCollection } from "./product-collection";
 import { useOwnerAssignment, useOwnerOptions } from "./assign-owner";
 import { useServerCollection, vocabularyOptions } from "./collection-question";
+import { useProgramOptions } from "./program-filter";
 import {
   RecordLink,
   useDisplayedRecords,
@@ -50,11 +68,12 @@ import {
 import { TraceBand } from "./assurance-trace";
 import { IssueRequirements } from "./issue-requirements";
 import { RecordSummaryPreview, type RecordSummaryField } from "./record-summary-preview";
-import { RecordTrail, TrailLink } from "./record-trail";
+import { ProgramTrail, RecordTrail, TrailLink } from "./record-trail";
 import {
   EntityEditor,
   EntitySection,
   ModelFacts,
+  NoOwner,
   QueryState,
   RelationName,
   RevisionName,
@@ -121,8 +140,8 @@ const issueRead = serverRead({
   ],
   search: ["title", "program_name", "owner_name"],
   fields: {
-    // The program and the owner sort, and are found, by their names.
-    program_id: { column: "program_name", filter: false },
+    // The program and the owner sort, are filtered and are found by their names.
+    program_id: { column: "program_name" },
     owner_party_id: ownerField,
     status: { labels: operationalIssueStatuses, sort: "status_rank" },
     severity: { labels: severityLevels, sort: "severity_rank" },
@@ -228,6 +247,7 @@ function OperationalIssueRegister() {
     result: useServerResult(issueRead),
   });
   const ownerOptions = useOwnerOptions(issueRead);
+  const programOptions = useProgramOptions();
   const create = (size: "small" | "medium") =>
     workspace.role !== "viewer" ? (
       <Button size={size} variant="primary" iconBefore={<Plus />} onClick={() => setCreating(true)}>
@@ -276,6 +296,7 @@ function OperationalIssueRegister() {
               column="status"
               options={vocabularyOptions(operationalIssueStatuses)}
             />
+            <DataTable.Filter table={table} column="program_id" options={programOptions} />
             <DataTable.Filter table={table} column="owner_party_id" options={ownerOptions} />
           </>
         }
@@ -446,7 +467,7 @@ function AssessmentFindingRegister() {
           title: "No assessment findings yet",
           description:
             workspace.role !== "viewer"
-              ? "An assessment finding records a determination against a control statement or objective in an assessment's results."
+              ? "A finding records a determination on a control or objective."
               : "Nothing has been recorded here yet.",
           action: create("medium"),
         }}
@@ -580,6 +601,14 @@ export function FindingRecord({ id }: { id: string }) {
   );
   const [editing, setEditing] = useState<DataRecord | null>(null);
   const row = query.data;
+  // Its program is its results' campaign's, which the trace says, as the side nav reads it: `null`
+  // where it names none or cannot be read, `undefined` while it is read (a trace kept from the
+  // finding before answers nothing of this one).
+  const programId = trace.isError
+    ? null
+    : trace.data && !trace.isPlaceholderData
+      ? (trace.data.findings.find((finding) => finding.id === id)?.program_id ?? null)
+      : undefined;
   const readOnly =
     workspace.role === "viewer" ||
     results.isPending ||
@@ -591,16 +620,27 @@ export function FindingRecord({ id }: { id: string }) {
         {row ? (
           <>
             <PageHeader>
-              <RecordTrail current={row.title}>
-                <TrailLink to="/findings">Findings & assets</TrailLink>
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{row.title}</PageHeader.Title>
-              </PageHeader.Heading>
+              {programId ? (
+                <ProgramTrail programId={programId} part="Findings" />
+              ) : (
+                programId === null && (
+                  <RecordTrail current={row.title}>
+                    <TrailLink to="/findings">Findings & assets</TrailLink>
+                  </RecordTrail>
+                )
+              )}
+              <RecordHeading
+                status={
+                  row.determination ? (
+                    <StatusBadge statuses={determinations} value={row.determination} />
+                  ) : undefined
+                }
+              >
+                {row.title}
+              </RecordHeading>
               <PageHeader.Actions>
                 <RecordActions
                   table="assessment_findings"
-                  id={id}
                   onEdit={() => setEditing(row as DataRecord)}
                   editLabel="Edit assessment finding"
                   readOnly={readOnly}
@@ -842,7 +882,7 @@ function IssueObservations({ issue }: { issue: Row<"operational_issues"> }) {
           <EmptyMessage
             compact
             title="No observations linked"
-            description="An observation records what was seen, and the evidence for it."
+            description="An observation records what was seen and its evidence."
           />
         )}
       </QueryState>
@@ -875,16 +915,15 @@ export function IssueRecord({
         {row ? (
           <>
             <PageHeader>
-              <RecordTrail current={row.title}>
-                <TrailLink to="/findings">Findings & assets</TrailLink>
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{row.title}</PageHeader.Title>
-              </PageHeader.Heading>
+              <ProgramTrail programId={row.program_id} part="Findings" />
+              <RecordHeading
+                status={<StatusBadge statuses={operationalIssueStatuses} value={row.status} />}
+              >
+                {row.title}
+              </RecordHeading>
               <PageHeader.Actions>
                 <RecordActions
                   table="operational_issues"
-                  id={id}
                   onEdit={() => setEditing(row as DataRecord)}
                   editLabel="Edit operational issue"
                 />
@@ -924,6 +963,7 @@ export function IssueRecord({
                         {
                           key: "owner_party_id",
                           label: "Owner",
+                          absent: <NoOwner />,
                           render: (record) => (
                             <RelationName
                               table="parties"
@@ -994,22 +1034,37 @@ export function AssetRecord({ id }: { id: string }) {
   const query = useRow("inventory_items", id);
   const [editing, setEditing] = useState<DataRecord | null>(null);
   const row = query.data;
+  // Its program is its system's, whose record lists it, as the side nav reads it.
+  const system = useRow("systems", row?.system_id);
   return (
     <Page>
       <QueryState query={query} shape="record" region>
         {row ? (
           <>
             <PageHeader>
-              <RecordTrail current={row.name}>
-                <TrailLink to="/findings">Findings & assets</TrailLink>
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{row.name}</PageHeader.Title>
-              </PageHeader.Heading>
+              {/* In its system's program: the program's code › System › the system that holds
+                  it. An asset of no system stays in the organization, under its register. */}
+              {system.data ? (
+                <ProgramTrail programId={system.data.program_id} part="System">
+                  <TrailLink
+                    to="/programs/$programId/systems/$scopeId"
+                    params={{ programId: system.data.program_id, scopeId: system.data.id }}
+                  >
+                    {system.data.name}
+                  </TrailLink>
+                </ProgramTrail>
+              ) : (
+                (!row.system_id || system.data === null || system.isError) && (
+                  <RecordTrail current={row.name}>
+                    <TrailLink to="/findings">Findings & assets</TrailLink>
+                  </RecordTrail>
+                )
+              )}
+              {/* An asset records no status: its name alone. */}
+              <RecordHeading>{row.name}</RecordHeading>
               <PageHeader.Actions>
                 <RecordActions
                   table="inventory_items"
-                  id={id}
                   onEdit={() => setEditing(row as DataRecord)}
                   editLabel="Edit inventory item"
                 />

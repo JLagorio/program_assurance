@@ -1,3 +1,22 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// A product assessment has a record of its own, in its product's work scope and trailed as a
+// program's records are: the product's name › Assessments, with no current level, and Product
+// assessment details beside the sheet an assessor works: an Element select (the product as a whole
+// first, then each element), which opens on the first in its order that holds a determination, else
+// the first that claims a control, and keeps it while the page is open, an element the reader
+// chooses winning and kept in the address (`element`); a labelled Progress, Controls determined,
+// and the baseline's controls as a selectable register (Control, Determination, Claim, which says
+// what the element's library component claims, Rationale, Control family). Its verbs are Record
+// determination, a Dialog with Determination and a Rationale that is required short of satisfied,
+// and Clear determination, a confirmation; both apply to every chosen row in one request and only
+// while the assessment is a draft. Publish product assessment is the Actions menu's command, which
+// waits with its reason until a determination is recorded and confirms before it freezes the
+// assessment. The sheet is one read, `product_assessment_sheet`, and the verbs one command,
+// `record_product_determinations`, through product-assessment. Reference: product-assessment.
+
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Plus } from "lucide-react";
@@ -81,6 +100,7 @@ import {
   MissingRecord,
   QueryState,
   RecordActions,
+  RecordHeading,
   ReportFailures,
 } from "./work-common";
 
@@ -317,7 +337,12 @@ function CreateProductAssessmentDialog({
   );
 }
 
-type AssessmentLine = Row<"product_assessments"> & { name: string; baseline: string | null };
+type AssessmentLine = Row<"product_assessments"> & {
+  name: string;
+  baseline: string | null;
+  /** The assessor by name, which the column sorts, filters and searches by: never the party's id. */
+  assessor: string | null;
+};
 
 /**
  * The assessments of a product version, on its Assessment tab: each opens its own page, and a
@@ -333,6 +358,7 @@ export function ProductAssessmentsSection({
   const workspace = useWorkspace();
   const { query, assessments } = useProductAssessments(revision.id);
   const baselines = useBaselineOptions();
+  const parties = useRows("parties", undefined, { columns: ["id", "name"] });
   const [creating, setCreating] = useState(false);
   const openRecord = useOpenRecord();
   const canCreate = canAuthorLibrary(workspace.role) && revision.state === "published";
@@ -344,8 +370,10 @@ export function ProductAssessmentsSection({
         baseline:
           baselines.options.find((option) => option.value === assessment.profile_resolution_id)
             ?.label ?? null,
+        assessor:
+          parties.data?.find((party) => party.id === assessment.assessor_party_id)?.name ?? null,
       })),
-    [assessments, baselines.options],
+    [assessments, baselines.options, parties.data],
   );
   const columns = useMemo(
     () =>
@@ -363,7 +391,7 @@ export function ProductAssessmentsSection({
         }),
         c.status("state", { header: "State", width: 120, priority: 1, statuses: revisionStates }),
         c.text("baseline", { header: "Control baseline", width: 280, priority: 3 }),
-        c.person("assessor_party_id", { header: "Assessor", width: 180, priority: 4 }),
+        c.person("assessor", { header: "Assessor", width: 180, priority: 4 }),
         c.date("completed_on", { header: "Completed", priority: 2 }),
       ]),
     [],
@@ -391,7 +419,7 @@ export function ProductAssessmentsSection({
       <ProductCollection
         table={table}
         compact
-        queries={[query, ...baselines.queries]}
+        queries={[query, parties, ...baselines.queries]}
         onRowClick={(row) => openRecord("product_assessments", row)}
         searchLabel="Find product assessments"
         action={create("small")}
@@ -795,23 +823,31 @@ export function ProductAssessmentRecord({
           <>
             <ReportFailures queries={[revision, product]} />
             <PageHeader>
-              <RecordTrail current={sheet.assessment.title}>
-                <TrailLink to="/library/products">Products</TrailLink>
-                {product.data && (
+              {product.data && (
+                <RecordTrail>
+                  <TrailLink
+                    to="/library/products/$productKey"
+                    params={{ productKey: product.data.id }}
+                    search={{ version: sheet.assessment.productRevisionId }}
+                  >
+                    {product.data.name}
+                  </TrailLink>
                   <TrailLink
                     to="/library/products/$productKey"
                     params={{ productKey: product.data.id }}
                     search={{ version: sheet.assessment.productRevisionId, tab: "Assessment" }}
                   >
-                    {product.data.name}
+                    Assessments
                   </TrailLink>
-                )}
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{sheet.assessment.title}</PageHeader.Title>
-              </PageHeader.Heading>
+                </RecordTrail>
+              )}
+              <RecordHeading
+                status={<StatusBadge statuses={revisionStates} value={sheet.assessment.state} />}
+              >
+                {sheet.assessment.title}
+              </RecordHeading>
               <PageHeader.Actions>
-                <RecordActions table="product_assessments" id={sheet.assessment.id}>
+                <RecordActions table="product_assessments">
                   {draft && canAuthor && (
                     <DropdownMenuItem
                       onClick={() => void publishAssessment()}

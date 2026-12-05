@@ -1,3 +1,76 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// A control, a requirement, an evidence artifact, an assessment finding, an operational issue, a
+// risk and a remediation item sit on one chain: a control is met by requirements, a requirement is
+// supported by evidence, an assessor's finding judges a control and cites the evidence it examined,
+// an issue cites evidence, names the requirement it is about or is what a finding became, a risk
+// rests on an issue or was raised by a finding, and a remediation item answers an issue or a risk
+// its commitment cites. Each of the seven records opens with the same band, `TraceBand` in
+// assurance-trace: a `Stat.Grid frame="band"` of up to four numbers that say where the record
+// stands (its severity, what it rests on or reaches, how its remediation's milestones stand), then
+// a Section named Trace holding Ledger's `Trace`.
+//
+// The numbers are the record's own, and the page names its kind (`kind`) so their labels hold their
+// place while the trace loads: a requirement's are the controls it meets, its evidence and how much
+// of it a reviewer verified, and the open issues that name it or cite that evidence and the risks
+// they lead to; a remediation item's are its milestones reached and its planned day, the open
+// issues it answers, the open risks and the controls it reaches; an assessment finding's are its
+// determination (with the day it was made, or Draft results), the controls it judges by code, the
+// open risks it led to and how the remediation answering them stands; a control's are the
+// requirements that map it, noted with how many of its assessment objectives are mapped and how
+// many have evidence, both counted on every system that selects it ("3 of 6 objectives · 0 with
+// evidence", from the control status the Details read, for a control of the program's baseline that
+// has objectives; a control with none notes how many of its requirements cite evidence; the tile
+// waits on that read, and says Could not load where it fails, under the page's alert), the findings
+// of published results short of satisfied on its parts, out of all its findings and in the worst
+// one's tone, and its open issues and risks.
+//
+// The trace draws the seven stages in order (Controls, Requirements, Evidence, Assessment findings,
+// Operational issues, Risks, Remediation) with the record itself current, every record a link to
+// its page, and a stage the record does not reach saying so (No evidence cited, No assessment
+// finding, No risk recorded): the gap is part of what the page shows, and a link that passes it is
+// drawn through it.
+//
+// A finding says its determination in its tone and words; a walk reaches findings of published
+// results only, since an assessor's draft decides nothing, and a finding of draft results stands in
+// its own trace alone.
+//
+// A gap the reader can close from the record carries its fix, the stage's `action`, under those
+// words, or under the stage's records where it holds part of what it needs: a small link that says
+// the step and leads to where it is made, for a reader who may make it, or, for a fix made on the
+// control itself, a link-styled button in the same words that opens it over the page (`NextStep` in
+// next-step).
+//
+// The band spans the page: it comes after the PageHeader, inside Overview's panel on a tabbed
+// record, and before the `AsideLayout` that holds the body and the Details. It has no prose of its
+// own. Its numbers hold their place while the trace loads, wait while another record's trace
+// replaces the one drawn, and say Could not load when the read fails, under the page's one alert
+// with Retry, as a dashboard's tiles do; a number never reads as zero because it could not be read.
+// Once read, a zero is not drawn, and a band of only zeros is not drawn at all (B3): the trace
+// under it says each stage the record does not reach.
+//
+// The trace is one read, `assurance_trace` through `useAssuranceTrace` in assurance-trace, walked
+// outward from the record and never back, and the sections under the band draw from the same
+// answer. A finding stands on the chain through what the schema records of it: the control of the
+// part it judges, the evidence it cites, the operational issue it became (one resting on an
+// observation the finding rests on) and the risks it names; no table links it to remediation, which
+// answers it through that issue and those risks. A control reaches the findings on it in its
+// program, a risk the findings that raised it and those its issues came from, and evidence and a
+// requirement the findings that cite the evidence.
+//
+// Under the band a page keeps what the trace does not say: authored text as labelled `Prose`, the
+// record's remediation as a `TraceRemediationSection` (each item with its status, its milestones
+// reached and its planned day, in the order they are due), and the collections a reader edits.
+//
+// A requirement's band opens its Overview, above the statement it edits in place, and a remediation
+// item's sits above its commitments and milestones.
+//
+// References: the risk's Overview and the remediation item in assurance-views, the operational
+// issue and the assessment finding in findings-views, the evidence artifact in evidence-browser,
+// the requirement in requirement-record and the control in control-record.
+
 import { useMemo, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import {
@@ -53,7 +126,7 @@ import { useWorkspace } from "@/components/app/workspace";
 import { NextStep, StepSurfaceHost } from "./next-step";
 import { ProductCollection } from "./product-collection";
 import { RecordLink, recordLink, useOpenRecord } from "./record-preview";
-import { DueDate, QueryState, type QueryStatus } from "./work-common";
+import { DueDate, QueryState, useDueSaying, type QueryStatus } from "./work-common";
 
 /*
  * A record's story band: what the record reaches, in numbers, then the chain it sits on, drawn.
@@ -78,6 +151,9 @@ function dayOf(value: string) {
   const [year = 0, month = 1, day = 1] = value.slice(0, 10).split("-").map(Number);
   return { year, month, day };
 }
+
+/** A remediation item that will not be done: its planned day is no longer due. */
+const stopped = (status: string) => status === "cancelled" || status === "risk_accepted";
 
 /** A severity and a status on one line: "Critical · Open". */
 const standing = (severity: string | null, status: string, statuses: StatusVocabulary) =>
@@ -130,6 +206,7 @@ function useTraceStages(
   canWrite: boolean,
 ) {
   const { formatDate, formatDay } = useLedgerLocale();
+  const dueSaying = useDueSaying();
   return useMemo(() => {
     if (!trace) return null;
     // A control opens inside the program its requirements belong to, when they share one; with no
@@ -209,21 +286,29 @@ function useTraceStages(
         meta: standing(risk.severity, risk.status, riskStatuses),
         link: recordLink("risks", { id: risk.id }),
       })),
-      remediation: trace.remediation.map((item) => ({
-        id: traceKey("remediation", item.id),
-        title: item.title,
-        meta: [
-          statusLabel(remediationStatuses, item.status),
-          item.completed_on
-            ? `Done ${day(item.completed_on)}`
-            : item.planned_on
-              ? `Due ${day(item.planned_on)}`
-              : null,
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        link: recordLink("poam_items", { id: item.id }),
-      })),
+      remediation: trace.remediation.map((item) => {
+        // An open item's planned day says where it stands, as a DueDate does: overdue, due today
+        // or soon, in words and in the mark's tone.
+        const open = item.status !== "completed" && !item.completed_on && !stopped(item.status);
+        const due = open ? dueSaying(item.planned_on) : null;
+        return {
+          id: traceKey("remediation", item.id),
+          title: item.title,
+          ...(due ? { mark: <Dot tone={due.tone} /> } : {}),
+          meta: [
+            statusLabel(remediationStatuses, item.status),
+            item.completed_on
+              ? `Done ${day(item.completed_on)}`
+              : item.planned_on
+                ? `Due ${day(item.planned_on)}`
+                : null,
+            due?.words,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          link: recordLink("poam_items", { id: item.id }),
+        };
+      }),
     };
     // A gap the reader can close from this record carries its fix, for a reader who may make it: a
     // link to where it is made, or, for a fix made on the control itself, the button that opens it
@@ -291,7 +376,7 @@ function useTraceStages(
       links: traceLinks(trace),
       focus: traceKey(trace.focus.kind, trace.focus.id),
     };
-  }, [trace, programId, controlStanding, canWrite, formatDate, formatDay]);
+  }, [trace, programId, controlStanding, canWrite, formatDate, formatDay, dueSaying]);
 }
 
 /** The highest severity among records, by the product's order. */
@@ -331,6 +416,7 @@ function useTiles(
   objectives: ObjectiveTally,
 ): Tile[] {
   const { formatDate, formatDay, formatNumber, formatPlural } = useLedgerLocale();
+  const dueSaying = useDueSaying();
   return useMemo(() => {
     if (!trace) return [];
     const reach = traceReach(trace);
@@ -372,20 +458,27 @@ function useTiles(
         ...(level ? { tone: statusTone(severityLevels, level) } : {}),
       };
     };
+    // When the open remediation is due, and where that day stands, as a DueDate says it beside a
+    // date: "Due Oct 6, 2026 · Overdue". The note is one line of text, so the words stand in for
+    // the DateLabel, and the number takes their tone.
+    const due = dueSaying(treatment.dueOn);
+    const dueNote = treatment.dueOn
+      ? [
+          `Due ${formatDay(dayOf(treatment.dueOn), { month: "short", day: "numeric", year: "numeric" })}`,
+          due?.words,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : undefined;
+    const dueTone = treatment.late || due?.tone === "danger" ? "danger" : due?.tone;
     const milestones: Tile = treatment.milestones
       ? {
           label: "Milestones done",
           value: `${treatment.completed}/${treatment.milestones}`,
           note:
-            [
-              treatment.dueOn
-                ? `Due ${formatDay(dayOf(treatment.dueOn), { month: "short", day: "numeric", year: "numeric" })}`
-                : "",
-              treatment.late ? `${treatment.late} late` : "",
-            ]
-              .filter(Boolean)
-              .join(" · ") || undefined,
-          ...(treatment.late || treatment.overdue ? { tone: "danger" as const } : {}),
+            [dueNote, treatment.late ? `${treatment.late} late` : ""].filter(Boolean).join(" · ") ||
+            undefined,
+          ...(dueTone ? { tone: dueTone } : {}),
         }
       : {
           label: "Remediation items",
@@ -402,12 +495,13 @@ function useTiles(
       note,
       ...(severity ? { tone: statusTone(severityLevels, severity) } : {}),
     });
-    // The evidence a trace reaches, and how much of it a reviewer has accepted.
-    const accepted = trace.evidence.filter((evidence) => evidence.review === "accepted").length;
+    // The evidence a trace reaches, and how much of it a reviewer has verified (a review's
+    // accepted outcome, which reads Verified).
+    const verified = trace.evidence.filter((evidence) => evidence.review === "accepted").length;
     const evidence: Tile = {
       label: "Evidence",
       value: trace.evidence.length,
-      note: trace.evidence.length ? `${accepted} accepted` : undefined,
+      note: trace.evidence.length ? `${verified} verified` : undefined,
     };
     switch (trace.focus.kind) {
       case "risk": {
@@ -555,13 +649,13 @@ function useTiles(
           : {
               label: "Milestones",
               value: 0,
-              note: finished ?? (treatment.dueOn ? `Due ${day(treatment.dueOn)}` : undefined),
-              ...(treatment.overdue ? { tone: "danger" as const } : {}),
+              note: finished ?? dueNote,
+              ...(dueTone ? { tone: dueTone } : {}),
             };
         return [own, issues("Open issues it answers"), risks("Open risks"), reached];
       }
     }
-  }, [trace, today, objectives, formatDate, formatDay, formatNumber, formatPlural]);
+  }, [trace, today, objectives, formatDate, formatDay, formatNumber, formatPlural, dueSaying]);
 }
 
 /** The band's labels for each kind of record, which hold their place while its trace loads. */
@@ -641,20 +735,25 @@ export function TraceBand({
       ? { label, value: <Absent label="Not available" />, note: "Could not load" }
       : { label, value: 0 },
   );
+  // Once read, a number that is zero is not drawn, and a band of nothing but zeros is not drawn
+  // at all: the trace under it says each stage the record does not reach.
+  const shown = loading || failed ? held : tiles.filter((tile) => tile.value !== 0);
   return (
     <Stack space="space.250" className="min-w-0">
-      <Stat.Grid frame="band" cols={4} aria-label={`Where ${name} stands`}>
-        {(loading || failed ? held : tiles).map((tile: Tile) => (
-          <Stat.Tile
-            key={tile.label}
-            label={tile.label}
-            value={tile.value}
-            note={tile.note}
-            tone={tile.tone}
-            isLoading={loading || tile.isLoading}
-          />
-        ))}
-      </Stat.Grid>
+      {shown.length > 0 && (
+        <Stat.Grid frame="band" cols={4} aria-label={`Where ${name} stands`}>
+          {shown.map((tile: Tile) => (
+            <Stat.Tile
+              key={tile.label}
+              label={tile.label}
+              value={tile.value}
+              note={tile.note}
+              tone={tile.tone}
+              isLoading={loading || tile.isLoading}
+            />
+          ))}
+        </Stat.Grid>
+      )}
       <Section title="Trace">
         {/* The trace holds what a fix opens, so it stays open while the stage under it fills. */}
         <StepSurfaceHost>
@@ -765,8 +864,7 @@ export function TraceRemediationSection({
         onRowClick={(row) => open("poam_items", row)}
         empty={{
           title: "No remediation item",
-          description:
-            "A remediation item appears here once it answers an operational issue here, or its commitment cites a risk here.",
+          description: "Listed once remediation answers an issue or risk here.",
           icon: <ClipboardCheck />,
         }}
       />

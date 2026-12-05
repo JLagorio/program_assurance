@@ -1,15 +1,38 @@
 #!/usr/bin/env node
 /**
  * The declared route inventory drives identity, collection and touch-preview checks, the check
- * that no route outside the schema inspector reads the record schema as it opens, and the check
- * that no such route draws a link into the schema inspector.
+ * that no route outside the schema inspector reads the record schema as it opens, the check
+ * that no such route draws a link into the schema inspector, and the side nav's scope and current
+ * entry on each route. A route whose tabs draw no strip, since the side nav reaches them (a
+ * program's parts), declares `tabAddress`: each is opened at its address and named by its h1.
  */
+
+// From the product pattern contract's What checks it, moved beside the check on 2026-11-16.
+//
+// `test-screen-families.mjs` reads this inventory to check every product route at desktop and touch
+// widths, including every global register’s search, name link, visible eye and panel navigation,
+// with real named fixtures where that family can be independently seeded and missing-record checks
+// for dependent records. It also counts the `rpc/app_schema` reads each route makes as it opens and
+// as each of its declared tabs opens, and fails a route other than /schema and /records/* that
+// makes one, naming the route, the tab and the request. The same sweep fails such a route that
+// draws a link into /records/* or /schema in Main, naming the route, the tab and the link: a name
+// never leads into the schema inspector. It also fails one whose button, link or checkbox carries a
+// record id in its name, so a link row is named by the record it links. A register or a tab whose
+// first-listed records have no page of their own (the Suppliers, the catalog's CCIs, Observations,
+// a Library tab's baselines) is declared `previewOnly` in the inventory, and its name is checked to
+// open its preview, which offers no fuller record. Domain workflow suites supply the deeper
+// linked-record fixtures.
 import assert from "node:assert/strict";
 import { readFile, mkdir } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
 import { expect as playwrightExpect } from "playwright/test";
 import { localWorkspace } from "./tests/local-workspace.mjs";
+import {
+  name,
+  routePath as fixturePath,
+  seedScreenFixtures,
+  signIn,
+} from "./tests/screen-fixtures.mjs";
 
 const expect = playwrightExpect.configure({ timeout: 30000 });
 const inventory = JSON.parse(
@@ -20,8 +43,7 @@ assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const artifacts = process.env.PATTERN_ARTIFACT_DIR || "/tmp/pattern-screen-families";
 await mkdir(artifacts, { recursive: true });
 const workspace = await localWorkspace("screen-families");
-const fixtures = {};
-const missing = randomUUID();
+let fixtures = {};
 let browser;
 let page;
 const errors = [];
@@ -85,31 +107,8 @@ async function sweepIdNames(width, where) {
     });
   for (const name of found) idNames.push(`${width}px ${where}: "${name}"`);
 }
-async function insert(model, values) {
-  const result = await workspace.client
-    .from(model)
-    .insert({ ...values, tenant_id: workspace.tenantId })
-    .select()
-    .single();
-  assert.ifError(result.error);
-  (fixtures[model] ??= []).push(result.data);
-  return result.data;
-}
-/** A dependency row that is not the inventory fixture of any route. */
-async function dependency(query) {
-  const result = await query;
-  assert.ifError(result.error);
-  return result.data;
-}
-function name(row) {
-  return row?.name ?? row?.title ?? row?.code;
-}
 function routePath(screen, path = screen.path) {
-  return path.replace(/\$(\w+)/g, (_, parameter) => {
-    if (parameter === "collection") return "parties";
-    if (parameter === "programId") return fixtures.programs[0].id;
-    return fixtures[screen.model]?.[0]?.id ?? missing;
-  });
+  return fixturePath(fixtures, screen, path);
 }
 async function bounds(width, label) {
   await expect
@@ -149,13 +148,15 @@ async function verifyCollection(screen, width, tabName) {
   // The work area repeats no collection heading. An empty state's title heads its own region,
   // the Details beside a collection are a region of their own whose Inspector groups are h2s by
   // design, and provenance may sit in a collapsed Details section (its heading is the closed
-  // disclosure).
+  // disclosure). A chart under the collection (the Guidance page's by-family matrix) is titled for
+  // what it counts, never the collection.
   await expect(
     page
       .getByRole("main")
       .getByRole("heading", { level: 2 })
       .and(page.locator(':not([data-slot="empty-title"])'))
       .and(page.locator(':not([data-slot="shell-aside"] *)'))
+      .and(page.locator(':not([data-slot="chart-frame"] *)'))
       .and(page.locator(':not(:has(> [aria-expanded="false"]))')),
   ).toHaveCount(0);
   if (!(await table.count())) {
@@ -254,7 +255,20 @@ async function verifyCollection(screen, width, tabName) {
   );
 }
 
-async function verifyTabs(screen, width) {
+async function verifyTabs(screen, width, path, fixture) {
+  if (screen.tabAddress) {
+    // A page whose tabs the side nav reaches draws no strip: each is opened at its address and
+    // named by its h1, as a page of its own.
+    for (const tabName of [...screen.collectionTabs, ...Object.keys(screen.tabExceptions)]) {
+      await openPart(screen, path, tabName, fixture);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      if (screen.collectionTabs.includes(tabName)) await verifyCollection(screen, width, tabName);
+      else assert.ok(screen.tabExceptions[tabName], `${screen.path}: ${tabName} has a reason`);
+      await bounds(width, `${screen.path} ${tabName}`);
+      console.log(`PASS ${width}px part ${screen.path} ${tabName}`);
+    }
+    return;
+  }
   if (!screen.tabList) return;
   const tabs = page.getByRole("tablist", { name: screen.tabList, exact: true });
   await expect(tabs).toBeVisible();
@@ -275,6 +289,20 @@ async function verifyTabs(screen, width) {
     await bounds(width, `${screen.path} ${tabName}`);
     console.log(`PASS ${width}px tab ${screen.path} ${tabName}`);
   }
+}
+
+/**
+ * A part of a page with no tab strip (a program's, which the side nav reaches), opened at its
+ * address (`?tab=Requirements`). Its h1 names it: the part the route opens on names the record,
+ * every other part itself.
+ */
+async function openPart(screen, path, tabName, fixture) {
+  const url = new URL(`${origin}${path}`);
+  url.searchParams.set(screen.tabAddress.search, tabName);
+  await page.goto(url.href);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    tabName === screen.tabAddress.opens && fixture ? name(fixture) : tabName,
+  );
 }
 
 /**
@@ -305,11 +333,22 @@ function tabNamed(tabs, tabName) {
  * before any preview, so a tab's schema read is counted against it. It ends on the tab the route
  * opened on, so the checks after it start where the route did.
  */
-async function sweepSchemaReads(screen, withTabs, inflight, width) {
+async function sweepSchemaReads(screen, withTabs, inflight, width, path, fixture) {
   await settled(inflight);
   await sweepSchemaLinks(width, screen.path);
   await sweepIdNames(width, screen.path);
-  if (withTabs && screen.tabList) {
+  if (withTabs && screen.tabAddress) {
+    for (const tabName of [...screen.collectionTabs, ...Object.keys(screen.tabExceptions)]) {
+      opening = `${screen.path} part ${tabName}`;
+      await openPart(screen, path, tabName, fixture);
+      await settled(inflight);
+      await sweepSchemaLinks(width, opening);
+      await sweepIdNames(width, opening);
+    }
+    opening = null;
+    await page.goto(`${origin}${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  } else if (withTabs && screen.tabList) {
     const tabs = page.getByRole("tablist", { name: screen.tabList, exact: true });
     const opened = await tabs
       .getByRole("tab")
@@ -331,6 +370,32 @@ async function sweepSchemaReads(screen, withTabs, inflight, width) {
   opening = null;
 }
 
+/**
+ * The side nav marks the route's own entry in the scope it opens, as the inventory declares (`nav`):
+ * the organization's, or a program's or product's work, whose switcher leads back to the
+ * Portfolio. A product's page whose product cannot be found is in the organization, at Products.
+ * A program's record at an address of its own (`program-record`) opens its program's work once the
+ * record names it (every fixture is a record of the first program), and is in the organization,
+ * at its register (`organization`), where its record cannot be found.
+ */
+async function verifyNavigation(screen, fixture) {
+  const expected =
+    screen.nav.scope === "product" && !fixture
+      ? { scope: "organization", current: "Products" }
+      : screen.nav.scope === "program-record"
+        ? fixture
+          ? { scope: "program", current: screen.nav.current }
+          : { scope: "organization", current: screen.nav.organization }
+        : screen.nav;
+  const nav = page.getByRole("navigation", { name: "Side navigation", exact: true });
+  const current = nav.locator('[aria-current="page"]');
+  await expect(current).toHaveCount(expected.current === null ? 0 : 1);
+  if (expected.current !== null) await expect(current).toHaveText(expected.current);
+  const switcher = nav.locator('a[data-slot="shell-profile"]');
+  if (expected.scope === "organization") await expect(switcher).toHaveCount(0);
+  else await expect(switcher).toHaveAttribute("href", "/");
+  if (expected.scope === "program") await expect(switcher).toContainText(fixtures.programs[0].code);
+}
 async function verifyMissingRecord(screen) {
   const expected = screen.missingRecord;
   assert.ok(
@@ -351,186 +416,12 @@ async function verifyMissingRecord(screen) {
 }
 
 try {
-  // An overlay is decided against one published catalog edition of the reference data.
-  const edition = await dependency(
-    workspace.client
-      .from("catalog_revisions")
-      .select("id")
-      .is("tenant_id", null)
-      .eq("state", "published")
-      .limit(1)
-      .single(),
-  );
-  for (const label of ["Alpha", "Beta"]) {
-    const program = await insert("programs", {
-      code: `SCREEN-${label}`,
-      name: `${label} assurance program`,
-    });
-    const system = await insert("systems", {
-      program_id: program.id,
-      code: `SYS-${label}`,
-      name: `${label} system`,
-      system_type: "information_system",
-    });
-    const person = (
-      await workspace.client
-        .from("parties")
-        .select("*")
-        .eq("auth_user_id", workspace.userId)
-        .single()
-    ).data;
-    const task = await insert("tasks", {
-      program_id: program.id,
-      title: `${label} assurance task`,
-    });
-    await insert("task_assignments", {
-      task_id: task.id,
-      party_id: person.id,
-      assignment_role: "responsible",
-    });
-    await insert("risks", { program_id: program.id, title: `${label} risk` });
-    await insert("assessment_campaigns", { program_id: program.id, title: `${label} campaign` });
-    await insert("operational_issues", {
-      program_id: program.id,
-      title: `${label} operational issue`,
-    });
-    await insert("workstreams", { program_id: program.id, title: `${label} workstream` });
-    const document = await insert("poam_documents", {
-      program_id: program.id,
-      title: `${label} remediation plan`,
-    });
-    await insert("poam_items", {
-      poam_document_id: document.id,
-      title: `${label} remediation item`,
-    });
-    await insert("authorization_packages", {
-      program_id: program.id,
-      system_id: system.id,
-      title: `${label} authorization package`,
-    });
-    await insert("parties", { party_type: "organization", name: `${label} supplier` });
-    const evidence = await insert("evidence_artifacts", {
-      program_id: program.id,
-      title: `${label} evidence`,
-      artifact_kind: "document",
-    });
-    // A published version waiting on its reviewer, so the Review queue holds a record to open.
-    const evidenceVersion = await insert("evidence_versions", {
-      artifact_id: evidence.id,
-      version_number: 1,
-      state: "published",
-      external_uri: `https://example.test/evidence/${label.toLowerCase()}`,
-    });
-    await insert("evidence_reviews", {
-      evidence_version_id: evidenceVersion.id,
-      reviewer_party_id: person.id,
-      decision: "pending",
-    });
-    const component = await insert("component_definitions", {
-      code: `COMP-${label}`,
-      name: `${label} component`,
-    });
-    await insert("component_definition_revisions", {
-      component_definition_id: component.id,
-      version_number: 1,
-    });
-    const line = await insert("business_lines", { code: `BL-${label}`, name: `${label} line` });
-    const product = await insert("products", {
-      code: `PROD-${label}`,
-      name: `${label} product`,
-      business_line_id: line.id,
-    });
-    await insert("product_revisions", { product_id: product.id, version_number: 1 });
-    await insert("requirement_definitions", {
-      code: `REQ-${label}`,
-      title: `${label} requirement`,
-    });
-    // An overlay is created through its command: the table takes no direct insert.
-    const overlay = await dependency(
-      workspace.client.rpc("save_control_overlay", {
-        p_tenant_id: workspace.tenantId,
-        p_id: randomUUID(),
-        p_expected_revision: null,
-        p_overlay: {
-          code: `OVL-${label}`,
-          title: `${label} overlay`,
-          description: "",
-          catalogRevisionId: edition.id,
-        },
-      }),
-    );
-    (fixtures.control_overlays ??= []).push(overlay);
-  }
-  // A recorded control implementation in the first program, so the program's Controls tab has a
-  // name link to follow to its control record.
-  const resolution = await dependency(
-    workspace.client
-      .from("profile_resolutions")
-      .select()
-      .is("tenant_id", null)
-      .eq("state", "published")
-      .limit(1)
-      .single(),
-  );
-  const selection = await dependency(
-    workspace.client
-      .from("selected_controls")
-      .select()
-      .eq("profile_resolution_id", resolution.id)
-      .order("ordinal")
-      .limit(1)
-      .single(),
-  );
-  const implementedControl = await dependency(
-    workspace.client.from("controls").select("code, title").eq("id", selection.control_id).single(),
-  );
-  const ssp = await dependency(
-    workspace.client
-      .from("ssp_revisions")
-      .insert({
-        tenant_id: workspace.tenantId,
-        system_id: fixtures.systems[0].id,
-        profile_resolution_id: resolution.id,
-        version_number: 1,
-      })
-      .select()
-      .single(),
-  );
-  const implementation = await dependency(
-    workspace.client
-      .from("implemented_requirements")
-      .insert({
-        tenant_id: workspace.tenantId,
-        ssp_revision_id: ssp.id,
-        selected_control_id: selection.id,
-        description: "Screen family control narrative.",
-      })
-      .select()
-      .single(),
-  );
-  // The next selected control has no implementation: it has no page, so its name opens its preview.
-  const unimplementedSelection = await dependency(
-    workspace.client
-      .from("selected_controls")
-      .select()
-      .eq("profile_resolution_id", resolution.id)
-      .order("ordinal")
-      .range(1, 1)
-      .single(),
-  );
-  const unimplementedControl = await dependency(
-    workspace.client
-      .from("controls")
-      .select("code, title")
-      .eq("id", unimplementedSelection.control_id)
-      .single(),
-  );
-  for (const model of ["profiles", "controls"]) {
-    const result = await workspace.client.from(model).select("*").limit(2);
-    assert.ifError(result.error);
-    fixtures[model] = result.data;
-  }
+  const seeded = await seedScreenFixtures(workspace);
+  fixtures = seeded.fixtures;
+  const { implementation, implementedControl, unimplementedControl } = seeded;
   browser = await chromium.launch({ headless: true });
+  // The views the side nav names, read from the nav where it is drawn (a phone keeps it closed).
+  const navNamedViews = new Set();
   for (const width of [1440, 390]) {
     const context = await browser.newContext({
       viewport: { width, height: 1000 },
@@ -556,11 +447,7 @@ try {
     });
     for (const event of ["requestfinished", "requestfailed"])
       page.on(event, (request) => inflight.delete(request));
-    await page.goto(`${origin}/work`);
-    await page.getByLabel("Email", { exact: true }).fill(workspace.email);
-    await page.getByLabel("Password", { exact: true }).fill(workspace.password);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
+    await signIn(page, origin, workspace, expect);
     for (const screen of inventory) {
       if (screen.family === "exception") continue;
       const path = routePath(screen);
@@ -569,19 +456,28 @@ try {
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const fixture = fixtures[screen.model]?.[0];
+      const view = screen.family === "program-view";
       const named = ["record", "program-view", "schema-record"].includes(screen.family);
-      // A loaded record leads its browser title with its name; a missing one keeps the type.
+      // A loaded record leads its browser title with its name; a missing one keeps the type. A
+      // program's focused view leads with the view, its h1, then names its program.
       if (screen.family !== "redirect")
         await expect(page).toHaveTitle(
           named && fixture
-            ? `${name(fixture)} — ${screen.title} — Program Assurance`
+            ? view
+              ? `${screen.title} — ${name(fixture)} — Program Assurance`
+              : `${name(fixture)} — ${screen.title} — Program Assurance`
             : `${screen.title} — Program Assurance`,
         );
       if (named) {
         if (fixture)
-          await expect(page.getByRole("heading", { level: 1 })).toHaveText(name(fixture));
+          await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+            view ? screen.title : name(fixture),
+          );
         else await verifyMissingRecord(screen);
       }
+      // The desktop side nav, on the address the route opened at, before any tab is chosen; on a
+      // phone it is the closed overlay.
+      if (width === 1440 && screen.nav) await verifyNavigation(screen, fixture);
       if (screen.family === "redirect") {
         assert.ok(screen.redirectTo, `${screen.path}: declare the canonical redirect destination`);
         // The same destination, however the query encodes a space (`%20` or `+`).
@@ -592,13 +488,16 @@ try {
             url.pathname === destination.pathname &&
             url.searchParams.toString() === destination.searchParams.toString(),
         );
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText(name(fixture));
+        // A redirect to a program's part lands on the part, which its h1 names (`heading`).
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          screen.heading ?? name(fixture),
+        );
       }
       if (opening) {
         const found = schemaReads.length;
         const linked = schemaLinks.length;
         const named = idNames.length;
-        await sweepSchemaReads(screen, !!fixture, inflight, width);
+        await sweepSchemaReads(screen, !!fixture, inflight, width, path, fixture);
         for (const read of schemaReads.slice(found)) console.log(`FAIL schema read ${read}`);
         for (const link of schemaLinks.slice(linked)) console.log(`FAIL schema link ${link}`);
         for (const control of idNames.slice(named)) console.log(`FAIL id name ${control}`);
@@ -609,14 +508,15 @@ try {
         );
         await verifyCollection(screen, width);
       }
-      if (fixture) await verifyTabs(screen, width);
+      if (fixture) await verifyTabs(screen, width, path, fixture);
       await bounds(width, path);
       console.log(`PASS ${width}px ${screen.family} ${path}`);
     }
-    // The Controls tab's name link opens the implemented control's record, not its schema row.
+    // The Controls part's Implementation view, the SSP as work: a name link opens the implemented
+    // control's record, not its schema row.
     const program = fixtures.programs[0];
     const controlPath = `/programs/${program.id}/controls/${implementation.id}`;
-    await page.goto(`${origin}/programs/${program.id}?tab=Controls`);
+    await page.goto(`${origin}/programs/${program.id}?tab=Controls&view=implementation`);
     const assembly = page.getByRole("table", { name: "SSP control assembly", exact: true });
     await expect(assembly).toBeVisible();
     await page
@@ -628,14 +528,14 @@ try {
     await expect(controlLink).toHaveText(`${implementedControl.code} ${implementedControl.title}`);
     await controlLink.click();
     await expect(page).toHaveURL(`${origin}${controlPath}`);
-    await expect(page).toHaveTitle(
-      `${implementedControl.title} — Program control — Program Assurance`,
-    );
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(implementedControl.title);
+    // The record is titled by the control's code and title together, in its h1 and its tab.
+    const implementedName = `${implementedControl.code} ${implementedControl.title}`;
+    await expect(page).toHaveTitle(`${implementedName} — Program control — Program Assurance`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(implementedName);
     await bounds(width, controlPath);
     console.log(`PASS ${width}px program Controls name link opens ${controlPath}`);
     // A control with no implementation names no schema row: its name opens its preview.
-    await page.goto(`${origin}/programs/${program.id}?tab=Controls`);
+    await page.goto(`${origin}/programs/${program.id}?tab=Controls&view=implementation`);
     await page
       .getByRole("searchbox", { name: "Find selected controls", exact: true })
       .fill(unimplementedControl.code);
@@ -651,11 +551,74 @@ try {
         .locator("[data-record-preview-header]")
         .filter({ visible: true })
         .getByRole("heading", { level: 2 }),
-    ).toHaveText(unimplementedControl.title);
+    ).toHaveText(`${unimplementedControl.code} ${unimplementedControl.title}`);
     await expect(page).toHaveURL(new RegExp(`/programs/${program.id}\\?tab=Controls`));
     await page.getByRole("button", { name: "Close SSP control preview", exact: true }).click();
     console.log(
       `PASS ${width}px program Controls name without an implementation opens its preview`,
+    );
+    // Every focused view is a link in the row of views on one part of the program's record, never
+    // only inside a menu, unless the side nav names it (Baseline, Authorization), which no row
+    // repeats but the Controls part's switch, whose Baseline is the Control baseline. A view that applies to some programs alone is listed where it applies: the swept
+    // program has no variant and no requirements document, so Product delta and the Compliance
+    // matrix are left out of its rows.
+    const record = inventory.find((screen) => screen.path === "/programs/$programId");
+    const listed = new Map();
+    for (const tabName of [...record.collectionTabs, ...Object.keys(record.tabExceptions)]) {
+      await openPart(record, `/programs/${program.id}`, tabName, program);
+      await settled(inflight);
+      const links = page
+        .getByRole("navigation", { name: `${tabName} views`, exact: true })
+        .getByRole("link");
+      for (const link of await links.all())
+        listed.set(await link.getAttribute("href"), {
+          tab: tabName,
+          name: (await link.textContent()).trim(),
+        });
+    }
+    const conditional = new Set([
+      "/programs/$programId/product-delta",
+      "/programs/$programId/compliance",
+    ]);
+    const sideNav = page.getByRole("navigation", { name: "Side navigation", exact: true });
+    for (const screen of inventory.filter((item) => item.family === "program-view")) {
+      const href = routePath(screen);
+      if (await sideNav.locator(`a[href="${href}"]`).count()) navNamedViews.add(href);
+      if (navNamedViews.has(href)) {
+        // Only the Controls part's switch leads to one, the Control baseline as its Baseline.
+        const row = listed.get(href);
+        assert.ok(
+          !row || (row.tab === "Controls" && row.name === "Baseline"),
+          `${screen.path}, which the side nav names, is in no row but the Controls switch`,
+        );
+        continue;
+      }
+      if (conditional.has(screen.path)) {
+        assert.ok(!listed.has(href), `${screen.path} is listed only where it applies`);
+        continue;
+      }
+      assert.equal(listed.get(href)?.name, screen.title, `${screen.path} is in a row of views`);
+    }
+    // A view's page is named by its h1 and trailed up to the part that lists it, after the
+    // program's code, with no level for itself.
+    const posture = routePath(inventory.find((screen) => screen.title === "Posture"));
+    const postureTab = listed.get(posture).tab;
+    await page.goto(`${origin}/programs/${program.id}?tab=${encodeURIComponent(postureTab)}`);
+    await page
+      .getByRole("navigation", { name: `${postureTab} views`, exact: true })
+      .getByRole("link", { name: "Posture", exact: true })
+      .click();
+    await expect(page).toHaveURL(`${origin}${posture}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Posture");
+    const trail = page.getByRole("navigation", { name: "breadcrumb" });
+    await expect(trail.getByRole("link", { name: postureTab, exact: true })).toHaveAttribute(
+      "href",
+      `/programs/${program.id}?tab=${encodeURIComponent(postureTab).replace(/%20/g, "+")}`,
+    );
+    await expect(trail.getByRole("listitem")).toHaveText([program.code, postureTab]);
+    await bounds(width, posture);
+    console.log(
+      `PASS ${width}px every program view is in a row of views on its part or in the side nav`,
     );
     await context.close();
   }

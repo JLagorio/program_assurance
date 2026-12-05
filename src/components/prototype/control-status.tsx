@@ -1,3 +1,37 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// The statuses are one read, `program_control_status` through `useProgramControlStatus` in
+// control-status, and the map is never the only way to the controls: the Control status view's List
+// is its table.
+//
+// In a program, both forms of the control's record open their Details with where the program stands
+// on it: Control status, its badge; Objectives mapped, Objectives with evidence and Objectives
+// assessed, numbers out of the assessment objectives the control counts (12 of 26), the first two
+// counting an objective once it is covered, or covered by a requirement that cites evidence, on
+// every system of the program whose control baseline selects the control, and the third once an
+// assessor's published results judge it, on itself, on an objective above it or on the control's
+// statement, for a control that has objectives; Determined by, once a determination decides it
+// (Program assessment, once every objective the control counts is judged, or a link to each product
+// assessment the program's variants inherit it from); and Next step, the one thing that moves it up
+// the ladder (`ControlStandingFacts` in control-status, over `controlNextStep`): Map a requirement,
+// or Map 14 more objectives where the requirements map some of them and no system covers the rest,
+// which opens Map a requirement with those objectives chosen; where every objective is covered on
+// some system and not on all, Map on R210-STD-CUSA, the first system by code it is short on, which
+// opens Map a requirement on the requirements allocated there and what the system lacks, or
+// Allocate to R210-STD-CUSA where none is allocated there, the system's own Allocate requirements
+// over the page (`AllocateRequirementsSurface` in system-requirements); Link evidence to the first
+// requirement that cites none, or, where evidence covers some objectives already, to the first that
+// covers one it does not (the control's objectives, `program_control_objectives` through
+// `useProgramControlObjectives` in control-objectives, say which); for evidence no assessor has
+// determined, or has determined on only some of the control's objectives, Add to assessment
+// campaign, Plan an assessment where no open campaign has a draft plan, or Open assessment campaign
+// once one's plan holds the control (for a control judged in part, the objectives nobody has judged
+// yet: `holds_unjudged` of `plan_control_holdings`), Open assessment findings for a determination
+// short of satisfied, Open product assessment for one the product made, and no step once it is
+// satisfied.
+
 import { useMemo, type ReactElement, type ReactNode } from "react";
 import {
   Absent,
@@ -127,24 +161,39 @@ export function ControlStatusKey({
 /**
  * A program's control baseline as one bar: each status its share of the baseline, in the key's
  * order and the map's marks, so the key that explains the map explains the bar. For a table cell
- * beside the number it stands for; the bar is named, and says each status with its count.
+ * beside the number it stands for, or under the key in the Overview's tray; the bar is named, and
+ * says each status with its count.
  */
 export function ControlStatusTally({
   status,
   label,
+  size = "large",
+  order = "key",
+  scale,
 }: {
   status: Pick<ProgramControlStatus, "total" | "counts">;
   /** The bar's name: whose baseline it is. */
   label: string;
+  /** `large` beside a number in a cell; `xlarge` where the bar is the reading, as in a tray. */
+  size?: "large" | "xlarge" | undefined;
+  /**
+   * `key`, the key's order, satisfied first; `climb`, the ladder's, what stopped under the first
+   * rung first and what reached the top last, under the rungs of a climb.
+   */
+  order?: "key" | "climb" | undefined;
+  /** The bar's length as a share of its box: its whole against the largest of a column's. */
+  scale?: number | undefined;
 }) {
   const { formatNumber } = useLedgerLocale();
-  const segments = KEY_ORDER.map((key): TallySegment => ({
-    key,
-    value: status.counts[key],
-    label: `${formatNumber(status.counts[key])} ${controlStatuses[key].label.toLowerCase()}`,
-    ...marks[key],
-  }));
-  return <Tally segments={segments} total={status.total} size="large" label={label} />;
+  const segments = (order === "climb" ? CONTROL_STATUS_ORDER : KEY_ORDER).map(
+    (key): TallySegment => ({
+      key,
+      value: status.counts[key],
+      label: `${formatNumber(status.counts[key])} ${controlStatuses[key].label.toLowerCase()}`,
+      ...marks[key],
+    }),
+  );
+  return <Tally segments={segments} total={status.total} size={size} label={label} scale={scale} />;
 }
 
 /**
@@ -250,7 +299,8 @@ export function ControlStandingFacts({
             standing ? (
               <StatusBadge statuses={controlStatuses} value={standing.status} />
             ) : (
-              <Absent label="Not in the control baseline" />
+              // A statement, not a missing value: said in words.
+              <Text color="color.text.subtle">Not in the control baseline</Text>
             )
           }
         </QueryValue>

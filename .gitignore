@@ -31,9 +31,6 @@ dist-ssr
 *.sln
 *.sw?
 
-docs/examples.superpowers/
-docs/examples
-Program Assurance UI Kit
 # Storybook
 storybook-static/
 

@@ -1,5 +1,11 @@
 import { RecordPreviewActions, RecordPreviewPanel } from "./record-preview";
-import { MissingRecord, QueryState, RecordActions, VersionName } from "./work-common";
+import {
+  MissingRecord,
+  QueryState,
+  RecordActions,
+  RecordHeading,
+  VersionName,
+} from "./work-common";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -26,7 +32,9 @@ import { useWorkspace } from "@/components/app/workspace";
 import { Page } from "@/components/app/shell";
 import { type DataRecord } from "@/lib/records";
 import { revisionStates } from "@/lib/status";
-import { RecordTrail, TrailLink } from "./record-trail";
+import { useActStanding } from "@/lib/program-roles";
+import { ProgramTrail } from "./record-trail";
+import { useProgramNames } from "./program-filter";
 import {
   EntityEditor,
   EntitySection,
@@ -63,6 +71,9 @@ const packageFacts: DisplayColumn[] = [
 export function Packages() {
   const query = useRows("authorization_packages"),
     versions = useRows("package_revisions");
+  // The register holds every program's packages: the Program column names each by name, by which
+  // it sorts, searches and filters.
+  const programs = useProgramNames();
   const workspace = useWorkspace(),
     navigate = useNavigate();
   const [creating, setCreating] = useState(false),
@@ -95,9 +106,24 @@ export function Packages() {
       },
     ];
   }, [versions.data]);
+  const program = useMemo<DisplayColumn>(
+    () => ({
+      key: "program_id",
+      label: "Program",
+      filter: true,
+      value: (row) => programs.names.get(String(row["program_id"])) ?? null,
+      render: (row) => <RelationName table="programs" id={row["program_id"] as string} />,
+    }),
+    [programs.names],
+  );
   const columns = useMemo<DisplayColumn[]>(
-    () => [{ key: "title", label: "Package" }, ...packageFacts, ...derived],
-    [derived],
+    () => [
+      { key: "title", label: "Package" },
+      program,
+      ...packageFacts.filter((fact) => fact.key !== "program_id"),
+      ...derived,
+    ],
+    [program, derived],
   );
   const writable = workspace.role !== "viewer";
   const create = (size: "small" | "medium") =>
@@ -138,7 +164,7 @@ export function Packages() {
         model="authorization_packages"
         fill
         rows={(query.data ?? []) as DataRecord[]}
-        queries={[query, versions]}
+        queries={[query, versions, programs.query]}
         columns={columns}
         onPreview={setPreview}
         selectedId={preview?.id}
@@ -213,16 +239,14 @@ export function PackageRecord({ id }: { id: string }) {
         {row ? (
           <>
             <PageHeader>
-              <RecordTrail current={row.title}>
-                <TrailLink to="/packages">Authorization packages</TrailLink>
-              </RecordTrail>
-              <PageHeader.Heading>
-                <PageHeader.Title>{row.title}</PageHeader.Title>
-              </PageHeader.Heading>
+              {/* In its program's work scope: the program's code › Authorization, whose Package
+                  tab lists it. */}
+              <ProgramTrail programId={row.program_id} part="Authorization" />
+              {/* A package records no status of its own: each version keeps its state. */}
+              <RecordHeading>{row.title}</RecordHeading>
               <PageHeader.Actions>
                 <RecordActions
                   table="authorization_packages"
-                  id={id}
                   onEdit={() => setEditing(row as DataRecord)}
                   editLabel="Edit authorization package"
                 />
@@ -264,6 +288,7 @@ export function PackageRecord({ id }: { id: string }) {
                   // so focus stays on the control the reader pressed.
                   <PackageVersion
                     id={selected.id}
+                    programId={row.program_id}
                     renderFrame={({ content, actions }) => (
                       <RecordPreviewPanel
                         title={`Version ${String(selected["version_number"])}`}
@@ -298,13 +323,19 @@ export function PackageRecord({ id }: { id: string }) {
 }
 function PackageVersion({
   id,
+  programId,
   renderFrame,
 }: {
   id: string;
+  /** The package's program, whose authorizing official records its decisions. */
+  programId: string;
   renderFrame: (frame: { content: ReactNode; actions: ReactNode }) => ReactNode;
 }) {
   const workspace = useWorkspace();
   const query = useRow("package_revisions", id);
+  // Where the program records an authorizing official, only they record a decision: anyone else
+  // reads why on the action, and theirs names them as its decision maker.
+  const signer = useActStanding(programId, "authorization_decision");
   const [edited, setEditing] = useState<DataRecord | null>(null);
   // The editor belongs to the version it opened on; stepping to another version leaves it.
   const editing = edited?.id === id ? edited : null;
@@ -428,8 +459,13 @@ function PackageVersion({
             <EntitySection
               showHeading
               table="authorization_decisions"
+              operation="Record authorization decision"
               appendOnly
               readOnly={version.state !== "published"}
+              addDisabledReason={signer.refusal ?? undefined}
+              {...(signer.readerPartyId
+                ? { initialValues: { decision_maker_party_id: signer.readerPartyId } }
+                : {})}
               description={
                 version.state !== "published"
                   ? "Publish this package version before recording an authorization decision."
@@ -457,6 +493,38 @@ function PackageVersion({
       </QueryState>
     ),
   });
+}
+
+/**
+ * An authorization decision's preview body: the decision in RMF's words, who made it and its days,
+ * then its rationale and its conditions as written. The Authorization decisions dashboard and a
+ * program's Authorization view share it.
+ */
+export function AuthorizationDecisionFacts({ record }: { record: DataRecord }) {
+  return (
+    <Stack space="space.250">
+      <ModelFacts
+        record={record}
+        table="authorization_decisions"
+        fields={[
+          { key: "decision", label: "Decision" },
+          {
+            key: "decision_maker_party_id",
+            label: "Decision maker",
+            kind: "person",
+            render: (row) => (
+              <RelationName table="parties" id={row["decision_maker_party_id"] as string} />
+            ),
+          },
+          { key: "decided_at", label: "Decided" },
+          { key: "effective_on", label: "Effective" },
+          { key: "expires_on", label: "Expires" },
+        ]}
+      />
+      <Described label="Rationale" text={record["rationale"]} />
+      <Described label="Conditions" text={record["conditions"]} />
+    </Stack>
+  );
 }
 
 /** The authorization dashboard: decisions on published package versions, and the packages ready
@@ -563,31 +631,7 @@ export function Briefing() {
                     />
                   }
                 >
-                  <Stack space="space.250">
-                    <ModelFacts
-                      record={current}
-                      table="authorization_decisions"
-                      fields={[
-                        { key: "decision", label: "Decision" },
-                        {
-                          key: "decision_maker_party_id",
-                          label: "Decision maker",
-                          kind: "person",
-                          render: (row) => (
-                            <RelationName
-                              table="parties"
-                              id={row["decision_maker_party_id"] as string}
-                            />
-                          ),
-                        },
-                        { key: "decided_at", label: "Decided" },
-                        { key: "effective_on", label: "Effective" },
-                        { key: "expires_on", label: "Expires" },
-                      ]}
-                    />
-                    <Described label="Rationale" text={current["rationale"]} />
-                    <Described label="Conditions" text={current["conditions"]} />
-                  </Stack>
+                  <AuthorizationDecisionFacts record={current} />
                 </RecordPreviewPanel>
               )}
             </Stack>
@@ -599,7 +643,7 @@ export function Briefing() {
                   {...(publishedPackages.length ? { count: publishedPackages.length } : {})}
                   empty={{
                     title: "No published package versions",
-                    description: "A package appears here once one of its versions is published.",
+                    description: "A package shows once one of its versions is published.",
                     action: (
                       <TextLink size="small" render={<Link to="/packages" />}>
                         Open authorization packages

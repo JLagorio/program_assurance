@@ -14,6 +14,7 @@ import { Route as BriefingRouteImport } from './routes/briefing'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as EvidenceRouteImport } from './routes/evidence'
+import { Route as GuidanceRouteImport } from './routes/guidance'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as ReviewQueueRouteImport } from './routes/review-queue'
 import { Route as RisksRouteImport } from './routes/risks'
@@ -43,8 +44,10 @@ import { Route as CatalogControlsControlIdRouteImport } from './routes/catalog_.
 import { Route as FindingsAssetsAssetIdRouteImport } from './routes/findings.assets.$assetId'
 import { Route as LibraryBusinessLinesIndexRouteImport } from './routes/library.business-lines.index'
 import { Route as LibraryBusinessLinesLineIdRouteImport } from './routes/library.business-lines.$lineId'
+import { Route as LibraryComponentSetsIndexRouteImport } from './routes/library.component-sets.index'
+import { Route as LibraryComponentSetsSetIdRouteImport } from './routes/library.component-sets.$setId'
 import { Route as LibraryComponentsIndexRouteImport } from './routes/library.components.index'
-import { Route as LibraryComponentsComponentKeyRouteImport } from './routes/library.components.$componentKey'
+import { Route as LibraryComponentsComponentIdRouteImport } from './routes/library.components.$componentId'
 import { Route as LibraryProductAssessmentsAssessmentIdRouteImport } from './routes/library.product-assessments.$assessmentId'
 import { Route as LibraryProductsIndexRouteImport } from './routes/library.products.index'
 import { Route as LibraryProductsProductKeyRouteImport } from './routes/library.products.$productKey'
@@ -99,6 +102,11 @@ const CatalogRoute = CatalogRouteImport.update({
 const EvidenceRoute = EvidenceRouteImport.update({
   id: '/evidence',
   path: '/evidence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidanceRoute = GuidanceRouteImport.update({
+  id: '/guidance',
+  path: '/guidance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProgramsRoute = ProgramsRouteImport.update({
@@ -249,15 +257,27 @@ const LibraryBusinessLinesLineIdRoute =
     path: '/library/business-lines/$lineId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const LibraryComponentSetsIndexRoute =
+  LibraryComponentSetsIndexRouteImport.update({
+    id: '/library/component-sets/',
+    path: '/library/component-sets/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LibraryComponentSetsSetIdRoute =
+  LibraryComponentSetsSetIdRouteImport.update({
+    id: '/library/component-sets/$setId',
+    path: '/library/component-sets/$setId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LibraryComponentsIndexRoute = LibraryComponentsIndexRouteImport.update({
   id: '/library/components/',
   path: '/library/components/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LibraryComponentsComponentKeyRoute =
-  LibraryComponentsComponentKeyRouteImport.update({
-    id: '/library/components/$componentKey',
-    path: '/library/components/$componentKey',
+const LibraryComponentsComponentIdRoute =
+  LibraryComponentsComponentIdRouteImport.update({
+    id: '/library/components/$componentId',
+    path: '/library/components/$componentId',
     getParentRoute: () => rootRouteImport,
   } as any)
 const LibraryProductAssessmentsAssessmentIdRoute =
@@ -440,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/campaigns': typeof CampaignsRouteWithChildren
   '/catalog': typeof CatalogRoute
   '/evidence': typeof EvidenceRoute
+  '/guidance': typeof GuidanceRoute
   '/programs': typeof ProgramsRouteWithChildren
   '/review-queue': typeof ReviewQueueRoute
   '/risks': typeof RisksRouteWithChildren
@@ -468,7 +489,8 @@ export interface FileRoutesByFullPath {
   '/catalog/controls/$controlId': typeof CatalogControlsControlIdRoute
   '/findings/assets/$assetId': typeof FindingsAssetsAssetIdRoute
   '/library/business-lines/$lineId': typeof LibraryBusinessLinesLineIdRoute
-  '/library/components/$componentKey': typeof LibraryComponentsComponentKeyRoute
+  '/library/component-sets/$setId': typeof LibraryComponentSetsSetIdRoute
+  '/library/components/$componentId': typeof LibraryComponentsComponentIdRoute
   '/library/product-assessments/$assessmentId': typeof LibraryProductAssessmentsAssessmentIdRoute
   '/library/products/$productKey': typeof LibraryProductsProductKeyRoute
   '/library/requirements/$definitionKey': typeof LibraryRequirementsDefinitionKeyRoute
@@ -494,6 +516,7 @@ export interface FileRoutesByFullPath {
   '/register/poam/$poamId': typeof RegisterPoamPoamIdRoute
   '/register/risks/$riskId': typeof RegisterRisksRiskIdRoute
   '/library/business-lines/': typeof LibraryBusinessLinesIndexRoute
+  '/library/component-sets/': typeof LibraryComponentSetsIndexRoute
   '/library/components/': typeof LibraryComponentsIndexRoute
   '/library/products/': typeof LibraryProductsIndexRoute
   '/library/requirements/': typeof LibraryRequirementsIndexRoute
@@ -508,6 +531,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof CampaignsRouteWithChildren
   '/catalog': typeof CatalogRoute
   '/evidence': typeof EvidenceRoute
+  '/guidance': typeof GuidanceRoute
   '/programs': typeof ProgramsRouteWithChildren
   '/review-queue': typeof ReviewQueueRoute
   '/risks': typeof RisksRouteWithChildren
@@ -536,7 +560,8 @@ export interface FileRoutesByTo {
   '/catalog/controls/$controlId': typeof CatalogControlsControlIdRoute
   '/findings/assets/$assetId': typeof FindingsAssetsAssetIdRoute
   '/library/business-lines/$lineId': typeof LibraryBusinessLinesLineIdRoute
-  '/library/components/$componentKey': typeof LibraryComponentsComponentKeyRoute
+  '/library/component-sets/$setId': typeof LibraryComponentSetsSetIdRoute
+  '/library/components/$componentId': typeof LibraryComponentsComponentIdRoute
   '/library/product-assessments/$assessmentId': typeof LibraryProductAssessmentsAssessmentIdRoute
   '/library/products/$productKey': typeof LibraryProductsProductKeyRoute
   '/library/requirements/$definitionKey': typeof LibraryRequirementsDefinitionKeyRoute
@@ -562,6 +587,7 @@ export interface FileRoutesByTo {
   '/register/poam/$poamId': typeof RegisterPoamPoamIdRoute
   '/register/risks/$riskId': typeof RegisterRisksRiskIdRoute
   '/library/business-lines': typeof LibraryBusinessLinesIndexRoute
+  '/library/component-sets': typeof LibraryComponentSetsIndexRoute
   '/library/components': typeof LibraryComponentsIndexRoute
   '/library/products': typeof LibraryProductsIndexRoute
   '/library/requirements': typeof LibraryRequirementsIndexRoute
@@ -577,6 +603,7 @@ export interface FileRoutesById {
   '/campaigns': typeof CampaignsRouteWithChildren
   '/catalog': typeof CatalogRoute
   '/evidence': typeof EvidenceRoute
+  '/guidance': typeof GuidanceRoute
   '/programs': typeof ProgramsRouteWithChildren
   '/review-queue': typeof ReviewQueueRoute
   '/risks': typeof RisksRouteWithChildren
@@ -605,7 +632,8 @@ export interface FileRoutesById {
   '/catalog_/controls/$controlId': typeof CatalogControlsControlIdRoute
   '/findings/assets/$assetId': typeof FindingsAssetsAssetIdRoute
   '/library/business-lines/$lineId': typeof LibraryBusinessLinesLineIdRoute
-  '/library/components/$componentKey': typeof LibraryComponentsComponentKeyRoute
+  '/library/component-sets/$setId': typeof LibraryComponentSetsSetIdRoute
+  '/library/components/$componentId': typeof LibraryComponentsComponentIdRoute
   '/library/product-assessments/$assessmentId': typeof LibraryProductAssessmentsAssessmentIdRoute
   '/library/products/$productKey': typeof LibraryProductsProductKeyRoute
   '/library/requirements/$definitionKey': typeof LibraryRequirementsDefinitionKeyRoute
@@ -631,6 +659,7 @@ export interface FileRoutesById {
   '/register/poam/$poamId': typeof RegisterPoamPoamIdRoute
   '/register/risks/$riskId': typeof RegisterRisksRiskIdRoute
   '/library/business-lines/': typeof LibraryBusinessLinesIndexRoute
+  '/library/component-sets/': typeof LibraryComponentSetsIndexRoute
   '/library/components/': typeof LibraryComponentsIndexRoute
   '/library/products/': typeof LibraryProductsIndexRoute
   '/library/requirements/': typeof LibraryRequirementsIndexRoute
@@ -647,6 +676,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/catalog'
     | '/evidence'
+    | '/guidance'
     | '/programs'
     | '/review-queue'
     | '/risks'
@@ -675,7 +705,8 @@ export interface FileRouteTypes {
     | '/catalog/controls/$controlId'
     | '/findings/assets/$assetId'
     | '/library/business-lines/$lineId'
-    | '/library/components/$componentKey'
+    | '/library/component-sets/$setId'
+    | '/library/components/$componentId'
     | '/library/product-assessments/$assessmentId'
     | '/library/products/$productKey'
     | '/library/requirements/$definitionKey'
@@ -701,6 +732,7 @@ export interface FileRouteTypes {
     | '/register/poam/$poamId'
     | '/register/risks/$riskId'
     | '/library/business-lines/'
+    | '/library/component-sets/'
     | '/library/components/'
     | '/library/products/'
     | '/library/requirements/'
@@ -715,6 +747,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/catalog'
     | '/evidence'
+    | '/guidance'
     | '/programs'
     | '/review-queue'
     | '/risks'
@@ -743,7 +776,8 @@ export interface FileRouteTypes {
     | '/catalog/controls/$controlId'
     | '/findings/assets/$assetId'
     | '/library/business-lines/$lineId'
-    | '/library/components/$componentKey'
+    | '/library/component-sets/$setId'
+    | '/library/components/$componentId'
     | '/library/product-assessments/$assessmentId'
     | '/library/products/$productKey'
     | '/library/requirements/$definitionKey'
@@ -769,6 +803,7 @@ export interface FileRouteTypes {
     | '/register/poam/$poamId'
     | '/register/risks/$riskId'
     | '/library/business-lines'
+    | '/library/component-sets'
     | '/library/components'
     | '/library/products'
     | '/library/requirements'
@@ -783,6 +818,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/catalog'
     | '/evidence'
+    | '/guidance'
     | '/programs'
     | '/review-queue'
     | '/risks'
@@ -811,7 +847,8 @@ export interface FileRouteTypes {
     | '/catalog_/controls/$controlId'
     | '/findings/assets/$assetId'
     | '/library/business-lines/$lineId'
-    | '/library/components/$componentKey'
+    | '/library/component-sets/$setId'
+    | '/library/components/$componentId'
     | '/library/product-assessments/$assessmentId'
     | '/library/products/$productKey'
     | '/library/requirements/$definitionKey'
@@ -837,6 +874,7 @@ export interface FileRouteTypes {
     | '/register/poam/$poamId'
     | '/register/risks/$riskId'
     | '/library/business-lines/'
+    | '/library/component-sets/'
     | '/library/components/'
     | '/library/products/'
     | '/library/requirements/'
@@ -852,6 +890,7 @@ export interface RootRouteChildren {
   CampaignsRoute: typeof CampaignsRouteWithChildren
   CatalogRoute: typeof CatalogRoute
   EvidenceRoute: typeof EvidenceRoute
+  GuidanceRoute: typeof GuidanceRoute
   ProgramsRoute: typeof ProgramsRouteWithChildren
   ReviewQueueRoute: typeof ReviewQueueRoute
   RisksRoute: typeof RisksRouteWithChildren
@@ -876,13 +915,15 @@ export interface RootRouteChildren {
   CatalogControlsControlIdRoute: typeof CatalogControlsControlIdRoute
   FindingsAssetsAssetIdRoute: typeof FindingsAssetsAssetIdRoute
   LibraryBusinessLinesLineIdRoute: typeof LibraryBusinessLinesLineIdRoute
-  LibraryComponentsComponentKeyRoute: typeof LibraryComponentsComponentKeyRoute
+  LibraryComponentSetsSetIdRoute: typeof LibraryComponentSetsSetIdRoute
+  LibraryComponentsComponentIdRoute: typeof LibraryComponentsComponentIdRoute
   LibraryProductAssessmentsAssessmentIdRoute: typeof LibraryProductAssessmentsAssessmentIdRoute
   LibraryProductsProductKeyRoute: typeof LibraryProductsProductKeyRoute
   LibraryRequirementsDefinitionKeyRoute: typeof LibraryRequirementsDefinitionKeyRoute
   RegisterPoamPoamIdRoute: typeof RegisterPoamPoamIdRoute
   RegisterRisksRiskIdRoute: typeof RegisterRisksRiskIdRoute
   LibraryBusinessLinesIndexRoute: typeof LibraryBusinessLinesIndexRoute
+  LibraryComponentSetsIndexRoute: typeof LibraryComponentSetsIndexRoute
   LibraryComponentsIndexRoute: typeof LibraryComponentsIndexRoute
   LibraryProductsIndexRoute: typeof LibraryProductsIndexRoute
   LibraryRequirementsIndexRoute: typeof LibraryRequirementsIndexRoute
@@ -923,6 +964,13 @@ declare module '@tanstack/react-router' {
       path: '/evidence'
       fullPath: '/evidence'
       preLoaderRoute: typeof EvidenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guidance': {
+      id: '/guidance'
+      path: '/guidance'
+      fullPath: '/guidance'
+      preLoaderRoute: typeof GuidanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/programs': {
@@ -1128,6 +1176,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryBusinessLinesLineIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/library/component-sets/': {
+      id: '/library/component-sets/'
+      path: '/library/component-sets'
+      fullPath: '/library/component-sets/'
+      preLoaderRoute: typeof LibraryComponentSetsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/component-sets/$setId': {
+      id: '/library/component-sets/$setId'
+      path: '/library/component-sets/$setId'
+      fullPath: '/library/component-sets/$setId'
+      preLoaderRoute: typeof LibraryComponentSetsSetIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/library/components/': {
       id: '/library/components/'
       path: '/library/components'
@@ -1135,11 +1197,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryComponentsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/library/components/$componentKey': {
-      id: '/library/components/$componentKey'
-      path: '/library/components/$componentKey'
-      fullPath: '/library/components/$componentKey'
-      preLoaderRoute: typeof LibraryComponentsComponentKeyRouteImport
+    '/library/components/$componentId': {
+      id: '/library/components/$componentId'
+      path: '/library/components/$componentId'
+      fullPath: '/library/components/$componentId'
+      preLoaderRoute: typeof LibraryComponentsComponentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library/product-assessments/$assessmentId': {
@@ -1455,6 +1517,7 @@ const rootRouteChildren: RootRouteChildren = {
   CampaignsRoute: CampaignsRouteWithChildren,
   CatalogRoute: CatalogRoute,
   EvidenceRoute: EvidenceRoute,
+  GuidanceRoute: GuidanceRoute,
   ProgramsRoute: ProgramsRouteWithChildren,
   ReviewQueueRoute: ReviewQueueRoute,
   RisksRoute: RisksRouteWithChildren,
@@ -1479,7 +1542,8 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogControlsControlIdRoute: CatalogControlsControlIdRoute,
   FindingsAssetsAssetIdRoute: FindingsAssetsAssetIdRoute,
   LibraryBusinessLinesLineIdRoute: LibraryBusinessLinesLineIdRoute,
-  LibraryComponentsComponentKeyRoute: LibraryComponentsComponentKeyRoute,
+  LibraryComponentSetsSetIdRoute: LibraryComponentSetsSetIdRoute,
+  LibraryComponentsComponentIdRoute: LibraryComponentsComponentIdRoute,
   LibraryProductAssessmentsAssessmentIdRoute:
     LibraryProductAssessmentsAssessmentIdRoute,
   LibraryProductsProductKeyRoute: LibraryProductsProductKeyRoute,
@@ -1487,6 +1551,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterPoamPoamIdRoute: RegisterPoamPoamIdRoute,
   RegisterRisksRiskIdRoute: RegisterRisksRiskIdRoute,
   LibraryBusinessLinesIndexRoute: LibraryBusinessLinesIndexRoute,
+  LibraryComponentSetsIndexRoute: LibraryComponentSetsIndexRoute,
   LibraryComponentsIndexRoute: LibraryComponentsIndexRoute,
   LibraryProductsIndexRoute: LibraryProductsIndexRoute,
   LibraryRequirementsIndexRoute: LibraryRequirementsIndexRoute,

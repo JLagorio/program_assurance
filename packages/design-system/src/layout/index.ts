@@ -44,16 +44,28 @@ export {
   PageHeader,
   PageHeaderActions,
   PageHeaderDescription,
+  PageHeaderFacts,
   PageHeaderHeading,
   PageHeaderLead,
+  PageHeaderSlot,
+  PageHeaderStanding,
   PageHeaderTitle,
   type PageHeaderActionsProps,
   type PageHeaderDescriptionProps,
+  type PageHeaderFactsProps,
   type PageHeaderHeadingProps,
   type PageHeaderLeadProps,
   type PageHeaderProps,
+  type PageHeaderSlotAdvance,
+  type PageHeaderSlotMore,
+  type PageHeaderSlotProps,
+  type PageHeaderSlotSign,
+  type PageHeaderSlotWaiting,
+  type PageHeaderStandingDate,
+  type PageHeaderStandingProps,
   type PageHeaderTitleProps,
 } from "./page-header";
+export { FootBar, type FootBarProps } from "./foot-bar";
 export { PageSkeleton, type PageSkeletonProps, type PageSkeletonVariant } from "./page-skeleton";
 export {
   Section,

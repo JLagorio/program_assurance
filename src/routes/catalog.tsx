@@ -1,4 +1,14 @@
+// The Library's Frameworks: the control catalog an administrator loads, in four line tabs whose
+// choice the address keeps (`tab`), each reading the edition the address names (`edition`, the
+// newest published unsaid). Controls is the edition's register, a page at a time from the server,
+// with the edition's Select first among its filters. Baselines (framework-baselines.tsx) is the
+// edition by control family against its reference baselines, a `Chart.Heatmap` whose cells open
+// Controls asked for what they count (`catalogControlsSearch`), then the programs whose control
+// baselines start from each baseline; it is the page's one tab that is not a collection. CCIs and
+// Sources are registers whose records have no page, so their names open their previews.
+
 import { ControlInspector } from "@/components/prototype/library-controls";
+import { FrameworkBaselines } from "@/components/prototype/framework-baselines";
 import { ProductCollection } from "@/components/prototype/product-collection";
 import { useServerCollection, vocabularyOptions } from "@/components/prototype/collection-question";
 import {
@@ -9,25 +19,25 @@ import {
   useOpenRecord,
 } from "@/components/prototype/record-preview";
 import { EmptyMessage, QueryState } from "@/components/prototype/work-common";
+import { ModelTable, type DisplayColumn } from "@/components/prototype/record-tools";
+import type { DataRecord } from "@/lib/records";
 import { Constants } from "@/lib/database.types";
 import { idSet, useRows, type Row } from "@/lib/models";
 import { labelFor } from "@/lib/records";
+import { registerViews } from "@/lib/register-views";
 import { serverRead, type ServerRow } from "@/lib/server-table";
 import { cciStatuses, controlPublicationStatuses, referenceResolutionStatuses } from "@/lib/status";
 import { Page } from "@/components/app/shell";
 import { StatusBadge } from "@/components/app/status";
 import {
   Absent,
-  Badge,
   DataTable,
   DateTime,
   Id,
-  Inline,
   Inspector,
   KeyValue,
   PageHeader,
   Prose,
-  Section,
   Select,
   SelectContent,
   SelectItem,
@@ -44,7 +54,7 @@ import {
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 
-const catalogTabs = ["Controls", "CCIs", "Sources"] as const;
+const catalogTabs = ["Controls", "Baselines", "CCIs", "Sources"] as const;
 type CatalogTab = (typeof catalogTabs)[number];
 
 export const Route = createFileRoute("/catalog")({
@@ -62,7 +72,7 @@ export const Route = createFileRoute("/catalog")({
       return tab && tab !== "Controls" ? { tab } : {};
     })(),
   }),
-  head: () => ({ meta: [{ title: "Catalog — Program Assurance" }] }),
+  head: () => ({ meta: [{ title: "Frameworks — Program Assurance" }] }),
   component: CatalogPage,
 });
 
@@ -100,11 +110,33 @@ function CatalogPage() {
     [revisions.data],
   );
   const current = editions.find((row) => row.id === edition) ?? editions[0];
+  // The edition the Controls and Baselines tabs read, first among their filters.
+  const editionSelect = (
+    <Select
+      value={current?.id ?? ""}
+      onValueChange={(value) => {
+        if (value) void navigate({ search: (previous) => ({ ...previous, edition: value }) });
+      }}
+    >
+      <SelectTrigger aria-label="Catalog edition" size="small">
+        <SelectValue placeholder="Catalog edition">
+          {current ? `${catalogTitle(current)} · ${current.version}` : "Catalog edition"}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {editions.map((row) => (
+          <SelectItem key={row.id} value={row.id}>
+            {catalogTitle(row)} · {row.version}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
   return (
     <Page>
       <PageHeader>
         <PageHeader.Heading>
-          <PageHeader.Title>Catalog</PageHeader.Title>
+          <PageHeader.Title>Frameworks</PageHeader.Title>
         </PageHeader.Heading>
       </PageHeader>
       <Tabs
@@ -117,7 +149,7 @@ function CatalogPage() {
           });
         }}
       >
-        <TabsList variant="line" aria-label="Catalog views">
+        <TabsList variant="line" aria-label="Framework views">
           {catalogTabs.map((name) => (
             // A register's tabs name its views; how many rows each holds is the table's to say.
             <TabsTrigger key={name} value={name}>
@@ -133,31 +165,13 @@ function CatalogPage() {
                 selectedId={control?.id}
                 onSelect={setControl}
                 onDisplayedRowsChange={setDisplayedControls}
-                editionSelect={
-                  <Select
-                    value={current?.id ?? ""}
-                    onValueChange={(value) => {
-                      if (value)
-                        void navigate({ search: (previous) => ({ ...previous, edition: value }) });
-                    }}
-                  >
-                    <SelectTrigger aria-label="Catalog edition" size="small">
-                      <SelectValue placeholder="Catalog edition">
-                        {current
-                          ? `${catalogTitle(current)} · ${current.version}`
-                          : "Catalog edition"}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {editions.map((row) => (
-                        <SelectItem key={row.id} value={row.id}>
-                          {catalogTitle(row)} · {row.version}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                }
+                editionSelect={editionSelect}
               />
+            </QueryState>
+          )}
+          {tab === "Baselines" && (
+            <QueryState queries={[revisions, catalogs]}>
+              <FrameworkBaselines edition={current?.id} editionSelect={editionSelect} />
             </QueryState>
           )}
           {tab === "CCIs" && <CciTable />}
@@ -343,7 +357,7 @@ function CatalogControls({
     // the row's controls are named by code and title, also once a narrow frame folds the code.
     rowLabel: (row) => `${row.code} · ${row.title}`,
     label: "Catalog controls",
-    view: "live-library-controls-v2",
+    view: registerViews.catalogControls,
     resizable: true,
     reorderable: true,
   });
@@ -587,58 +601,99 @@ function sourceName(uri: string) {
   }
 }
 
+/** What a reference source is: one the publisher issues, or a copy or a transcription of one. */
+const sourceKinds = { true: "Authoritative", false: "Mirror or derived" } as const;
+
+/** The Sources register's columns, one list for every render. */
+const sourceColumns: DisplayColumn[] = [
+  // The authority is in the title's own words (NIST, DISA) and whole in the preview.
+  { key: "title", label: "Source" },
+  {
+    key: "kind",
+    label: "Kind",
+    kind: "category",
+    width: 160,
+    value: (row) => sourceKinds[row["authoritative"] ? "true" : "false"],
+  },
+  {
+    key: "file",
+    label: "File",
+    width: 240,
+    value: (row) => sourceName(String(row["source_uri"] ?? "")),
+    render: (row) => (
+      <TextLink href={String(row["source_uri"])} newTab>
+        {sourceName(String(row["source_uri"]))}
+      </TextLink>
+    ),
+  },
+];
+
+/**
+ * The reference sources the catalog's publications were read from, one line a source: its title,
+ * whether it is the publisher's own, and the file it was read from. Its authority, what the
+ * workspace may do with it (its rights) and how it was read (its notes) are its preview's.
+ */
 function SourcesList() {
   const sources = useRows("ref_sources", undefined, {
     columns: ["id", "title", "authority", "source_uri", "authoritative", "rights", "notes"],
   });
+  const [preview, setPreview] = useState<DataRecord | null>(null);
+  const [displayed, setDisplayed] = useState<DataRecord[]>([]);
+  const shown = preview ? (sources.data?.find((row) => row.id === preview.id) ?? null) : null;
   return (
-    <QueryState queries={[sources]}>
-      <Stack space="space.300">
-        {sources.data?.length ? (
-          sources.data.map((source) => (
-            <Section key={source.id}>
-              <Section.Header divided>
-                <Section.Heading>
-                  <Inline space="space.100" alignBlock="baseline" shouldWrap>
-                    <Section.Title>{source.title}</Section.Title>
-                    <Badge
-                      variant="secondary"
-                      size="xsmall"
-                      tone={source.authoritative ? "success" : "warning"}
-                    >
-                      {source.authoritative ? "Authoritative source" : "Mirror or derived source"}
-                    </Badge>
-                  </Inline>
-                </Section.Heading>
-              </Section.Header>
-              <KeyValue.Group>
-                <KeyValue label="Authority">{source.authority}</KeyValue>
-                <KeyValue label="Source" wrap>
-                  <TextLink href={source.source_uri} newTab>
-                    {sourceName(source.source_uri)}
-                  </TextLink>
-                </KeyValue>
-                {source.rights && (
-                  <KeyValue label="Rights" wrap>
-                    {source.rights}
-                  </KeyValue>
-                )}
-                {source.notes && (
-                  <KeyValue label="Notes" wrap>
-                    {source.notes}
-                  </KeyValue>
-                )}
-              </KeyValue.Group>
-            </Section>
-          ))
-        ) : (
-          <EmptyMessage
-            illustration="document"
-            title="No reference sources"
-            description="Reference sources appear here once a pinned publication is imported."
-          />
-        )}
-      </Stack>
-    </QueryState>
+    <>
+      <ModelTable
+        model="ref_sources"
+        queries={[sources]}
+        rows={(sources.data ?? []) as DataRecord[]}
+        columns={sourceColumns}
+        selectedId={preview?.id}
+        onPreview={setPreview}
+        onDisplayedRowsChange={setDisplayed}
+        fill
+        searchLabel="Find sources"
+        noun={{ one: "source", other: "sources" }}
+        view="catalog-sources"
+        empty={{
+          illustration: "document",
+          title: "No reference sources",
+          description: "A source appears once its publication is imported.",
+        }}
+      />
+      {preview && shown && (
+        <RecordPreviewPanel
+          title={shown.title}
+          label="Reference source preview"
+          defaultWidth={560}
+          onClose={() => setPreview(null)}
+          navigation={
+            <RecordPreviewActions
+              table="ref_sources"
+              record={preview}
+              rows={displayed}
+              onSelect={setPreview}
+            />
+          }
+        >
+          <Stack space="space.200">
+            <KeyValue.Group>
+              <KeyValue label="Authority" wrap>
+                {shown.authority}
+              </KeyValue>
+              <KeyValue label="Kind">
+                {sourceKinds[shown.authoritative ? "true" : "false"]}
+              </KeyValue>
+              <KeyValue label="File" wrap>
+                <TextLink href={shown.source_uri} newTab>
+                  {sourceName(shown.source_uri)}
+                </TextLink>
+              </KeyValue>
+            </KeyValue.Group>
+            {shown.rights && <Prose label="Rights">{shown.rights}</Prose>}
+            {shown.notes && <Prose label="Notes">{shown.notes}</Prose>}
+          </Stack>
+        </RecordPreviewPanel>
+      )}
+    </>
   );
 }

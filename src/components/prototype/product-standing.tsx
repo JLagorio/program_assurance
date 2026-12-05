@@ -1,3 +1,26 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// A product's Overview opens the same way, `ProductStandingTray` in product-standing: the controls
+// satisfied in every configuration, over a card a scope (the core, then each configuration) with
+// how many it satisfies and one `Tally` of its statuses; a version nobody assessed says so in an
+// Alert whose action opens the version that was.
+//
+// A product's Assessment tab says what the version gives by configuration: a band (Controls,
+// Satisfied in every configuration, Differ by configuration, which opens the List at those, and
+// Covered by no configuration), then a heading beside Show as, Configurations or List
+// (`show=list`). Configurations is the key of the product statuses over one `Card` a scope, the
+// core and then each configuration, with how many controls it satisfies and how many its elements
+// cover, over a strip a mark a control; the counts differ by scope, so the key names the statuses
+// alone. List is the controls as a register with a status column for the core and for each
+// configuration, Across configurations (Same in every configuration, Differs by configuration) and
+// Control family, each a filter, under `product-assessment`. The assessment it reads is a collapsed
+// Details Section, above which Product assessments is a Section with the version's assessments as a
+// compact collection (the assessment, its State, Control baseline, Assessor and Completed day) and
+// Create product assessment as its small secondary, a Dialog with Title, Control baseline and
+// Assessor. One read answers the tab, `product_control_status`. Reference: product-standing.
+
 import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
@@ -106,20 +129,35 @@ const coveredNowhere = (answer: ProductControlStatusAnswer) =>
     ),
   ).length;
 
-/** A scope's controls as one bar, each status its share, in the key's order and the map's marks. */
-function ScopeTally({ scope, total }: { scope: Scope; total: number }) {
+/**
+ * A scope's controls as one bar, each status its share, in the key's order and the map's marks:
+ * on a card here, and beside the number in a row of the Portfolio's hierarchy.
+ */
+export function ProductStatusTally({
+  counts,
+  total,
+  label,
+}: {
+  counts: ProductControlCounts;
+  total: number;
+  /** The bar's name: whose controls they are. */
+  label: string;
+}) {
   const { formatNumber } = useLedgerLocale();
   const segments = KEY_ORDER.map((key): TallySegment => ({
     key,
-    value: scope.counts[key],
-    label: `${formatNumber(scope.counts[key])} ${productControlStatuses[key].label.toLowerCase()}`,
+    value: counts[key],
+    label: `${formatNumber(counts[key])} ${productControlStatuses[key].label.toLowerCase()}`,
     ...marks[key],
   }));
+  return <Tally segments={segments} total={total} size="large" label={label} />;
+}
+
+function ScopeTally({ scope, total }: { scope: Scope; total: number }) {
   return (
-    <Tally
-      segments={segments}
+    <ProductStatusTally
+      counts={scope.counts}
       total={total}
-      size="large"
       label={`Controls of ${scope.name} by status`}
     />
   );
@@ -483,7 +521,7 @@ export function ProductAssessmentTab({
           <EmptyMessage
             illustration="document"
             title="Nothing assessed yet"
-            description="Pin library components to this version's elements, then publish a product assessment to say what the product gives."
+            description="Pin library components to elements, then publish a product assessment."
           />
           {assessments}
         </Stack>

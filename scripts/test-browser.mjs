@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { createClient } from "@supabase/supabase-js";
+import { removeDisposableTenant } from "./tests/local-workspace.mjs";
 
 const dockerEnv = {
   ...process.env,
@@ -126,11 +127,12 @@ try {
   const programId = await save("programs");
   await page.goto(`${origin}/programs/${programId}`);
   await page.getByRole("heading", { name: "Browser validation program", exact: true }).waitFor();
-  await action(page, "Edit program");
+  // The program's edit is its header's one primary; the dialog's primary says the same words.
+  await page.getByRole("button", { name: "Edit program", exact: true }).click();
   await control("Description").fill(
     "Saved through the original prototype using the Supabase model.",
   );
-  await page.getByRole("button", { name: "Edit program", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Edit program", exact: true }).click();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   const prototypeSave = await client
     .from("programs")
@@ -219,7 +221,7 @@ try {
   await page.getByRole("button", { name: "Edit program", exact: true }).click();
   await page
     .getByRole("alert")
-    .filter({ hasText: "This record changed in another session" })
+    .filter({ hasText: "This program changed in another session" })
     .waitFor();
   assert.equal(await control("Name").inputValue(), "Unsaved stale draft");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -259,6 +261,7 @@ try {
     "/catalog",
     "/profiles",
     "/library/components",
+    "/library/component-sets",
     "/vendors",
     "/schema",
   ]) {
@@ -294,33 +297,11 @@ try {
       .from("evidence_versions")
       .select("storage_object_name")
       .eq("tenant_id", tenantId);
+    // Every row the test's own workspace holds goes with it, whatever the app wrote as the test used
+    // it (opening the program records a visit in assurance_navigation_items), as the suites on
+    // localWorkspace clean up.
     try {
-      execFileSync(
-        "docker",
-        [
-          "exec",
-          "-i",
-          "supabase_db_program-assurance",
-          "psql",
-          "-X",
-          "-q",
-          "-v",
-          "ON_ERROR_STOP=1",
-          "-v",
-          `tenant_id=${tenantId}`,
-          "-U",
-          "postgres",
-          "-d",
-          "postgres",
-        ],
-        {
-          env: dockerEnv,
-          encoding: "utf8",
-          stdio: ["pipe", "pipe", "pipe"],
-          input:
-            "begin; delete from public.evidence_versions where tenant_id = :'tenant_id'::uuid; delete from public.evidence_artifacts where tenant_id = :'tenant_id'::uuid; delete from public.systems where tenant_id = :'tenant_id'::uuid; delete from public.programs where tenant_id = :'tenant_id'::uuid; delete from public.tenants where id = :'tenant_id'::uuid; commit;",
-        },
-      );
+      removeDisposableTenant({ tenantId, userId, email, dockerEnv });
     } catch (error) {
       cleanupErrors.push(error.message);
     }

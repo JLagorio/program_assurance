@@ -1,5 +1,42 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// Loading, errors and retry go through `QueryState` in work-common, which keeps stale content
+// usable after a failed refresh; libraries recover the same way. A record page and each retained
+// tab panel is a failure region (`QueryState region`; `RetainedTabPanels` makes every panel one,
+// through failure-region): each QueryState and ProductCollection inside hands its failures to the
+// region's one alert, whose Retry refetches all of them, and a block with nothing to show keeps its
+// place with a quiet Could not load. A strip of plain `TabsContent` wraps each panel in `QueryState
+// region`. Reads whose values say Could not load in place (`QueryValue`) hand their failures to the
+// region through `ReportFailures` in work-common, and `QueryState` is never drawn inside a value or
+// a cell. The page's region also says the reads its header and Details are drawn from, the record's
+// own first (as its `queries`, or through `ReportFailures` beside them), and a program's focused
+// view is such a page: its blocks hand their failures to the page's one alert. Reference: the task
+// record (src/routes/tasks.$taskId.tsx), and the program sub-records in program-record. The Details
+// render in the page's or the tab's region, so they hand their failures to its alert too; a block
+// drawn through a portal (a dialog, a preview panel) says its own. A related record's name in a
+// value or a cell is `RelationName` from record-tools, never a QueryState of its own. `Empty`
+// describes an empty region (`size="compact"` in a small one); `Absent` describes a missing scalar,
+// heard as "Not recorded" unless a `label` says more ("Not available" for a record the reader
+// cannot see, "No due date"). A screen never writes a dash, "Not recorded" or "Unassigned" in place
+// of a value; a row value that feeds search and sort stays null, and its cell draws Absent. Words
+// stay only where the value is itself a statement (No versions, Tailored out). A status, state,
+// severity or impact renders through the components in status over the one map in src/lib/status
+// (src/lib/status.ts), and `c.status` takes the same vocabulary; a screen keeps no tone mapper of
+// its own. Every date goes through `DateTime` or the `LedgerProvider` formatters in the reader's
+// zone, never `toLocaleString` or a raw ISO string. A due date, an expiry or a milestone's planned
+// date is the kit's `DateLabel`, through `DueDate` in work-common for work that can be done or
+// cancelled: overdue, due today and due soon say so beside the date while the work is open.
+//
+// Where only text fits (a Stat tile's note, a trace node's line), `useDueSaying` in work-common
+// gives the same words and tone: a remediation's band reads "Due Oct 6, 2026 · Overdue".
+//
+// A failure is never a blank table, and a load in progress is never an empty state.
+
 import { productRecordNoun } from "@/lib/product-records";
 import {
+  Children,
   useCallback,
   useContext,
   useEffect,
@@ -11,6 +48,7 @@ import {
 } from "react";
 import {
   Absent,
+  EmptySeat,
   Alert,
   AlertAction,
   AlertDescription,
@@ -21,8 +59,6 @@ import {
   DateTime,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLinkItem,
   DropdownMenuTrigger,
   Empty,
   EmptyContent,
@@ -31,6 +67,7 @@ import {
   EmptyIllustration,
   EmptyMedia,
   EmptyTitle,
+  Inline,
   KeyValue,
   LinkButton,
   PageHeader,
@@ -40,6 +77,7 @@ import {
   TextLink,
   VisuallyHidden,
   announce,
+  useLedgerLocale,
   type EmptyIllustrationKind,
   type KeyValueLabelWidth,
 } from "@ledger/design-system";
@@ -58,6 +96,7 @@ import { VocabularyValue } from "@/components/app/status";
 import { type DataRecord, type RecordValue } from "@/lib/records";
 import { neutralVocabulary, vocabularyForValue, type StatusVocabulary } from "@/lib/status";
 import { useRow, type TableName } from "@/lib/models";
+import { NO_OWNER } from "@/lib/owner-assign";
 
 /**
  * A stored status looked up by its value alone.
@@ -384,6 +423,7 @@ const missingRecordDestinations = {
   "/packages": "Open authorization packages",
   "/profiles": "Open profiles",
   "/library/components": "Open components",
+  "/library/component-sets": "Open component sets",
   "/library/business-lines": "Open business lines",
   "/library/products": "Open products",
   "/library/requirements": "Open requirements",
@@ -469,8 +509,14 @@ const isNothing = (value: ReactNode) =>
 /** Past this many characters a label outgrows KeyValue's `default` label column. */
 const LONG_LABEL = 14;
 
+/** A missing owner, as a fact says it: the empty seat in warning words, never a silent dash. */
+export function NoOwner() {
+  return <EmptySeat label={NO_OWNER} />;
+}
+
 /**
- * A record's facts as one definition list: one label width, nothing as a labelled Absent. The
+ * A record's facts as one definition list, one label width. A fact with nothing to say is not
+ * drawn, since absence is silent, except a missing Owner, which says so in warning words. The
  * width is the kit's `default` unless a label is long, when the whole group takes `wide`.
  */
 export function DetailFacts({
@@ -480,65 +526,98 @@ export function DetailFacts({
   facts: [string, ReactNode][];
   labelWidth?: KeyValueLabelWidth | undefined;
 }) {
+  const drawn = facts.flatMap(([name, value]): [string, ReactNode][] =>
+    !isNothing(value) ? [[name, value]] : name === "Owner" ? [[name, <NoOwner />]] : [],
+  );
   const width =
-    labelWidth ?? (facts.some(([name]) => name.length > LONG_LABEL) ? "wide" : undefined);
+    labelWidth ?? (drawn.some(([name]) => name.length > LONG_LABEL) ? "wide" : undefined);
+  if (!drawn.length) return null;
   return (
     <KeyValue.Group {...(width === undefined ? {} : { labelWidth: width })}>
-      {facts.map(([name, value]) => (
+      {drawn.map(([name, value]) => (
         <KeyValue key={name} label={name} wrap>
-          {isNothing(value) ? <Absent /> : value}
+          {value}
         </KeyValue>
       ))}
     </KeyValue.Group>
   );
 }
+
 /**
- * A record page's one header menu: "Actions" with a chevron, the record's edit first, its other
- * commands after it, and Inspect record (the schema record) last. A viewer and a read-only record
- * keep the menu with Inspect record alone; `children` are drawn as given, so the caller decides
- * who sees a command (Create version, Publish version, Export OSCAL).
+ * A record page's name, its h1, with the record's status or state beside it where it has one, as a
+ * StatusBadge from the same vocabulary its Details use (a control's is its control status). The
+ * badge follows the name: on the name's line while the line holds both, else under it.
+ */
+export function RecordHeading({
+  children,
+  status,
+}: {
+  /** The record's name, in the words of the browser title. */
+  children: ReactNode;
+  /** The record's StatusBadge; a record with no status or state passes none. */
+  status?: ReactNode | undefined;
+}) {
+  return (
+    <PageHeader.Heading>
+      {status ? (
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <PageHeader.Title>{children}</PageHeader.Title>
+          {status}
+        </Inline>
+      ) : (
+        <PageHeader.Title>{children}</PageHeader.Title>
+      )}
+    </PageHeader.Heading>
+  );
+}
+
+/**
+ * A record page's header actions: the record's edit as its one primary, for a reader who may edit,
+ * then its other commands in one Actions menu. `children` are drawn as given, so the caller decides
+ * who sees a command (Create version, Publish version, Export OSCAL); a reader with no command sees
+ * no menu, and a viewer of a record with none sees nothing. The schema record is not here: Settings
+ * opens the schema inspector, under Diagnostics.
  */
 export function RecordActions({
   onEdit,
   table,
-  id,
   editLabel,
+  editDisabledReason,
   readOnly = false,
   children,
 }: {
-  /** Opens the record's edit; without it the menu has no edit. */
+  /** Opens the record's edit; without it the header has no primary. */
   onEdit?: (() => void) | undefined;
   table: string;
-  id: string;
   editLabel?: string | undefined;
+  /** Why the edit cannot open just now (the record is saving): it keeps its place and says so. */
+  editDisabledReason?: string | undefined;
   readOnly?: boolean | undefined;
-  /** The record's other commands, as DropdownMenuItems, between the edit and Inspect record. */
+  /** The record's other commands, as DropdownMenuItems and DropdownMenuLinkItems. */
   children?: ReactNode | undefined;
 }) {
   const workspace = useWorkspace();
+  const canEdit = onEdit && !readOnly && workspace.role !== "viewer";
+  // A command the caller leaves out is `false` or `null`, which draws nothing and counts for none.
+  const commands = Children.toArray(children).length > 0;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button iconAfter={<ChevronDown />}>Actions</Button>} />
-      <DropdownMenuContent align="end">
-        {onEdit && !readOnly && workspace.role !== "viewer" && (
-          <DropdownMenuItem onClick={onEdit}>
-            {editLabel ?? `Edit ${productRecordNoun(table)}`}
-          </DropdownMenuItem>
-        )}
-        {children}
-        <DropdownMenuLinkItem
-          closeOnClick
-          render={
-            <Link
-              to="/records/$collection/$recordId"
-              params={{ collection: table, recordId: id }}
-            />
-          }
+    <>
+      {canEdit && (
+        <Button
+          variant="primary"
+          onClick={onEdit}
+          {...(editDisabledReason ? { disabledReason: editDisabledReason } : {})}
         >
-          Inspect record
-        </DropdownMenuLinkItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {editLabel ?? `Edit ${productRecordNoun(table)}`}
+        </Button>
+      )}
+      {commands && (
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button iconAfter={<ChevronDown />}>Actions</Button>} />
+          <DropdownMenuContent align="end">{children}</DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </>
   );
 }
 
@@ -562,6 +641,35 @@ export function DueDate({
   const due = typeof value === "string" && value !== "" ? value : null;
   if (cancelled) return <DateTime value={due} format="date" absentLabel="No due date" />;
   return <DateLabel value={due} complete={done} format="date" absentLabel="No due date" />;
+}
+
+/** Where an open due day stands, in DateLabel's words and tone: "Overdue", "Due tomorrow". */
+export type DueSaying = { words: string; tone: "danger" | "warning" };
+
+/**
+ * DueDate's words, for a place that takes text alone (a Stat tile's note, a trace node's line):
+ * given a calendar day of open work ("2026-10-06"), "Overdue" in the danger tone before the
+ * reader's today, "Due today", "Due tomorrow" and "Due in 2 days" in the warning tone, and null for
+ * a later day or no day. The words are the kit's, so a band says what a DateLabel beside it says.
+ */
+export function useDueSaying() {
+  const { t, locale, zonedParts } = useLedgerLocale();
+  const { year, month, day } = zonedParts(Date.now());
+  return useCallback(
+    (value: string | null | undefined): DueSaying | null => {
+      const [y, m, d] = (value ?? "").slice(0, 10).split("-").map(Number);
+      if (!y || !m || !d) return null;
+      const days = Math.round(
+        (Date.UTC(y, m - 1, d) - Date.UTC(year, month - 1, day)) / 86_400_000,
+      );
+      if (days < 0) return { words: t("dateOverdue"), tone: "danger" };
+      if (days === 0) return { words: t("dateDueToday"), tone: "warning" };
+      if (days > 2) return null;
+      const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day");
+      return { words: t("dateDueSoon", { relative }), tone: "warning" };
+    },
+    [t, locale, year, month, day],
+  );
 }
 
 /**

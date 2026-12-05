@@ -1,8 +1,9 @@
-import { useRecordTitle } from "@/components/app/browser-title";
+import { useViewTitle } from "@/components/app/browser-title";
 import { Page, RecordPending } from "@/components/app/shell";
 import { QueryValue } from "@/components/prototype/library-shared";
 import { ProgramQueryState } from "@/components/prototype/program-shared";
-import { RecordTrail, TrailLink } from "@/components/prototype/record-trail";
+import { programViewPart } from "@/components/prototype/program-views";
+import { ProgramTrail } from "@/components/prototype/record-trail";
 import { MissingRecord } from "@/components/prototype/work-common";
 import { useRow, useRows } from "@/lib/models";
 import {
@@ -19,7 +20,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/programs/$programId_/export")({
-  head: () => ({ meta: [{ title: "Program — Program Assurance" }] }),
+  head: () => ({ meta: [{ title: "Program transfer — Program Assurance" }] }),
   pendingComponent: RecordPending,
   component: ProgramExport,
 });
@@ -28,7 +29,7 @@ function ProgramExport() {
   const { programId } = Route.useParams();
   const locale = useLedgerLocale();
   const program = useRow("programs", programId);
-  useRecordTitle("Program", program.data?.name);
+  useViewTitle("Program transfer", program.data?.name);
   const systems = useRows("systems", { program_id: programId });
   const requirements = useRows("engineering_requirements", { program_id: programId });
   const plans = useRows("ssp_revisions");
@@ -98,14 +99,9 @@ function ProgramExport() {
   return (
     <Page>
       <PageHeader>
-        <RecordTrail current="Program transfer">
-          <TrailLink to="/programs">Programs</TrailLink>
-          <TrailLink to="/programs/$programId" params={{ programId }}>
-            {record.code} · {record.name}
-          </TrailLink>
-        </RecordTrail>
+        <ProgramTrail programId={programId} part={programViewPart("Program transfer")} />
         <PageHeader.Heading>
-          <PageHeader.Title>{record.name}</PageHeader.Title>
+          <PageHeader.Title>Program transfer</PageHeader.Title>
         </PageHeader.Heading>
         <PageHeader.Actions>
           <Button
@@ -127,7 +123,7 @@ function ProgramExport() {
         )}
         <Section
           title="Record register"
-          description="A JSON file of the program and the records below. Evidence files and full OSCAL documents stay in their libraries."
+          description="A JSON file of the program and these records, without evidence files."
         >
           <Stat.Grid cols={4} role="group" aria-label="Records in the export">
             {collections.map((item) => (

@@ -1,3 +1,10 @@
+// From the product pattern contract (docs/guides/product-patterns.md), moved here on
+// 2026-11-16 when the contract was cut to its rules: what holds for this screen alone, and the
+// full wording of rules the contract now states in fewer words.
+//
+// A campaign's event count there filters the Events section to that campaign, brings it into view
+// and moves focus to it.
+
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -211,6 +218,8 @@ export function AssessmentBrowser({
     .map((event) => ({
       ...event,
       campaign: campaignName(event.campaign_id),
+      // Every program's events, on the page: each names its campaign's program.
+      program: campaignRows.find((campaign) => campaign.id === event.campaign_id)?.program ?? null,
       plan: planOf(event.plan_revision_id)?.version_number ?? null,
     }));
   // The Objectives' Campaign filter offers every campaign by its title: one page's rows are not
@@ -381,7 +390,7 @@ export function AssessmentBrowser({
       view="assessment-campaigns"
       rows={campaignRows}
       queries={[campaigns, programs, parties, events]}
-      filters={["status"]}
+      filters={programId ? ["status"] : ["status", "program"]}
       actions={add("Campaigns", "small")}
       selectedId={selection?.table === "assessment_campaigns" ? selection.existing?.id : undefined}
       onDisplayedRowsChange={(rows) =>
@@ -484,14 +493,14 @@ export function AssessmentBrowser({
       view="assessment-events"
       keepQuestion={`assessment-events-${campaignId ?? "all"}`}
       rows={eventRows}
-      queries={[events, campaigns, plans]}
-      filters={["campaign", "status"]}
+      queries={[events, campaigns, plans, ...(programId ? [] : [programs])]}
+      filters={programId ? ["campaign", "status"] : ["campaign", "status", "program"]}
       initialFilters={campaignFilter}
       actions={add("Events", "small")}
       empty={{
         illustration: "calendar",
         title: "No events yet",
-        description: "Add an assessment event under a campaign to schedule its window.",
+        description: "Add an event under a campaign to schedule its window.",
         action: add("Events", "medium"),
       }}
       columns={[
@@ -503,6 +512,18 @@ export function AssessmentBrowser({
           width: 190,
           priority: 3,
         },
+        ...(programId
+          ? []
+          : [
+              {
+                label: "Program",
+                key: "program" as const,
+                value: (row: (typeof eventRows)[number]) =>
+                  row.program ?? <Absent label="Not available" />,
+                width: 180,
+                priority: 4,
+              },
+            ]),
         { label: "Plan version", key: "plan", kind: "number", width: 135, priority: 5 },
         {
           label: "Status",
@@ -543,8 +564,7 @@ export function AssessmentBrowser({
       empty={{
         illustration: "shield",
         title: "No objectives yet",
-        description:
-          "Record what each assessment plan sets out to show, and the control or requirement it targets.",
+        description: "Record what each plan sets out to show.",
         action: add("Objectives", "medium"),
       }}
     />
@@ -594,7 +614,7 @@ export function AssessmentBrowser({
         ]}
         empty={{
           title: "No scopes yet",
-          description: "Create a scope to categorize a subset of a system for assessment.",
+          description: "A scope categorizes part of a system for assessment.",
         }}
       />
     </QueryState>
