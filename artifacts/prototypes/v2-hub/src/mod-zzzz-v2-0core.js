@@ -21,15 +21,34 @@
   const esc = PA.h.esc;
   const KEY = "pa-v2-state";
   let state = {};
-  try { state = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage off: this visit only */ } };
+  // Served by the Rust app, the page arrives with the saved state in it (window.__PA_STATE__) and every change is
+  // written to its database; as a plain page (the Artifact) the state lives in the tab's session, as before.
+  const REMOTE = window.__PA_STATE__ && typeof window.__PA_STATE__ === "object" ? window.__PA_STATE__ : null;
+  if (REMOTE) state = REMOTE; else { try { state = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; } }
+  const pending = new Map(); let sending = false, failed = false;
+  const flush = async () => {
+    if (sending) return; sending = true;
+    while (pending.size) {
+      const [top, path] = pending.entries().next().value; pending.delete(top);
+      try {
+        const r = await fetch(`/api/state/${encodeURIComponent(top)}?path=${encodeURIComponent(path)}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(state[top] === undefined ? null : state[top]) });
+        if (!r.ok) throw new Error("HTTP " + r.status); failed = false;
+      } catch (e) { console.error("Not saved:", path, e); pending.set(top, path); if (!failed) { failed = true; try { toast("Could not save to the database. Changes are kept on this page and will be sent again."); } catch (x) { /* no toast yet */ } } await new Promise((res) => setTimeout(res, 3000)); }
+    }
+    sending = false;
+  };
+  const save = (path) => {
+    if (!REMOTE) { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage off: this visit only */ } return; }
+    if (path === "*") { fetch("/api/reset", { method: "POST" }).catch((e) => console.error(e)); pending.clear(); return; }
+    pending.set(String(path).split(".")[0], String(path)); flush();
+  };
   const parts = (path) => String(path).split(".");
   function get(path, d) { let o = state; for (const k of parts(path)) { if (o == null || typeof o !== "object" || !(k in o)) return d; o = o[k]; } return o; }
   const subs = new Set();
   function set(path, v) {
     const ks = parts(path); let o = state;
     for (const k of ks.slice(0, -1)) { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; }
-    o[ks[ks.length - 1]] = v; save();
+    o[ks[ks.length - 1]] = v; save(path);
     for (const fn of [...subs]) { try { fn(path, v); } catch (e) { console.error(e); } }
     return v;
   }
@@ -116,7 +135,7 @@
     return S[route];
   }
 
-  function reset() { state = {}; save(); for (const fn of [...subs]) { try { fn("*", null); } catch (e) { console.error(e); } } redraw(); toast("The prototype's data is back to where it started."); }
+  function reset() { state = {}; save("*"); for (const fn of [...subs]) { try { fn("*", null); } catch (e) { console.error(e); } } redraw(); toast("The prototype's data is back to where it started."); }
 
   PA.v2 = { get state() { return state; }, get, set, seed, on, reset, go, take, peek, redraw, lastPanel: () => last, toast, screen, cur };
 })();
